@@ -33,7 +33,13 @@
 {{ $portfolio = where $portfolio "Section" "projects" }}
 {{ $featured := where $portfolio "Params.featured" true }}
 {{ $items := cond (gt (len $featured) 0) $featured $portfolio }}
-{{ $items = first $count ($items.ByDate.Reverse) }}
+{{/* `content.pinned` (optional): project folder names shown first, in that
+     order. Remaining places are filled newest first. */}}
+{{ $pinned := slice }}
+{{ range $block.content.pinned }}
+  {{ with site.GetPage (printf "/projects/%s" .) }}{{ $pinned = $pinned | append . }}{{ end }}
+{{ end }}
+{{ $items = first $count ($pinned | append (complement $pinned $items.ByDate.Reverse)) }}
 
 {{/* Visual polish VP-04: on the shared content container, so this section's
      heading and grid start on the same left edge as every other homepage

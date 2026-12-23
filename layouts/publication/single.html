@@ -16,6 +16,8 @@
   {{ $pubTypeLabel = "Patent" }}
 {{ else if eq $pubTypeRaw "manuscript" }}
   {{ $pubTypeLabel = "Manuscript" }}
+{{ else if eq $pubTypeRaw "book" }}
+  {{ $pubTypeLabel = "Book" }}
 {{ end }}
 
 {{/* ---------- Links / resources ----------

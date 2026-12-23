@@ -1,0 +1,13 @@
+{{/* Homepage "Books" section: the newest featured book(s) from /books/.
+     Renders nothing when there is no featured book. */}}
+{{ $block := .wcBlock }}
+{{ $books := where (where site.RegularPages "Section" "books") "Params.featured" true }}
+{{ with first ($block.content.count | default 1) $books.ByDate.Reverse }}
+<div class="sj-container-content">
+  <div class="sj-section__head">
+    {{ with $block.content.title }}<h2 class="sj-section__title">{{ . }}</h2>{{ end }}
+    {{ with $block.content.subtitle }}<p class="sj-section__subtitle">{{ . }}</p>{{ end }}
+  </div>
+  {{ range . }}{{ partial "views/book-feature.html" (dict "item" . "level" 3) }}{{ end }}
+</div>
+{{ end }}

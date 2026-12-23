@@ -1,0 +1,60 @@
+{{/* Book feature panel: cover, title, one-paragraph summary and links.
+
+     Used by the homepage block, the /books/ list and the book page.
+
+     item    the book page
+     level   heading level of the title (1, 2 or 3)
+     detail  true on the book's own page: no "About the book" link, and the
+             title is not linked to itself */}}
+{{ $item := .item }}
+{{ $detail := .detail | default false }}
+{{ $tag := printf "h%d" (.level | default 2) }}
+{{ $p := $item.Params }}
+{{ $links := $p.book_links }}
+{{ $ext := `<span class="sj-sr-only"> (opens in a new tab)</span>` | safeHTML }}
+
+<article class="sj-bookfeature">
+  {{ with $item.Resources.GetMatch ($p.cover | default "cover.*") }}
+    {{ $small := .Resize "360x webp q85" }}
+    {{ $large := .Resize "720x webp q85" }}
+    <div class="sj-bookfeature__cover">
+      <img src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 360w, {{ $large.RelPermalink }} 720w"
+           sizes="(min-width: 768px) 300px, 220px" width="{{ $small.Width }}" height="{{ $small.Height }}"
+           alt="{{ $p.cover_alt | default (printf "Cover of %s" $item.Title) }}"{{ if not $detail }} loading="lazy"{{ end }} />
+    </div>
+  {{ end }}
+
+  <div class="sj-bookfeature__body">
+    {{ with $p.availability }}<p class="sj-bookfeature__badge">{{ . }}</p>{{ end }}
+
+    {{ printf "<%s class=\"sj-bookfeature__title\">" $tag | safeHTML }}
+      {{- if not $detail }}<a href="{{ $item.RelPermalink }}">{{ end -}}
+      {{ $p.book_title | default $item.Title }}
+      {{- with $p.subtitle }}<span class="sj-sr-only">: </span><span class="sj-bookfeature__subtitle">{{ . }}</span>{{ end -}}
+      {{- if not $detail }}</a>{{ end -}}
+    {{ printf "</%s>" $tag | safeHTML }}
+
+    {{ $names := slice }}
+    {{ range $p.authors }}
+      {{ $a := partial "functions/get_author_profile" (dict "slug" .) }}
+      {{ $names = $names | append ($a.title | default . | replaceRE `^(Dr|Prof)\. ` "") }}
+    {{ end }}
+    {{ with $names }}<p class="sj-bookfeature__author">{{ delimit . ", " }}</p>{{ end }}
+
+    {{ with $p.summary }}<p class="sj-bookfeature__summary">{{ . }}</p>{{ end }}
+
+    {{ with $p.highlights }}
+      <ul class="sj-bookfeature__points">{{ range . }}<li>{{ . }}</li>{{ end }}</ul>
+    {{ end }}
+
+    <p class="sj-bookfeature__actions">
+      {{ with $links.read }}<a class="sj-btn sj-bookfeature__btn sj-bookfeature__btn--main" href="{{ . }}" target="_blank" rel="noopener">Read online{{ $ext }}</a>{{ end }}
+      {{ with $links.pdf }}<a class="sj-btn sj-bookfeature__btn" href="{{ . }}" target="_blank" rel="noopener">Download PDF{{ with $links.pdf_size }} ({{ . }}){{ end }}{{ $ext }}</a>{{ end }}
+      {{ if $detail }}
+        {{ with $links.website }}<a class="sj-btn sj-bookfeature__btn" href="{{ . }}" target="_blank" rel="noopener">Book website{{ $ext }}</a>{{ end }}
+      {{ else }}
+        <a class="sj-btn sj-bookfeature__btn" href="{{ $item.RelPermalink }}">About the book</a>
+      {{ end }}
+    </p>
+  </div>
+</article>

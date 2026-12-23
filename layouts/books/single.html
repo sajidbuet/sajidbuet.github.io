@@ -1,0 +1,51 @@
+{{ define "main" }}
+{{/* Book page: feature panel, summary beside the facts, chapters, citation. */}}
+<main id="main" tabindex="-1" data-pagefind-body class="sj-container-content sj-books-page">
+  {{ partial "breadcrumbs.html" . }}
+  {{ partial "views/book-feature.html" (dict "item" . "level" 1 "detail" true) }}
+
+  <div class="sj-book-detail">
+    <section>
+      <h2 class="sj-book-detail__heading">About the book</h2>
+      <div class="prose dark:prose-invert">{{ .Content }}</div>
+    </section>
+
+    {{ with .Params.facts }}
+      <aside class="sj-book-detail__facts" aria-label="Book details">
+        <dl>
+          {{ range . }}
+            <div>
+              <dt>{{ .label }}</dt>
+              <dd>{{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .value }}</a>{{ else }}{{ .value }}{{ end }}</dd>
+            </div>
+          {{ end }}
+        </dl>
+      </aside>
+    {{ end }}
+  </div>
+
+  {{ with .Params.chapters }}
+    <section class="sj-book-detail__section">
+      <h2 class="sj-book-detail__heading">Chapters</h2>
+      <ol class="sj-book-chapters">
+        {{ range $i, $t := . }}
+          <li>
+            <span class="sj-book-chapters__num" aria-hidden="true">{{ add $i 1 }}</span>
+            {{ with $.Params.chapter_url }}<a href="{{ printf . (add $i 1) }}" target="_blank" rel="noopener">{{ $t }}</a>{{ else }}<span>{{ $t }}</span>{{ end }}
+          </li>
+        {{ end }}
+      </ol>
+    </section>
+  {{ end }}
+
+  {{ with .Params.citation }}
+    <section class="sj-book-detail__section" id="cite">
+      <h2 class="sj-book-detail__heading">How to cite</h2>
+      <p class="sj-book-detail__cite">{{ . | markdownify }}</p>
+      {{ with $.Params.publication_page }}{{ with site.GetPage . }}
+        <p><a class="sj-more-link" href="{{ .RelPermalink }}#bibtex">BibTeX and publication record <span class="sj-more-link__arrow" aria-hidden="true">&rarr;</span></a></p>
+      {{ end }}{{ end }}
+    </section>
+  {{ end }}
+</main>
+{{ end }}

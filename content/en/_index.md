@@ -21,17 +21,22 @@ sections:
       title: 'SAJID Lab — Smart & Advanced Junction of Intelligent Devices'
       eyebrow: 'Department of EEE · BUET'
       text: |
-        From reconfigurable photonic devices and quantum technologies to embedded computing, antennas, and energy systems — we design, simulate, fabricate, and build.
+        We research photonic and quantum devices, embedded computing and energy systems, and build open-source teaching software.
+      # Book, software, PI: blank lines make paragraphs, <br> breaks a line.
       details: |
+        **New book:** [*Digital Electronics: From Logic to Architecture*](/books/digital-electronics/), free to read online
+
+        [MAVILERA](/projects/mavilera/): watch processors run programs in your browser<br>[SIMILERA](/projects/similera/): design and simulate FPGA circuits on Windows
+
         Led by [Prof. Sajid Muhaimin Choudhury, PhD](/authors/me)
       primary_action:
         text: Explore Our Research
         url: '/research/'
         icon: hero/beaker
       secondary_action:
-        text: Meet the Lab
-        url: '/authors/'
-        icon: hero/user-group
+        text: Browse Our Software
+        url: '/projects/'
+        icon: hero/code-bracket
       # items removed on purpose: publication / citation / h-index metrics no
       # longer belong in the hero. The figures still live on /publication/ and
       # /authors/me/, so nothing is lost.
@@ -160,6 +165,17 @@ sections:
       spacing:
         padding: ['4.5rem', 0, '4.5rem', 0]
 
+  # ── 3b. Books ─────────────────────────────────────────────────────────
+  # Shows the newest `featured: true` book in content/en/books/.
+  - block: books-featured
+    id: books
+    content:
+      title: Books
+      count: 1
+    design:
+      spacing:
+        padding: ['0', 0, '4.5rem', 0]
+
   # ── 4. Featured Projects (placeholder until Phase 4) ──────────────────
   - block: projects-featured
     id: projects-portfolio
@@ -167,6 +183,8 @@ sections:
       title: Projects & Engineering Work
       subtitle: ''
       count: 3
+      # Shown first, in this order; the rest follow newest first.
+      pinned: [mavilera, similera]
       text: |
         Selected open-source software, research software and engineering tools from the lab will be showcased here.
       cta:

@@ -105,6 +105,7 @@
    -------------------------------------------------------------------------- */
 .sj-hero-section .sj-hero__inner {
   padding-block-start: 3rem;
+  padding-block-end: var(--sj-space-8); /* phones: keeps the last button off the edge */
 }
 
 /* Removing the stats strip left the hero 390px tall at 1440 — not enough room
@@ -588,12 +589,15 @@
 
 .sj-hero__support {
   margin: var(--sj-space-3) auto 0;
-  max-width: 58ch;
+  max-width: 66ch;
   font-size: var(--sj-text-sm);
   color: var(--sj-text-secondary);
 }
 
 .sj-hero__support p { margin: 0; }
+.sj-hero__support p + p { margin-top: var(--sj-space-2); }
+.sj-hero__support a { color: var(--sj-accent); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.sj-hero__support a:hover { color: var(--sj-accent-hover); }
 
 .sj-hero__actions {
   display: flex;

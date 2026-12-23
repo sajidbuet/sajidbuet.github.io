@@ -20,6 +20,9 @@ main:
   - name: প্রকল্প
     url: '/projects/'
     weight: 40
+  - name: বই
+    url: '/books/'
+    weight: 45
   - name: পাঠদান
     url: '/teaching/'
     weight: 50

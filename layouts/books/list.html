@@ -1,0 +1,12 @@
+{{ define "main" }}
+{{/* /books/ — one feature panel per book, newest first. */}}
+<div class="sj-container-content sj-books-page">
+  <header class="sj-projects-page__head">
+    <h1 class="sj-page-title">{{ .Title }}</h1>
+    {{ with .Content }}<div class="sj-page-lede">{{ . }}</div>{{ end }}
+  </header>
+  {{ range .RegularPages.ByDate.Reverse }}
+    {{ partial "views/book-feature.html" (dict "item" . "level" 2) }}
+  {{ end }}
+</div>
+{{ end }}

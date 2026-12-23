@@ -1,0 +1,230 @@
+/* ==========================================================================
+   SAJID.BD — Books (homepage section, /books/ and book pages)
+
+   The feature panel is dark in both themes: its colours come from the cover
+   of the first book, not from the theme tokens. Everything outside the panel
+   uses tokens.css. Contrast on the lighter end of the panel (#0d2b50):
+   #ffffff 14:1, #c9d8ea 9.8:1, #74e0f0 9.3:1, #ffd04a 9.7:1.
+   ========================================================================== */
+.sj-bookfeature {
+  --book-bg-1: #0d2b50;
+  --book-bg-2: #051730;
+  --book-text: #ffffff;
+  --book-muted: #c9d8ea;
+  --book-cyan: #74e0f0;
+  --book-gold: #ffd04a;
+
+  display: grid;
+  gap: var(--sj-space-8);
+  justify-items: center;
+  padding: var(--sj-space-8) var(--sj-space-6);
+  border: 1px solid rgba(116, 224, 240, 0.22);
+  border-radius: var(--sj-radius-lg);
+  background: linear-gradient(135deg, var(--book-bg-1) 0%, var(--book-bg-2) 70%);
+  color: var(--book-text);
+}
+
+.sj-bookfeature + .sj-bookfeature { margin-top: var(--sj-space-8); }
+
+.sj-bookfeature__cover { width: 100%; max-width: 220px; }
+
+/* The outline separates the dark cover from the dark panel. */
+.sj-bookfeature__cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px 6px 6px 3px;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 24px 40px -12px rgba(0, 0, 0, 0.65);
+}
+
+.sj-bookfeature__body { width: 100%; min-width: 0; }
+
+.sj-bookfeature__badge {
+  display: inline-block;
+  margin: 0 0 var(--sj-space-4);
+  padding: var(--sj-space-1) var(--sj-space-3);
+  border: 1px solid rgba(255, 208, 74, 0.55);
+  border-radius: var(--sj-radius-sm);
+  font-size: var(--sj-text-xs);
+  font-weight: 600;
+  color: var(--book-gold);
+}
+
+.sj-bookfeature__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 1.3rem + 1.9vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--book-text);
+}
+
+.sj-bookfeature__title a { color: inherit; text-decoration: none; }
+.sj-bookfeature__title a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+
+.sj-bookfeature__subtitle {
+  display: block;
+  margin-top: var(--sj-space-2);
+  font-size: 0.58em;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--book-cyan);
+}
+
+.sj-bookfeature__author {
+  margin: var(--sj-space-3) 0 0;
+  font-size: var(--sj-text-sm);
+  font-weight: 600;
+  color: var(--book-muted);
+}
+
+.sj-bookfeature__summary {
+  max-width: 56ch;
+  margin: var(--sj-space-4) 0 0;
+  font-size: var(--sj-text-lg);
+  line-height: 1.55;
+  color: var(--book-text);
+}
+
+.sj-bookfeature__points {
+  margin: var(--sj-space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--sj-text-sm);
+  color: var(--book-muted);
+}
+
+.sj-bookfeature__points li { position: relative; padding-left: var(--sj-space-6); }
+.sj-bookfeature__points li + li { margin-top: var(--sj-space-2); }
+
+/* Square nodes, after the stepped trace on the cover. */
+.sj-bookfeature__points li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--book-gold);
+  border-radius: 2px;
+}
+
+.sj-bookfeature__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sj-space-3);
+  margin: var(--sj-space-6) 0 0;
+}
+
+.sj-bookfeature__btn { border-color: rgba(201, 216, 234, 0.5); color: var(--book-text); }
+.sj-bookfeature__btn:hover { border-color: var(--book-cyan); color: var(--book-cyan); }
+.sj-bookfeature__btn--main { border-color: var(--book-gold); background-color: var(--book-gold); color: #051730; }
+.sj-bookfeature__btn--main:hover { border-color: #ffe08a; background-color: #ffe08a; color: #051730; }
+.sj-bookfeature a:focus-visible { outline: 3px solid var(--book-cyan); outline-offset: 3px; }
+
+@media (max-width: 479.98px) {
+  .sj-bookfeature__btn { width: 100%; }
+}
+
+@media (min-width: 768px) {
+  .sj-bookfeature {
+    grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+    align-items: center;
+    padding: var(--sj-space-8);
+  }
+  .sj-bookfeature__cover { max-width: none; }
+}
+
+@media (min-width: 1024px) {
+  .sj-bookfeature {
+    grid-template-columns: minmax(0, 300px) minmax(0, 1fr);
+    gap: var(--sj-space-16);
+    padding: var(--sj-space-12);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   /books/ and book pages
+   -------------------------------------------------------------------------- */
+.sj-books-page { padding-block: var(--sj-section-md) var(--sj-space-8); }
+
+.sj-book-detail {
+  display: grid;
+  gap: var(--sj-space-8);
+  margin-top: var(--sj-space-12);
+}
+
+@media (min-width: 1024px) {
+  .sj-book-detail {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: var(--sj-space-16);
+    align-items: start;
+  }
+}
+
+.sj-book-detail__section {
+  margin-top: var(--sj-space-12);
+  padding-top: var(--sj-space-8);
+  border-top: 1px solid var(--sj-border);
+}
+
+.sj-book-detail__heading {
+  margin: 0 0 var(--sj-space-4);
+  font-size: var(--sj-text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sj-text-primary);
+}
+
+.sj-book-detail__facts {
+  padding: var(--sj-space-2) var(--sj-space-6);
+  border: 1px solid var(--sj-border);
+  border-radius: var(--sj-radius-md);
+  background-color: var(--sj-background-subtle);
+}
+
+.sj-book-detail__facts dl { margin: 0; }
+.sj-book-detail__facts dl > div { padding: var(--sj-space-3) 0; }
+.sj-book-detail__facts dl > div + div { border-top: 1px solid var(--sj-border); }
+.sj-book-detail__facts dt { font-size: var(--sj-text-xs); font-weight: 600; color: var(--sj-text-secondary); }
+.sj-book-detail__facts dd { margin: 2px 0 0; font-size: var(--sj-text-sm); color: var(--sj-text-primary); overflow-wrap: anywhere; }
+.sj-book-detail__facts a,
+.sj-book-detail__cite a { color: var(--sj-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+.sj-book-detail__cite { max-width: 80ch; margin: 0; color: var(--sj-text-primary); overflow-wrap: anywhere; }
+
+.sj-book-chapters {
+  display: grid;
+  column-gap: var(--sj-space-12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .sj-book-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.sj-book-chapters li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: baseline;
+  padding: var(--sj-space-3) 0;
+  border-bottom: 1px solid var(--sj-border);
+}
+
+.sj-book-chapters__num { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sj-accent); }
+.sj-book-chapters a { color: var(--sj-text-primary); text-decoration: none; }
+.sj-book-chapters a:hover { color: var(--sj-accent); text-decoration: underline; text-underline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   Navbar: with "Books" there are nine items, too many for one line beside the
+   logo between 1024 and 1279 px. The logo already links home, so the textual
+   Home item gives way there; it stays in the mobile menu and from 1280 px.
+   -------------------------------------------------------------------------- */
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  #nav-menu > li:first-child { display: none; }
+}

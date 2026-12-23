@@ -63,7 +63,7 @@ taxonomies:
   publication_type: publication_types
   # Phase 4: project portfolio. Category is a taxonomy rather than a
   # directory so re-categorising a project never changes its URL.
-  project_category: project_categories
+  project_category: project_category  # must equal the front-matter key projects use
   technology: technologies
 markup:
   _merge: deep
