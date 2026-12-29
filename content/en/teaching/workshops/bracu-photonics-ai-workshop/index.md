@@ -14,7 +14,7 @@ This page goes with the talk **Cheap to Build, Hard to Trust: AI-Built Simulatio
 
 [![The Ring to Dip page: controls for a ring, a photon pair and the dip, side by side](images/ring-to-dip.png)](/ring-to-dip/)
 
-The app runs in your browser. There is nothing to install, and it sends nothing anywhere. It works on a phone, but a laptop shows all three steps side by side.
+The app runs in your browser. There is nothing to install, and your settings stay on your device. Like the rest of this site, the page loads a visit counter from Cloudflare. It works on a phone, but a laptop shows all three steps side by side.
 
 ## What the app shows
 
