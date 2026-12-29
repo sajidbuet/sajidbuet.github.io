@@ -1,4 +1,4 @@
-# SAJID Lab — sajid.bd
+# SAJID Lab — sajidlab.org
 
 Research group website for **SAJID Lab** (Smart & Advanced Junction of Intelligent
 Devices), Department of EEE, BUET. Built with [Hugo](https://gohugo.io/) and

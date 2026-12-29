@@ -88,7 +88,7 @@ jobs:
           hugo env
           hugo mod graph || true
 
-      # baseURL comes from config/_default/hugo.yaml (https://www.sajid.bd/),
+      # baseURL comes from config/_default/hugo.yaml (https://sajidlab.org/),
       # the custom domain GitHub Pages serves, so local and CI builds emit the
       # same canonical, hreflang, sitemap and feed URLs. (It used to be
       # overridden here with the Pages base_url.)

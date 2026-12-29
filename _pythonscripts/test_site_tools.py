@@ -94,6 +94,8 @@ class Checker(unittest.TestCase):
         self.assertIsNone(check_site.resolve(pub, "/x/", "https://example.org/"))
         self.assertIsNone(check_site.resolve(pub, "/x/", "mailto:a@b.c"))
         self.assertEqual(check_site.resolve(pub, "/x/", "https://www.sajid.bd/y/"), pub / "y" / "index.html")
+        self.assertEqual(check_site.resolve(pub, "/x/", "https://sajidlab.org/y/"), pub / "y" / "index.html")
+        self.assertIsNone(check_site.resolve(pub, "/x/", "https://sajidlab.org/similera/"))
         self.assertEqual(check_site.resolve(pub, "/x/", "files/a.dat"), pub / "x" / "files" / "a.dat")
 
 

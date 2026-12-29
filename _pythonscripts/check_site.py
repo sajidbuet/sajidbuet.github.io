@@ -49,7 +49,9 @@ except ImportError:
     sys.exit("❌ PyYAML missing: python -m pip install pyyaml")
 
 REPO = Path(__file__).resolve().parent.parent
-SITE_HOSTS = {"www.sajid.bd", "sajid.bd"}
+SITE_HOSTS = {"sajidlab.org", "www.sajid.bd", "sajid.bd"}
+# Served under sajidlab.org from other repositories, so not in public/.
+OTHER_REPO_PATHS = ("/DE-FLA/", "/similera/", "/mavilera/", "/CTAdmin/")
 
 # Spellings of the owner that must have become `me` (keep in step with
 # OWNER_NAMES in import_publications.py).
@@ -275,7 +277,7 @@ def resolve(public: Path, page_url: str, url: str) -> Path | None:
         if parts.netloc not in SITE_HOSTS:
             return None
     path = unquote(parts.path)
-    if not path:
+    if not path or path.startswith(OTHER_REPO_PATHS):
         return None
     if not path.startswith("/"):
         path = posixpath.join(posixpath.dirname(page_url), path)
