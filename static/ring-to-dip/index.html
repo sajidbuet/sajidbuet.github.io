@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ring to Dip</title>
+<meta name="description" content="A teaching page that links a microring photon-pair source to the depth and width of the Hong-Ou-Mandel dip. Runs in the browser, with its checks and assumptions listed.">
+<link rel="canonical" href="https://sajidlab.org/ring-to-dip/">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Ring to Dip</h1>
+  <p id="lead" role="status">How deep and how wide is the Hong-Ou-Mandel dip?</p>
+  <nav>
+    <button type="button" id="reset">Reset</button>
+    <button type="button" id="run-checks">Run checks</button>
+    <button type="button" id="show-assumptions">Assumptions</button>
+    <button type="button" id="download">Download CSV</button>
+  </nav>
+</header>
+
+<main id="controls">
+  <section aria-labelledby="h-ring">
+    <h2 id="h-ring">1. Ring</h2>
+    <div class="control">
+      <label for="r">Self-coupling <i>r</i></label>
+      <input type="number" id="r-box" step="any" aria-label="Self-coupling r, exact value">
+      <input type="range" id="r" autocomplete="off">
+    </div>
+    <div class="control">
+      <label for="a">Round-trip amplitude <i>a</i></label>
+      <input type="number" id="a-box" step="any" aria-label="Round-trip amplitude a, exact value">
+      <input type="range" id="a" autocomplete="off">
+    </div>
+    <canvas id="ring-plot" role="img" aria-label="Ring transmission against wavelength over one free spectral range"></canvas>
+    <dl>
+      <div class="key"><dt>Linewidth</dt><dd><span id="out-linewidth-GHz"></span> <small id="out-linewidth-pm"></small></dd></div>
+      <div><dt>Photon lifetime</dt><dd id="out-lifetime"></dd></div>
+      <div><dt>Finesse, <i>Q</i></dt><dd><span id="out-F"></span>, <span id="out-Q"></span></dd></div>
+      <div><dt>Free spectral range</dt><dd id="out-FSR"></dd></div>
+      <div><dt>Extinction</dt><dd id="out-extinction"></dd></div>
+      <div><dt>Escape probability</dt><dd id="out-p_esc"></dd></div>
+    </dl>
+    <fieldset>
+      <legend>Ring constants</legend>
+      <label>λ₀ (µm) <input type="number" id="lambda0" step="any"></label>
+      <label>Radius (µm) <input type="number" id="R" step="any"></label>
+      <label><i>n</i><sub>g</sub> <input type="number" id="ng" step="any"></label>
+      <p><i>n</i><sub>g</sub>: illustrative, not a sourced value</p>
+    </fieldset>
+  </section>
+
+  <section aria-labelledby="h-pair">
+    <h2 id="h-pair">2. Photon pair</h2>
+    <div class="control">
+      <label for="pump">Pump bandwidth (GHz)</label>
+      <input type="number" id="pump-box" step="any" aria-label="Pump bandwidth in GHz, exact value">
+      <input type="range" id="pump" autocomplete="off">
+    </div>
+    <label class="tick"><input type="checkbox" id="broadband" autocomplete="off"> broadband pump</label>
+    <div class="control">
+      <label for="rp">Pump linewidth ratio <i>r</i><sub>p</sub></label>
+      <input type="number" id="rp-box" step="any" aria-label="Pump linewidth ratio, exact value">
+      <input type="range" id="rp" autocomplete="off">
+    </div>
+    <dl>
+      <div class="hero"><dt>Purity <i>P</i></dt><dd id="out-P"></dd></div>
+      <div><dt>Schmidt number <i>K</i></dt><dd id="out-K"></dd></div>
+      <div><dt>Bandwidth/linewidth <i>B</i></dt><dd id="out-B"></dd></div>
+      <div><dt>Pump pulse duration</dt><dd id="out-pulse"></dd></div>
+    </dl>
+    <p id="pump-message" role="status"></p>
+  </section>
+
+  <section aria-labelledby="h-dip">
+    <h2 id="h-dip">3. Dip</h2>
+    <div class="pair">
+      <div class="control">
+        <label for="T">Coupler transmission <i>T</i></label>
+        <input type="number" id="T-box" step="any" aria-label="Coupler transmission T, exact value">
+        <input type="range" id="T" autocomplete="off">
+      </div>
+      <div class="control">
+        <label for="eta">Transmission per photon <i>η</i> <small id="out-eta-dB"></small></label>
+        <input type="number" id="eta-box" step="any" aria-label="Transmission per photon, exact value">
+        <input type="range" id="eta" autocomplete="off">
+      </div>
+    </div>
+    <canvas id="dip-plot" role="img" aria-label="Coincidence probability against relative delay"></canvas>
+    <dl class="pair">
+      <div class="hero"><dt>Visibility <i>V</i></dt><dd id="out-V"></dd></div>
+      <div class="hero"><dt>Dip width</dt><dd id="out-fwhm"></dd></div>
+      <div><dt><i>p</i><sub>cc</sub> at zero delay</dt><dd id="out-p0"></dd></div>
+      <div><dt><i>p</i><sub>cc</sub> far away</dt><dd id="out-far"></dd></div>
+    </dl>
+    <p id="limit"></p>
+  </section>
+</main>
+
+<dialog id="checks" aria-labelledby="h-checks">
+  <form method="dialog"><h2 id="h-checks">Checks</h2><button id="close-checks">Close</button></form>
+  <p id="checks-summary"></p>
+  <div id="checks-chips"></div>
+  <p>Failed cases come first. “Independent of” says what the reference value does not share with this page's code.</p>
+  <table>
+    <thead><tr><th>ID</th><th>Result</th><th>Quantity</th><th>Expected</th><th>Obtained</th><th>Allowed difference</th><th>Independent of</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p>No check covers the slider positions between these cases.</p>
+</dialog>
+
+<dialog id="assumptions" aria-labelledby="h-assumptions">
+  <form method="dialog"><h2 id="h-assumptions">What the model assumes</h2><button id="close-assumptions">Close</button></form>
+  <p>For teaching and first estimates. Not a design tool.</p>
+  <ol>
+    <li>One Gaussian, transform-limited pump pulse on resonance; no chirp or detuning. Two-pulse pumping, which can exceed 99% purity on a standard ring (arXiv:1711.02401), is not modelled.</li>
+    <li>The pump covers one resonance and is long compared with a round trip. The page warns when the pump bandwidth is above a fifth of the free spectral range (<i>B</i> above <i>F</i>/5); that threshold is a suggestion, not a sourced limit.</li>
+    <li>Low gain: at most one pair per pulse. No multi-pair emission.</li>
+    <li>No self- or cross-phase modulation, two-photon absorption, free-carrier or thermal effects.</li>
+    <li>No Raman noise, no dark counts, no background.</li>
+    <li>One signal and one idler resonance; no backscatter splitting. All-pass ring only.</li>
+    <li>The two rings are identical in frequency, linewidth, polarisation and spatial mode. No phase or timing jitter between them.</li>
+    <li>Heralding detectors do not resolve arrival time. Continuous-wave pumping with fast detectors behaves differently: a 2026 preprint reports visibility 0.992(8) where a source-only model predicts near zero (arXiv:2609.18575).</li>
+    <li>Loss is uniform and described by <i>η</i>. “Loss leaves <i>V</i> unchanged” holds only in this single-pair, noise-free model. With multi-pair emission or dark counts, loss lowers visibility.</li>
+    <li><i>η</i> starts at the bus waveguide after the ring. Loss inside the ring appears as the escape probability and is not in the coincidence probability.</li>
+    <li>No waveguide mode solving: <i>n</i><sub>g</sub>, <i>r</i> and <i>a</i> are inputs. Pair rate, brightness and heralding efficiency are not modelled.</li>
+  </ol>
+  <p><a href="https://sajidlab.org/teaching/workshops/bracu-photonics-ai-workshop/">Exercises, glossary and what is not checked</a></p>
+</dialog>
+
+<script src="model.js"></script>
+<script src="checks.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
