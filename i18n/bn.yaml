@@ -555,6 +555,8 @@
   translation: "বিস্তারিত দেখতে একটি বই বেছে নিন।"
 - id: book_full
   translation: "অধ্যায় ও পূর্ণ বিবরণ"
+- id: sample_chapter
+  translation: "নমুনা অধ্যায় (PDF)"
 - id: about_book
   translation: "বইটি সম্পর্কে"
 - id: book_details

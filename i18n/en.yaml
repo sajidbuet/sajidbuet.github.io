@@ -617,6 +617,8 @@
   translation: "Choose a book to see its details."
 - id: book_full
   translation: "Chapters and full details"
+- id: sample_chapter
+  translation: "Sample chapter (PDF)"
 - id: about_book
   translation: "About the book"
 - id: book_details

@@ -11,6 +11,7 @@
   <div class="row">
     {{- with $p.book_links.read }}<a class="btn" href="{{ . }}">{{ i18n "read_online" }}</a>{{ end -}}
     {{- with $p.book_links.pdf }}<a class="btn quiet" href="{{ . }}">{{ i18n "download_pdf" }}{{ with $p.book_links.pdf_size }} ({{ . }}){{ end }}</a>{{ end -}}
+    {{- with $p.book_links.sample }}<a class="btn quiet" href="{{ . }}">{{ i18n "sample_chapter" }}</a>{{ end -}}
     {{- if $detail }}{{ with $p.book_links.website }}<a class="btn quiet" href="{{ . }}">{{ i18n "book_website" }}</a>{{ end }}{{ else }}<a class="btn quiet" href="{{ $b.RelPermalink }}">{{ i18n "about_book" }}</a>{{ end -}}
   </div>
   {{ with $p.availability }}<p>{{ replace . " · " ". " }}.</p>{{ end }}

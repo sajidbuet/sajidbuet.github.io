@@ -20,8 +20,9 @@
     {{ with $p.availability }}<p>{{ replace . " · " ". " }}.</p>{{ end }}
     {{ if or $p.book_links .Content }}<div class="row">
       {{- with $p.book_links.read }}<a class="btn" href="{{ . }}">{{ i18n "read_online" }}</a>{{ end -}}
-      {{- if .Content }}<a class="btn quiet" href="{{ .RelPermalink }}">{{ i18n "book_full" }}</a>{{ end -}}
+      {{- if .Content }}<a class="btn{{ if $p.book_links.read }} quiet{{ end }}" href="{{ .RelPermalink }}">{{ $p.page_label | default (i18n "book_full") }}</a>{{ end -}}
       {{- with $p.book_links.pdf }}<a class="btn quiet" href="{{ . }}">{{ i18n "download_pdf" }}{{ with $p.book_links.pdf_size }} ({{ . }}){{ end }}</a>{{ end -}}
+      {{- with $p.book_links.sample }}<a class="btn quiet" href="{{ . }}">{{ i18n "sample_chapter" }}</a>{{ end -}}
     </div>{{ end }}</div>
   {{ with $p.highlights }}<div class="marks"><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></div>{{ end }}
   <button type="button" class="shut">{{ i18n "close" }}</button>
