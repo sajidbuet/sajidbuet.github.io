@@ -72,7 +72,12 @@ img { height: auto; }
 h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 ul, ol { padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 400; text-wrap: balance; }
-a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+/* Links are underlined only inside sentences, where colour alone does not set them apart enough (3:1 on black text, 1.3:1 on grey).
+   Links that stand alone (lists, DOIs, footers) get the line on hover. :where() keeps this weak, so buttons and menus are untouched. */
+a { color: var(--blue); text-decoration: none; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+:where(p, .prose, .reads, .base) a { text-decoration-line: underline; }
+:where(.crumb, .meta, .links, .cite, .foot-in > div > p) a { text-decoration-line: none; }
+a:where(:hover) { text-decoration-line: underline; }
 a:hover { color: var(--blue-deep); text-decoration-thickness: 2px; }
 :focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
 button, input, select { font: inherit; color: inherit; }
@@ -396,11 +401,11 @@ main > .book:last-child { margin-bottom: var(--band); }
    open under the case. */
 .shelved .title { grid-column: 1 / -1; } .page.intro.shelved { padding-bottom: 1.75rem; }
 .library { max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto var(--band); padding: 0 var(--gutter); }
-.case { --back: #e2c9a4; --groove: #cfb084; --board: #b98654; --board-dark: #8f6238; --board-top: #d9b184; container-type: inline-size; border: solid var(--board); border-width: 1.1rem 1.1rem 0; border-color: #c59463 #a87646 #a87646 #c59463; box-shadow: 0 1.25rem 1.5rem -1rem rgb(15 23 42 / 0.45); }
-:root.dark .case { --back: #3b2a1d; --groove: #2c1f15; --board: #7c5535; --board-dark: #523620; --board-top: #96704b; border-color: #86603e #694729 #694729 #86603e; }
+.case { --back: #fdfcfa; --groove: #ebe5db; --shade-top: 0.2; --shade-side: 0.09; --board: #b98654; --board-dark: #8f6238; --board-top: #d9b184; container-type: inline-size; border: solid var(--board); border-width: 1.1rem 1.1rem 0; border-color: #c59463 #a87646 #a87646 #c59463; box-shadow: 0 1.25rem 1.5rem -1rem rgb(15 23 42 / 0.45); }
+:root.dark .case { --back: #3b2a1d; --groove: #2c1f15; --shade-top: 0.42; --shade-side: 0.3; --board: #7c5535; --board-dark: #523620; --board-top: #96704b; border-color: #86603e #694729 #694729 #86603e; }
 .shelf { --col: 25cqw; --tall: min(21rem, 1.08 * var(--col)); --front: 4.75rem; --top: 2rem; --row: calc(var(--tall) + 3.25rem + var(--top) + var(--front)); display: flex; flex-wrap: wrap; justify-content: center;
-  background: linear-gradient(rgb(20 10 0 / 0.42), rgb(20 10 0 / 0.1) 1.5rem, transparent 4rem, transparent calc(100% - var(--front) - var(--top)), var(--board-dark) 0, var(--board-top) calc(100% - var(--front) - var(--top) + 0.9rem), var(--board-top) calc(100% - var(--front)), color-mix(in srgb, var(--board-top) 60%, #fff) 0, var(--board) calc(100% - var(--front) + 3px), var(--board) calc(100% - 0.6rem), var(--board-dark)) 0 0 / 100% var(--row),
-    linear-gradient(90deg, rgb(20 10 0 / 0.3), transparent 3rem calc(100% - 3rem), rgb(20 10 0 / 0.3)),
+  background: linear-gradient(rgb(20 10 0 / var(--shade-top)), rgb(20 10 0 / calc(var(--shade-top) / 4)) 1.5rem, transparent 4rem, transparent calc(100% - var(--front) - var(--top)), var(--board-dark) 0, var(--board-top) calc(100% - var(--front) - var(--top) + 0.9rem), var(--board-top) calc(100% - var(--front)), color-mix(in srgb, var(--board-top) 60%, #fff) 0, var(--board) calc(100% - var(--front) + 3px), var(--board) calc(100% - 0.6rem), var(--board-dark)) 0 0 / 100% var(--row),
+    linear-gradient(90deg, rgb(20 10 0 / var(--shade-side)), transparent 3rem calc(100% - 3rem), rgb(20 10 0 / var(--shade-side))),
     repeating-linear-gradient(90deg, var(--back) 0 calc(6.25% - 2px), var(--groove) 0 6.25%); }
 .shelf li { width: var(--col); height: var(--row); }
 .slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100%; color: #1f1a14; text-decoration: none; }
@@ -578,7 +583,7 @@ figcaption, .prose figcaption { margin-top: 0.6rem; font: 400 1rem/1.4 var(--san
 .search form { display: flex; gap: 0.75rem; }
 .search input { flex: 1; height: 2.875rem; padding: 0 0.9rem; background: var(--ground); border: 1px solid var(--ink-2); font-size: 1.125rem; }
 .search-try, .search-say { margin-top: 0.75rem; font: 400 1rem/1.6 var(--sans); color: var(--ink-2); } .search-say:empty { display: none; }
-.search-try button { background: none; border: 0; padding: 0.15rem 0; color: var(--blue); cursor: pointer; text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+.search-try button { background: none; border: 0; padding: 0.15rem 0; color: var(--blue); cursor: pointer; text-underline-offset: 0.18em; text-decoration-thickness: 1px; } .search-try button:hover { text-decoration: underline; }
 #search-list { margin-top: 0.75rem; }
 #search-list a { display: block; padding: 0.75rem 0.5rem; border-top: 1px solid var(--rule); color: var(--ink); text-decoration: none; }
 #search-list a:hover, #search-list a:focus-visible { background: color-mix(in srgb, var(--mark) 10%, var(--ground)); outline-offset: -3px; }
