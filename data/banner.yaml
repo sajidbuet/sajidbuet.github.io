@@ -53,8 +53,8 @@ groups:
         kind: solar
         line: solar
         name: Solar cell
-        title: Keeping sunlight inside thin silicon
-        text: Thin silicon stops blue light but lets red and infrared escape. A textured surface sends light sideways, so more is absorbed. An ideal model with measured silicon data.
+        title: A solar cell that keeps sunlight inside
+        text: Absorbed light frees electrons, which power the lamp. Thin silicon lets red and infrared escape; a textured surface turns light sideways and keeps more. An ideal model with measured silicon data, not to scale.
         papers:
           - { id: j-024, name: thin-film cells with nanostructures }
           - { id: c-019, name: silver nanostructures for thin silicon }
