@@ -1,4 +1,30 @@
+{{/* A bookcase. A book is a link to its own page; js/site.js opens its details under
+     the case instead. Books stand in order of `weight`; see `shelf` in their front matter. */}}
 {{ define "main" }}
-<div class="page plain intro"><div class="title"><h1>{{ .Title }}</h1>{{ with .Content }}<div class="lede">{{ . }}</div>{{ end }}</div></div>
-{{ range .RegularPages.ByDate.Reverse }}{{ partial "views/book-band.html" (dict "item" . "level" 2) }}{{ end }}
+<div class="page intro shelved"><div class="title"><h1>{{ .Title }}</h1>{{ with .Content }}<div class="lede">{{ . }}</div>{{ end }}</div></div>
+{{- $books := .RegularPages.ByWeight -}}
+<div class="library">
+<div class="case"><ul class="shelf">
+{{- range $books }}{{ $p := .Params }}{{ $s := $p.shelf | default dict }}{{ $name := $p.book_title | default .Title }}
+  {{- $c := .Resources.GetMatch ($p.cover | default "cover.*") }}{{ $ratio := $s.ratio | default 0.7 }}{{ if and $c (not $s.ratio) }}{{ $ratio = div (float $c.Width) $c.Height }}{{ end }}
+  <li><a class="slot" href="{{ .RelPermalink }}" data-book="{{ .File.ContentBaseName }}">
+    <div class="book3d" style="--ratio:{{ $ratio }};--depth:{{ $s.depth | default 0.12 }}"><div class="b-in"><div class="b-pages"></div><div class="b-top"></div><div class="b-spine">{{ with $s.spine }}<img src="{{ partial "banner/pic-url" . }}" alt="">{{ end }}</div><div class="b-front">{{ with $c }}{{ $i := .Resize "480x webp q84" }}<img src="{{ $i.RelPermalink }}" width="{{ $i.Width }}" height="{{ $i.Height }}" alt="">{{ end }}</div></div></div>
+    <div class="plate"><b>{{ $name }}</b>{{ with $p.availability }}<span>{{ index (split . " · ") 0 }}</span>{{ end }}</div></a></li>
+{{- end }}
+</ul></div>
+<p class="hint">{{ i18n "choose_book" }}</p>
+{{ range $books }}{{ $p := .Params }}{{ $id := .File.ContentBaseName }}
+<section class="opened" id="about-{{ $id }}" aria-labelledby="{{ $id }}-name" hidden>
+  <div><div><h2 id="{{ $id }}-name">{{ $p.book_title | default .Title }}</h2>{{ with $p.subtitle }}<p class="sub">{{ . }}</p>{{ end }}</div>
+    {{ with $p.summary }}<p>{{ . }}</p>{{ end }}
+    {{ with $p.availability }}<p>{{ replace . " · " ". " }}.</p>{{ end }}
+    {{ if or $p.book_links .Content }}<div class="row">
+      {{- with $p.book_links.read }}<a class="btn" href="{{ . }}">{{ i18n "read_online" }}</a>{{ end -}}
+      {{- if .Content }}<a class="btn quiet" href="{{ .RelPermalink }}">{{ i18n "book_full" }}</a>{{ end -}}
+      {{- with $p.book_links.pdf }}<a class="btn quiet" href="{{ . }}">{{ i18n "download_pdf" }}{{ with $p.book_links.pdf_size }} ({{ . }}){{ end }}</a>{{ end -}}
+    </div>{{ end }}</div>
+  {{ with $p.highlights }}<div class="marks"><ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul></div>{{ end }}
+  <button type="button" class="shut">{{ i18n "close" }}</button>
+</section>{{ end }}
+</div>
 {{ end }}

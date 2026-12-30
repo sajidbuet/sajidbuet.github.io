@@ -86,17 +86,6 @@
 .indigo { background: #453fa6; }
 
 .book-pic { grid-template-columns: 42% 48%; justify-content: center; gap: 4%; color: #fff; }
-/* A book in space. --bh is its height; it fits the left part of the panel at every turn */
-.book3d { --bh: min(80cqh, 34cqw / var(--ratio)); --bw: calc(var(--bh) * var(--ratio)); --bd: calc(var(--bw) * var(--depth)); grid-column: 1; width: var(--bw); height: var(--bh); perspective: calc(var(--bh) * 3.4); cursor: grab; touch-action: pan-y; user-select: none; }
-.book3d:active { cursor: grabbing; } .book3d:focus-visible { outline-offset: 0.75rem; }
-.b-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-7deg) rotateY(var(--turn, 30deg)); }
-.b-in > div { position: absolute; }
-.b-front { inset: 0; transform: translateZ(calc(var(--bd) / 2)); }
-.b-front img, .b-front svg, .qc-cover { display: block; width: 100%; height: 100%; pointer-events: none; }
-.b-spine { top: 0; bottom: 0; left: calc(50% - var(--bd) / 2); width: var(--bd); transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); }
-.b-spine img { width: 100%; height: 100%; filter: brightness(0.82); pointer-events: none; }
-.b-pages { top: 1.2%; bottom: 1.2%; left: calc(50% - var(--bd) / 2); width: var(--bd); transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 3px)); background: repeating-linear-gradient(90deg, #e9e4d6 0 1px, #d3ccba 1px 3px); border-inline: 2px solid #0b2747; }
-.b-top { left: 0; right: 3px; top: calc(50% - var(--bd) / 2); height: var(--bd); transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 2px)); background: repeating-linear-gradient(0deg, #f3efe3 0 1px, #ddd6c5 1px 3px); border-block: 2px solid #0b2747; }
 .book-ground { background: #17426f; }
 .soon { justify-self: start; background: #ffcc55; color: #180e51; padding: 0.2rem 0.75rem 0.25rem; font-weight: 700; font-size: 1.1875rem; }
 .det { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem; }

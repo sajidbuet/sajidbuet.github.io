@@ -551,6 +551,10 @@
   translation: "PDF ডাউনলোড"
 - id: book_website
   translation: "বইয়ের ওয়েবসাইট"
+- id: choose_book
+  translation: "বিস্তারিত দেখতে একটি বই বেছে নিন।"
+- id: book_full
+  translation: "অধ্যায় ও পূর্ণ বিবরণ"
 - id: about_book
   translation: "বইটি সম্পর্কে"
 - id: book_details

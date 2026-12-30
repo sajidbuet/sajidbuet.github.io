@@ -613,6 +613,10 @@
   translation: "Download PDF"
 - id: book_website
   translation: "Book website"
+- id: choose_book
+  translation: "Choose a book to see its details."
+- id: book_full
+  translation: "Chapters and full details"
 - id: about_book
   translation: "About the book"
 - id: book_details

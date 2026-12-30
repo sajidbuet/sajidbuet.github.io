@@ -10,6 +10,7 @@ date: 2026-12-23
 publishDate: 2026-12-23
 lastmod: 2026-12-23
 featured: true
+weight: 1
 
 authors:
   - me
@@ -18,6 +19,11 @@ authors:
 # is shared.
 cover: featured-cover.png
 cover_alt: 'Front cover of Digital Electronics: From Logic to Architecture, first edition, by Sajid Muhaimin Choudhury. Six glowing tiles climb like stairs from a square wave, through a logic gate, a multiplexer, a flip-flop and a state machine, to a processor chip.'
+
+# How it stands on the shelf of the Books page: the spine picture is in
+# assets/media/banner/, ratio is the cover's width / height, depth is the spine's
+# width / the cover's width. Books stand in order of `weight`.
+shelf: { spine: spine-digital.webp, ratio: 0.703, depth: 0.205 }
 
 availability: Free digital edition · Print coming soon
 highlights:

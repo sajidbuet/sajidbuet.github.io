@@ -1,10 +1,9 @@
 ---
 title: Books
-summary: Textbooks written at SAJID Lab, with free digital editions.
-description: Textbooks by Sajid Muhaimin Choudhury, Department of EEE, BUET, with free digital editions, companion software and citation details.
+summary: Textbooks written at SAJID Lab.
+description: 'Textbooks by Sajid Muhaimin Choudhury, Department of EEE, BUET: Digital Electronics, with a free digital edition, and the coming Quantum Computing.'
 type: books
 ---
 
-Textbooks written in the lab, with free digital editions. Lecture notes and
-course handouts are kept separately under
+Textbooks written in the lab. Lecture notes and course handouts are kept separately under
 [Books & Lecture Notes](/teaching/notes/).

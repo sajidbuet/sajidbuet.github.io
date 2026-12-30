@@ -378,6 +378,52 @@ details.sub > div { position: absolute; background: var(--ground); border: 1px s
 .page.intro + .book { margin-bottom: var(--band); }
 .book + .book { border-top: 1px solid #2b415f; }
 main > .book:last-child { margin-bottom: var(--band); }
+
+/* A book in space. --bh is its height; it fits the left part of the front page's panel at every turn */
+.book3d { --bh: min(80cqh, 34cqw / var(--ratio)); --bw: calc(var(--bh) * var(--ratio)); --bd: calc(var(--bw) * var(--depth)); grid-column: 1; width: var(--bw); height: var(--bh); perspective: calc(var(--bh) * 3.4); cursor: grab; touch-action: pan-y; user-select: none; }
+.book3d:active { cursor: grabbing; } .book3d:focus-visible { outline-offset: 0.75rem; }
+.b-in { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(-7deg) rotateY(var(--turn, 30deg)); }
+.b-in > div { position: absolute; }
+.b-front { inset: 0; transform: translateZ(calc(var(--bd) / 2)); }
+.b-front img, .b-front svg, .qc-cover { display: block; width: 100%; height: 100%; pointer-events: none; }
+.b-spine { top: 0; bottom: 0; left: calc(50% - var(--bd) / 2); width: var(--bd); transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); }
+.b-spine img { width: 100%; height: 100%; filter: brightness(0.82); pointer-events: none; }
+.b-pages { top: 1.2%; bottom: 1.2%; left: calc(50% - var(--bd) / 2); width: var(--bd); transform: rotateY(90deg) translateZ(calc(var(--bw) / 2 - 3px)); background: repeating-linear-gradient(90deg, #e9e4d6 0 1px, #d3ccba 1px 3px); border-inline: 2px solid #0b2747; }
+.b-top { left: 0; right: 3px; top: calc(50% - var(--bd) / 2); height: var(--bd); transform: rotateX(90deg) translateZ(calc(var(--bh) / 2 - 2px)); background: repeating-linear-gradient(0deg, #f3efe3 0 1px, #ddd6c5 1px 3px); border-block: 2px solid #0b2747; }
+
+/* Books page: a bookcase. Each row of the grid is one shelf; four books stand side by
+   side on a wide screen, two on a phone. A chosen book comes forward and its details
+   open under the case. */
+.shelved .title { grid-column: 1 / -1; } .page.intro.shelved { padding-bottom: 1.75rem; }
+.library { max-width: calc(var(--wide) + 2 * var(--gutter)); margin: 0 auto var(--band); padding: 0 var(--gutter); }
+.case { --back: #e2c9a4; --groove: #cfb084; --board: #b98654; --board-dark: #8f6238; --board-top: #d9b184; container-type: inline-size; border: solid var(--board); border-width: 1.1rem 1.1rem 0; border-color: #c59463 #a87646 #a87646 #c59463; box-shadow: 0 1.25rem 1.5rem -1rem rgb(15 23 42 / 0.45); }
+:root.dark .case { --back: #3b2a1d; --groove: #2c1f15; --board: #7c5535; --board-dark: #523620; --board-top: #96704b; border-color: #86603e #694729 #694729 #86603e; }
+.shelf { --col: 25cqw; --tall: min(21rem, 1.08 * var(--col)); --front: 4.75rem; --top: 2rem; --row: calc(var(--tall) + 3.25rem + var(--top) + var(--front)); display: flex; flex-wrap: wrap; justify-content: center;
+  background: linear-gradient(rgb(20 10 0 / 0.42), rgb(20 10 0 / 0.1) 1.5rem, transparent 4rem, transparent calc(100% - var(--front) - var(--top)), var(--board-dark) 0, var(--board-top) calc(100% - var(--front) - var(--top) + 0.9rem), var(--board-top) calc(100% - var(--front)), color-mix(in srgb, var(--board-top) 60%, #fff) 0, var(--board) calc(100% - var(--front) + 3px), var(--board) calc(100% - 0.6rem), var(--board-dark)) 0 0 / 100% var(--row),
+    linear-gradient(90deg, rgb(20 10 0 / 0.3), transparent 3rem calc(100% - 3rem), rgb(20 10 0 / 0.3)),
+    repeating-linear-gradient(90deg, var(--back) 0 calc(6.25% - 2px), var(--groove) 0 6.25%); }
+.shelf li { width: var(--col); height: var(--row); }
+.slot { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: end; height: 100%; color: #1f1a14; text-decoration: none; }
+.slot:hover { color: #1f1a14; } .slot:focus-visible { outline-offset: -4px; }
+.slot::before { content: ""; position: absolute; left: 50%; bottom: calc(var(--front) + 0.1rem); width: calc(var(--tall) * 0.95); height: 1.7rem; transform: translateX(-50%); background: radial-gradient(closest-side, rgb(20 10 0 / 0.6), transparent); }
+.shelf .book3d { --bh: var(--tall); flex: none; margin-bottom: calc(var(--front) + var(--top) * 0.5); cursor: pointer; transition: transform 0.45s; }
+.shelf .b-in { transition: transform 0.45s; } .shelf .b-spine { background: var(--navy); }
+.slot:is(:hover, :focus-visible) { --turn: 14deg; } .slot[aria-expanded="true"] { --turn: 0deg; z-index: 1; }
+.slot[aria-expanded="true"] .book3d { transform: translateY(0.2rem) scale(1.05); }
+.plate { position: absolute; left: 50%; bottom: calc(var(--front) / 2); transform: translate(-50%, 50%); width: max-content; max-width: min(16rem, 100% - 0.4rem); display: grid; padding: 0.3rem min(1.1rem, 0.05 * var(--col)); background: #fffdf6; border: 1px solid #7a5b2a; box-shadow: 0 1px 2px rgb(20 10 0 / 0.5); font: 400 0.9375rem/1.25 var(--sans); text-align: center; color: #54493a; }
+.plate b { color: #1f1a14; font-size: clamp(0.8125rem, 0.081 * var(--col), 1.0625rem); line-height: 1.2; text-wrap: balance; } .slot:hover .plate b { text-decoration: underline; text-underline-offset: 0.18em; } .slot[aria-expanded="true"] .plate { background: #ffe9a8; color: #1f1a14; }
+.library > .hint { margin-top: 1.75rem; text-align: center; color: var(--ink-2); } .library:has(.opened:not([hidden])) > .hint { display: none; }
+.opened { position: relative; margin-top: 1.75rem; padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid var(--rule); background: color-mix(in srgb, var(--mark) 6%, var(--ground)); scroll-margin: 5.5rem 0 1rem; }
+.opened::before { content: ""; position: absolute; top: -0.7rem; left: var(--at, 50%); width: 1.3rem; height: 1.3rem; transform: translateX(-50%) rotate(45deg); border: solid var(--rule); border-width: 1px 0 0 1px; background: linear-gradient(135deg, color-mix(in srgb, var(--mark) 6%, var(--ground)) 50%, transparent 50%); }
+.opened:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 1.25rem clamp(2rem, 5vw, 4rem); align-items: start; }
+.opened > div { display: grid; gap: 1rem; justify-items: start; } .opened > div:only-of-type { grid-column: 1 / -1; }
+.opened h2 { font: 400 var(--t-section)/1.1 var(--display); padding-right: 5rem; } .opened .sub { font: 400 1.3125rem/1.3 var(--display); color: var(--ink-2); margin-top: 0.3rem; } .opened p { max-width: 42rem; }
+.opened .marks { padding-top: 3rem; } .opened .marks li { padding: 0.45rem 0; border-top: 1px solid var(--rule); width: 100%; line-height: 1.4; } .opened .marks ul { width: 100%; }
+.opened .shut { position: absolute; top: 1rem; right: 1rem; min-height: 2.5rem; padding: 0.25rem 0.75rem; background: none; border: 0; color: var(--blue); font: 400 1.0625rem/1.2 var(--sans); cursor: pointer; } .opened .shut:hover { text-decoration: underline; }
+@media (max-width: 60rem) { .opened:not([hidden]) { grid-template-columns: minmax(0, 1fr); } .opened .marks { padding-top: 0; } }
+@media (max-width: 44rem) { .shelf { --col: 50cqw; --tall: min(21rem, 1.12 * var(--col)); } .plate { font-size: 0.8125rem; } .case { border-width: 0.75rem 0.75rem 0; } }
+@media (prefers-reduced-motion: reduce) { .shelf .book3d, .shelf .b-in { transition: none; } }
+
 .overview { grid-template-columns: minmax(0, 1fr) 23rem; }
 .overview .title { grid-column: 1; }
 .emblem-map { --hb-color-header-fg: var(--ink); }

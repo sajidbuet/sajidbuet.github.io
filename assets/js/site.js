@@ -23,6 +23,29 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', e => {
   if (!kept && window.hbb.defaultTheme === 'system') paint(e.matches);
 });
 
+/* The bookcase: a book opens its details under the case. A click with a key held, or
+   without this script, goes to the book's own page. */
+const slots = $$('.slot');
+if (slots.length) {
+  const about = s => document.getElementById('about-' + s.dataset.book);
+  const point = s => { const a = s.getBoundingClientRect(), p = about(s); p.style.setProperty('--at', a.left + a.width / 2 - p.getBoundingClientRect().left + 'px'); };
+  const show = (slot, move) => {
+    for (const s of slots) { s.setAttribute('aria-expanded', s === slot); about(s).hidden = s !== slot; }
+    history.replaceState(null, '', slot ? '#' + slot.dataset.book : location.pathname + location.search);
+    if (slot) { point(slot); if (move) about(slot).scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' }); }
+  };
+  const isOpen = s => s.getAttribute('aria-expanded') === 'true';
+  for (const s of slots) {
+    s.setAttribute('role', 'button'); s.setAttribute('aria-expanded', false); s.setAttribute('aria-controls', 'about-' + s.dataset.book);
+    s.addEventListener('click', e => { if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); show(isOpen(s) ? null : s, true); });
+    s.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); s.click(); } });
+    $('.shut', about(s)).addEventListener('click', () => { show(null); s.focus(); });
+  }
+  const asked = () => { const s = slots.find(x => '#' + x.dataset.book === location.hash); if (s) show(s, true); };
+  asked(); addEventListener('hashchange', asked);
+  addEventListener('resize', () => { const s = slots.find(isOpen); if (s) point(s); });
+}
+
 /* Menu on small screens */
 const menu = $('#menu'), nav = $('#nav');
 if (menu) {
