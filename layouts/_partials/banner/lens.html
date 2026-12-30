@@ -1,6 +1,6 @@
 {{- $i := .i -}}
 <div class="panel" role="tabpanel" id="p-{{ $i.id }}" aria-labelledby="t-{{ $i.id }}"{{ if not .first }} hidden{{ end }}><figure class="field">
-<div class="field-plot"><canvas aria-hidden="true"></canvas><canvas role="img" aria-label="Plane waves enter from the left, pass through a flat lens made of small pillars, and converge to a focus."></canvas></div>
-<div class="axis"><input type="range" id="focal" min="70" max="200" value="120" step="1" aria-label="Focal length" aria-valuetext="120 micrometres"><i data-z="0">0</i><i data-z="70">70</i><i data-z="135">Focal length (µm)</i><i data-z="200">200</i></div>
+<div class="field-plot"><canvas aria-hidden="true"></canvas><canvas role="img" aria-label="{{ partial "banner/w" "Plane waves enter from the left, pass through a flat lens made of small pillars, and converge to a focus." }}"></canvas></div>
+<div class="axis"><input type="range" id="focal" min="70" max="200" value="120" step="1" aria-label="{{ partial "banner/w" "Focal length" }}" aria-valuetext="{{ partial "banner/w" "120 micrometres" }}"><i data-z="0">{{ partial "theme/num" 0 }}</i><i data-z="70">{{ partial "theme/num" 70 }}</i><i data-z="135">{{ partial "banner/w" "Focal length (µm)" }}</i><i data-z="200">{{ partial "theme/num" 200 }}</i></div>
 <figcaption>{{ partial "theme/t" $i.text | safeHTML }} {{ with $i.papers }}<span class="reads">{{ partial "banner/reads" . }}</span>{{ end }}</figcaption>
 </figure></div>

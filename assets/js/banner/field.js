@@ -142,8 +142,8 @@
 
   let queued = false;
   range.addEventListener('input', () => {
-    f = +range.value; out.textContent = f + ' \u00b5m';
-    range.setAttribute('aria-valuetext', f + ' micrometres');
+    f = +range.value; out.textContent = bannerNum(f) + ' \u00b5m';
+    range.setAttribute('aria-valuetext', `${bannerNum(f)} ${bannerText('micrometres')}`);
     if (queued) return; queued = true;
     requestAnimationFrame(() => { queued = false; compute(); lens(); run(1200); });
   });

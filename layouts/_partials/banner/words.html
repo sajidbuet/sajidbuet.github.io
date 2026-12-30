@@ -1,0 +1,4 @@
+{{/* Replaces every [[text]] in the HTML of a figure by its word in the page's language. */}}
+{{- $h := string . -}}
+{{- range findRE `\[\[[^\]]+\]\]` $h | uniq }}{{ $h = replace $h . (partial "banner/w" (strings.TrimSuffix "]]" (strings.TrimPrefix "[[" .))) }}{{ end -}}
+{{- return $h -}}

@@ -1,5 +1,8 @@
 ---
 title: Teaching
+# There is no Bengali page yet: its address opens this one.
+aliases:
+  - /bn/teaching/
 layout: overview
 summary: "Undergraduate and postgraduate courses in digital electronics, microprocessors and quantum computing, together with curriculum and laboratory development and workshops."
 description: "Courses taught at BUET EEE — digital electronics, digital electronics laboratory, microprocessors and embedded systems, quantum computing and undergraduate thesis supervision — plus curriculum and laboratory development work, hands-on workshops, and an archive of previous offerings."

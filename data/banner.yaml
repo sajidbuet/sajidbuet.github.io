@@ -16,8 +16,9 @@
 #   links   buttons beside the caption; the first one is filled
 #
 # Any text can be one string for all languages, or one per language:
-#   name: { en: Flat lens, bn: ... }
-# Until Bengali texts are given, the Bengali front page shows the English ones.
+#   name: { en: 'Flat lens', bn: '...' }
+# A text without `bn` shows in English on the Bengali page. The words inside the
+# figures are in banner_words/bn.yaml.
 #
 # To add a book: put its cover and spine in assets/media/banner/ and copy the
 # `books` item. `ratio` is the cover's width / height and `depth` is the spine's
@@ -25,60 +26,60 @@
 # beside the book instead of a demonstration. `soon: true` adds "Coming soon".
 
 groups:
-  - name: Try our research
+  - name: { en: 'Try our research', bn: 'আমাদের গবেষণা দেখুন' }
     items:
       - id: lens
         kind: lens
         line: lens
-        name: Flat lens
-        text: 'Light passing through a flat lens and meeting at <output for="focal">120 µm</output>. Drag to move the focus. This is an ideal lens computed in your browser, with the 1.55 µm wavelength drawn 2.5 times longer.'
+        name: { en: 'Flat lens', bn: 'সমতল লেন্স' }
+        text: { en: 'Light passing through a flat lens and meeting at <output for="focal">120 µm</output>. Drag to move the focus. This is an ideal lens computed in your browser, with the 1.55 µm wavelength drawn 2.5 times longer.', bn: 'সমতল লেন্স পার হয়ে আলো <output for="focal">১২০ µm</output> দূরে মিলিত হচ্ছে। টেনে ফোকাস সরান। এটি আপনার ব্রাউজারে হিসাব করা একটি আদর্শ লেন্স; ১.৫৫ µm তরঙ্গদৈর্ঘ্য ২.৫ গুণ বড় করে আঁকা।' }
         papers:
-          - { id: j-028, before: a, name: tunable metalens }
-          - { id: j-022, before: a, name: 2 µm metalens }
-          - { id: c-018, before: a, name: two-wavelength metalens }
-          - { id: j-019, before: a, name: switchable metasurface }
+          - { id: j-028, before: a, name: { en: 'tunable metalens', bn: 'টিউনেবল মেটালেন্স' } }
+          - { id: j-022, before: a, name: { en: '2 µm metalens', bn: '২ µm মেটালেন্স' } }
+          - { id: c-018, before: a, name: { en: 'two-wavelength metalens', bn: 'দ্বি-তরঙ্গদৈর্ঘ্য মেটালেন্স' } }
+          - { id: j-019, before: a, name: { en: 'switchable metasurface', bn: 'সুইচযোগ্য মেটাসারফেস' } }
 
       - id: edge
         kind: edge
         line: edge
-        name: One-way light
-        title: Light that goes round corners
-        text: At the edge of a topological structure, light runs one way and passes obstacles instead of bouncing back. Drag to cut pieces out. This is a textbook lattice model, not one of our devices.
+        name: { en: 'One-way light', bn: 'একমুখী আলো' }
+        title: { en: 'Light that goes round corners', bn: 'যে আলো বাঁক ঘুরে যায়' }
+        text: { en: 'At the edge of a topological structure, light runs one way and passes obstacles instead of bouncing back. Drag to cut pieces out. This is a textbook lattice model, not one of our devices.', bn: 'টপোলজিক্যাল কাঠামোর কিনারায় আলো একদিকেই চলে; বাধা পেলে ফিরে না এসে পাশ কাটিয়ে যায়। টেনে অংশ কেটে দেখুন। এটি পাঠ্যবইয়ের একটি ল্যাটিস মডেল, আমাদের তৈরি ডিভাইস নয়।' }
         papers:
-          - { id: j-021, before: a, name: topological demultiplexer }
-          - { id: c-027, name: fluorescence endoscopy }
-          - { id: x-01, name: cancer cell detection }
+          - { id: j-021, before: a, name: { en: 'topological demultiplexer', bn: 'টপোলজিক্যাল ডিমাল্টিপ্লেক্সার' } }
+          - { id: c-027, name: { en: 'fluorescence endoscopy', bn: 'ফ্লুরোসেন্স এন্ডোস্কোপি' } }
+          - { id: x-01, name: { en: 'cancer cell detection', bn: 'ক্যান্সার কোষ শনাক্তকরণ' } }
 
       - id: solar
         kind: solar
         line: solar
-        name: Solar cell
-        title: A solar cell that keeps sunlight inside
-        text: An absorbed photon leaves an electron and a hole. They move to opposite contacts, and the current lights the lamp. Thin silicon lets red and infrared escape; a textured surface turns light sideways and keeps more. An ideal model with measured silicon data, not to scale.
+        name: { en: 'Solar cell', bn: 'সৌরকোষ' }
+        title: { en: 'A solar cell that keeps sunlight inside', bn: 'যে সৌরকোষ আলো ভেতরে ধরে রাখে' }
+        text: { en: 'An absorbed photon leaves an electron and a hole. They move to opposite contacts, and the current lights the lamp. Thin silicon lets red and infrared escape; a textured surface turns light sideways and keeps more. An ideal model with measured silicon data, not to scale.', bn: 'শোষিত ফোটন থেকে একটি ইলেকট্রন ও একটি হোল তৈরি হয়। তারা দুই বিপরীত সংযোগে যায়, আর সেই বিদ্যুতে বাতি জ্বলে। পাতলা সিলিকন থেকে লাল ও অবলোহিত আলো বেরিয়ে যায়; খাঁজকাটা পৃষ্ঠ আলোকে পাশে ঘুরিয়ে বেশি ধরে রাখে। সিলিকনের পরিমাপ করা তথ্যসহ আদর্শ মডেল, স্কেল অনুযায়ী নয়।' }
         papers:
-          - { id: j-024, name: thin-film cells with nanostructures }
-          - { id: c-019, name: silver nanostructures for thin silicon }
+          - { id: j-024, name: { en: 'thin-film cells with nanostructures', bn: 'ন্যানোকাঠামোযুক্ত পাতলা ফিল্মের সৌরকোষ' } }
+          - { id: c-019, name: { en: 'silver nanostructures for thin silicon', bn: 'পাতলা সিলিকনে রুপার ন্যানোকাঠামো' } }
 
       - id: array
         kind: array
         line: array
-        name: Antennas
-        title: Steering beams and shaping antennas
-        text: 'Delaying each antenna in turn tilts the beam: point at it or use the slider. The hexaflake patch antenna is from Prof. Choudhury’s MSc thesis: each level swaps every hexagon for seven smaller ones.'
+        name: { en: 'Antennas', bn: 'অ্যান্টেনা' }
+        title: { en: 'Steering beams and shaping antennas', bn: 'বিমের দিক বদল ও অ্যান্টেনার আকৃতি' }
+        text: { en: 'Delaying each antenna in turn tilts the beam: point at it or use the slider. The hexaflake patch antenna is from Prof. Choudhury’s MSc thesis: each level swaps every hexagon for seven smaller ones.', bn: 'প্রতিটি অ্যান্টেনার সংকেত একটু একটু দেরিতে পাঠালে বিম হেলে যায়: ছবিতে নির্দেশ করুন বা স্লাইডার সরান। হেক্সাফ্লেক প্যাচ অ্যান্টেনাটি অধ্যাপক চৌধুরীর এমএসসি থিসিস থেকে: প্রতি স্তরে একটি ষড়ভুজের জায়গায় সাতটি ছোট ষড়ভুজ বসে।' }
         papers:
-          - { id: c-009, before: a, name: hexaflake fractal patch }
-          - { id: j-004, before: a, name: hexagonal patch }
-          - { id: j-002, before: a, name: dual-band patch }
-          - { id: j-003, name: phased arrays }
+          - { id: c-009, before: a, name: { en: 'hexaflake fractal patch', bn: 'হেক্সাফ্লেক ফ্র‍্যাক্টাল প্যাচ' } }
+          - { id: j-004, before: a, name: { en: 'hexagonal patch', bn: 'ষড়ভুজ প্যাচ' } }
+          - { id: j-002, before: a, name: { en: 'dual-band patch', bn: 'ডুয়াল-ব্যান্ড প্যাচ' } }
+          - { id: j-003, name: { en: 'phased arrays', bn: 'ফেজড অ্যারে' } }
 
-  - name: Read and use
+  - name: { en: 'Read and use', bn: 'পড়ুন ও ব্যবহার করুন' }
     items:
       - id: books
         kind: book
         icon: icon-book.svg
-        name: Digital Electronics
-        title: 'Digital Electronics: From Logic to Architecture'
-        text: From how voltages become bits to a small computer traced one clock cycle at a time. The digital edition is free.
+        name: { en: 'Digital Electronics', bn: 'ডিজিটাল ইলেকট্রনিক্স' }
+        title: { en: 'Digital Electronics: From Logic to Architecture', bn: 'ডিজিটাল ইলেকট্রনিক্স: লজিক থেকে আর্কিটেকচার' }
+        text: { en: 'From how voltages become bits to a small computer traced one clock cycle at a time. The digital edition is free.', bn: 'ভোল্টেজ কীভাবে বিট হয় সেখান থেকে শুরু, শেষে একটি ছোট কম্পিউটার, যার প্রতিটি ক্লক সাইকেল অনুসরণ করা যায়। বইটি ইংরেজিতে; ডিজিটাল সংস্করণ বিনামূল্যে।' }
         ground: book-ground
         book:
           ratio: 0.703
@@ -86,18 +87,18 @@ groups:
           spine: spine-digital.webp
           cover: book.webp
           motion: book-animated.svg     # plays when the book is opened or clicked
-          alt: 'Cover of Digital Electronics: From Logic to Architecture'
+          alt: { en: 'Cover of Digital Electronics: From Logic to Architecture', bn: 'Digital Electronics: From Logic to Architecture বইয়ের প্রচ্ছদ' }
         bench: adder
         links:
-          - { text: Read online, url: 'https://sajidlab.org/DE-FLA/read/' }
-          - { text: About the book, url: /books/digital-electronics/ }
+          - { text: { en: 'Read online', bn: 'অনলাইনে পড়ুন' }, url: 'https://sajidlab.org/DE-FLA/read/' }
+          - { text: { en: 'About the book', bn: 'বইটি সম্পর্কে' }, url: /books/digital-electronics/ }
 
       - id: quantum
         kind: book
         icon: icon-quantum.svg
-        name: Quantum Computing
-        title: 'Quantum Computing: An Electrical Engineering Approach'
-        text: Teaches quantum computing to electrical engineers. It assumes phasors, signals and circuits, and no quantum mechanics. Coming soon.
+        name: { en: 'Quantum Computing', bn: 'কোয়ান্টাম কম্পিউটিং' }
+        title: { en: 'Quantum Computing: An Electrical Engineering Approach', bn: 'কোয়ান্টাম কম্পিউটিং: তড়িৎ প্রকৌশলের দৃষ্টিতে' }
+        text: { en: 'Teaches quantum computing to electrical engineers. It assumes phasors, signals and circuits, and no quantum mechanics. Coming soon.', bn: 'তড়িৎ প্রকৌশলীদের জন্য কোয়ান্টাম কম্পিউটিং। ফেজর, সিগন্যাল ও সার্কিট জানা থাকলেই চলবে; কোয়ান্টাম মেকানিক্স জানার প্রয়োজন নেই। বইটি ইংরেজিতে, শীঘ্রই আসছে।' }
         ground: indigo
         soon: true
         book:
@@ -105,7 +106,7 @@ groups:
           depth: 0.1829
           spine: spine-quantum.webp
           drawn: qc-cover               # the cover is drawn by js/banner/qc-cover.js
-          alt: 'Cover of Quantum Computing: An Electrical Engineering Approach, animated: a photon crosses a chip by two paths and one of two detectors clicks'
+          alt: { en: 'Cover of Quantum Computing: An Electrical Engineering Approach, animated: a photon crosses a chip by two paths and one of two detectors clicks', bn: 'Quantum Computing: An Electrical Engineering Approach বইয়ের অ্যানিমেটেড প্রচ্ছদ: একটি ফোটন দুটি পথে চিপ পার হয় এবং দুটি ডিটেক্টরের একটি ক্লিক করে' }
         bench: photon
 
       - id: mavilera
@@ -113,20 +114,20 @@ groups:
         icon: icon-mavilera.svg
         name: MAVILERA
         title: MAVILERA
-        text: Watch processors run programs in your browser, or edit their design. Here a multiplexer is added so that the jalr instruction works.
+        text: { en: 'Watch processors run programs in your browser, or edit their design. Here a multiplexer is added so that the jalr instruction works.', bn: 'ব্রাউজারেই দেখুন প্রসেসর কীভাবে প্রোগ্রাম চালায়, কিংবা এর ডিজাইন বদলান। এখানে jalr নির্দেশনা চালু করতে একটি মাল্টিপ্লেক্সার যোগ করা হচ্ছে।' }
         links:
-          - { text: Open MAVILERA, url: 'https://sajidlab.org/mavilera/' }
-          - { text: Try the RISC-V lab, url: 'https://sajidlab.org/mavilera/riscv/' }
+          - { text: { en: 'Open MAVILERA', bn: 'MAVILERA খুলুন' }, url: 'https://sajidlab.org/mavilera/' }
+          - { text: { en: 'Try the RISC-V lab', bn: 'RISC-V ল্যাব দেখুন' }, url: 'https://sajidlab.org/mavilera/riscv/' }
 
       - id: similera
         kind: similera
         icon: icon-similera.svg
         name: SIMILERA
         title: SIMILERA
-        text: Write SystemVerilog, simulate it and load it onto a Nexys A7 board, from one offline Windows installer. The board here is animated, not simulated.
+        text: { en: 'Write SystemVerilog, simulate it and load it onto a Nexys A7 board, from one offline Windows installer. The board here is animated, not simulated.', bn: 'SystemVerilog লিখুন, সিমুলেট করুন এবং Nexys A7 বোর্ডে লোড করুন; সবই একটি অফলাইন উইন্ডোজ ইনস্টলার থেকে। এখানকার বোর্ডটি অ্যানিমেশন, সিমুলেশন নয়।' }
         links:
-          - { text: Open SIMILERA, url: 'https://sajidlab.org/similera/' }
-          - { text: About the project, url: /projects/similera/ }
+          - { text: { en: 'Open SIMILERA', bn: 'SIMILERA খুলুন' }, url: 'https://sajidlab.org/similera/' }
+          - { text: { en: 'About the project', bn: 'প্রকল্প সম্পর্কে' }, url: /projects/similera/ }
 
       - id: omrflow
         hide: true                      # left out of the strip for now
@@ -134,10 +135,10 @@ groups:
         icon: icon-omrflow.svg
         name: OMRFlow
         title: OMRFlow
-        text: Design answer sheets, process scans and review uncertain marks on your own computer. Alpha release, for evaluation.
+        text: { en: 'Design answer sheets, process scans and review uncertain marks on your own computer. Alpha release, for evaluation.', bn: 'নিজের কম্পিউটারে উত্তরপত্র ডিজাইন করুন, স্ক্যান প্রক্রিয়া করুন ও অনিশ্চিত দাগ যাচাই করুন। আলফা রিলিজ, মূল্যায়নের জন্য।' }
         ground: crimson
         image: shot-omrflow.webp
-        alt: 'OMRFlow at the Scan stage: an answer sheet with its recognised roll number and answers'
+        alt: { en: 'OMRFlow at the Scan stage: an answer sheet with its recognised roll number and answers', bn: 'স্ক্যান ধাপে OMRFlow: শনাক্ত করা রোল নম্বর ও উত্তরসহ একটি উত্তরপত্র' }
         links:
-          - { text: Open OMRFlow page, url: 'https://sajidlab.org/OMRFlow/' }
-          - { text: About the project, url: /projects/omrflow/ }
+          - { text: { en: 'Open OMRFlow page', bn: 'OMRFlow-এর পাতা খুলুন' }, url: 'https://sajidlab.org/OMRFlow/' }
+          - { text: { en: 'About the project', bn: 'প্রকল্প সম্পর্কে' }, url: /projects/omrflow/ }

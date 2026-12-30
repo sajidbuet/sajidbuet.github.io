@@ -218,7 +218,7 @@
   {{ end }}
   {{ if .Store.Get "banner" }}
     {{ $parts := slice }}
-    {{ range slice "field" "qc-cover" "demos" "tabs" }}{{ $parts = $parts | append (resources.Get (printf "js/banner/%s.js" .)) }}{{ end }}
+    {{ range slice "words" "field" "qc-cover" "demos" "tabs" }}{{ $parts = $parts | append (resources.Get (printf "js/banner/%s.js" .)) }}{{ end }}
     {{ with $parts | resources.Concat "js/banner.js" | minify | fingerprint "sha256" }}
       <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
     {{ end }}

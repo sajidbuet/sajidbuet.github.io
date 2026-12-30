@@ -5,6 +5,8 @@ summary: "Academic guidance for students, reusable templates and graphics, techn
 description: "Letter-of-recommendation guidance, a Unicode scientific symbol cheatsheet, lab presentation templates, BUET and BUET-EEE logo files, technical tutorials, professional activities, and personal creative work."
 aliases:
   - /outreach/
+  # There is no Bengali page yet: its address opens this one.
+  - /bn/resources/
 ---
 
 This section collects material that supports teaching, research and professional

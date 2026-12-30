@@ -1,0 +1,7 @@
+{{/* A word of a figure in the page's language, from data/banner_words/. A missing one stays English and warns. */}}
+{{- $s := . -}}{{- $lang := site.Language.Lang -}}
+{{- if ne $lang "en" -}}
+  {{- if findRE `^[0-9]+$` . }}{{ $s = partial "theme/num" . }}
+  {{- else }}{{ with index (index site.Data.banner_words $lang | default dict) . }}{{ $s = . }}{{ else }}{{ warnf "data/banner_words/%s.yaml has no %q" $lang . }}{{ end }}{{ end -}}
+{{- end -}}
+{{- return $s -}}

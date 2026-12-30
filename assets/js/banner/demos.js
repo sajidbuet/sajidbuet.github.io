@@ -3,6 +3,7 @@
    where they are. */
 {
   const $ = (s, r = document) => r.querySelector(s);
+  const say = bannerText, num = bannerNum;     // words.js: text and digits in the page's language
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DPR = Math.min(devicePixelRatio || 1, 2);
   let frozen = false; const onFreeze = [];
@@ -173,8 +174,8 @@
       const face = (c, ...q) => { g.fillStyle = c; g.beginPath(); q.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
       const top = (x, z, up = 0) => [x + dx * z, y0 - dy * z - up];       // a point on the upper face, z from the front (0) to the back (1)
       const small = W < 560, s = share(um, tex), mid = (x0 + x1) / 2, ry = H * 0.12, sum = (x1 - x0) / teeth, junction = y0 + Math.max(19, (y1 - y0) * 0.17);
-      const write = (say, x, y, c = '#fff', al = 'left') => { g.textAlign = al; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = 'rgb(5 22 45 / 0.6)'; g.strokeText(say, x, y); g.fillStyle = c; g.fillText(say, x, y); };
-      g.font = `400 ${small ? 14 : 15}px "Libertinus Sans", sans-serif`;
+      const write = (text, x, y, c = '#fff', al = 'left') => { g.textAlign = al; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = 'rgb(5 22 45 / 0.6)'; g.strokeText(text, x, y); g.fillStyle = c; g.fillText(text, x, y); };
+      g.font = `400 ${small ? 14 : 15}px Purno, "Libertinus Sans", sans-serif`;
       // The sun, half in the picture
       const glow = g.createRadialGradient(mid, 0, ry * 0.6, mid, 0, ry * 3); glow.addColorStop(0, 'rgb(255 206 68 / 0.5)'); glow.addColorStop(1, 'rgb(255 206 68 / 0)'); g.fillStyle = glow; g.fillRect(0, 0, x1 + dx * 2, ry * 3);
       g.fillStyle = '#ffce44'; g.beginPath(); g.arc(mid, 0, ry, 0, 7); g.fill();
@@ -214,20 +215,20 @@
       g.fillStyle = '#05162d'; g.beginPath(); g.arc(lx, ly, lr, 0, 7); g.fill(); g.fillStyle = `rgb(255 214 90 / ${lit.toFixed(2)})`; g.fill(); g.strokeStyle = '#eef2f7'; g.lineWidth = 2; g.stroke();
       g.strokeStyle = lit > 0.45 ? '#7a4a00' : '#ffe9a8'; g.beginPath(); g.moveTo(lx, ly - lr); for (let i = 0; i < 5; i++) g.lineTo(lx + (i % 2 ? -1 : 1) * lr * 0.4, ly + (i - 2) * lr * 0.26); g.lineTo(lx, ly + lr); g.stroke();
       // Names, and the thickness as on an engineering drawing
-      write(small ? 'n-type' : 'n-type silicon', x0 + 8, junction - 5); write(small ? 'p-type' : 'p-type silicon', x0 + 8, y1 - 9);
-      write(small ? 'Front contact' : 'Front contact (metal lines)', x0 + dx, y0 - dy - up - 8, '#cfdcec'); write('Back contact', x0, y1 + 23, '#cfdcec');
-      const kx = W * 0.63 - g.measureText('Electron').width - g.measureText('Hole').width - 4 * cr - 24; electron(kx, y1 + 18); write('Electron', kx + cr + 5, y1 + 23, '#cfdcec'); const hx = kx + cr * 2 + g.measureText('Electron').width + 18; hole(hx, y1 + 18); write('Hole', hx + cr + 5, y1 + 23, '#cfdcec');
+      write(say(small ? 'n-type' : 'n-type silicon'), x0 + 8, junction - 5); write(say(small ? 'p-type' : 'p-type silicon'), x0 + 8, y1 - 9);
+      write(say(small ? 'Front contact' : 'Front contact (metal lines)'), x0 + dx, y0 - dy - up - 8, '#cfdcec'); write(say('Back contact'), x0, y1 + 23, '#cfdcec');
+      const kx = W * 0.63 - g.measureText(say('Electron')).width - g.measureText(say('Hole')).width - 4 * cr - 24; electron(kx, y1 + 18); write(say('Electron'), kx + cr + 5, y1 + 23, '#cfdcec'); const hx = kx + cr * 2 + g.measureText(say('Electron')).width + 18; hole(hx, y1 + 18); write(say('Hole'), hx + cr + 5, y1 + 23, '#cfdcec');
       const mx = x0 - 10; g.strokeStyle = '#cfdcec'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(mx, y0); g.lineTo(mx, y1); for (const [y, d] of [[y0, 6], [y1, -6]]) { g.moveTo(mx - 4, y + d); g.lineTo(mx, y); g.lineTo(mx + 4, y + d); } g.stroke();
       g.save(); g.translate(mx - 8, (y0 + y1) / 2); g.rotate(-Math.PI / 2); write(tOut.textContent, 0, 0, '#fff', 'center'); g.restore();
       // Right: how much of each colour is absorbed
       const gx = W * 0.66, gw = W * 0.29, bw = gw / 15, y2 = H * 0.24;
-      g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Absorbed', gx, y2 - 14);
+      g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText(say('Absorbed'), gx, y2 - 14);
       SI.forEach((_, k) => { const x = gx + k * bw, h = y1 - y2; g.fillStyle = 'rgb(255 255 255 / 0.1)'; g.fillRect(x, y2, bw - 2, h); g.fillStyle = `rgb(${RGB[k]})`; g.fillRect(x, y1 - h * shown[k], bw - 2, h * shown[k]); });
-      g.fillStyle = '#cfdcec'; g.fillText('Blue', gx, y1 + 23); g.textAlign = 'right'; g.fillText('Infrared', gx + gw, y1 + 23);
+      g.fillStyle = '#cfdcec'; g.fillText(say('Blue'), gx, y1 + 23); g.textAlign = 'right'; g.fillText(say('Infrared'), gx + gw, y1 + 23);
     }
     const run = loop(t => { const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; advance(dt); draw(); });
     const settle = () => { if (still) { ph = []; hits = []; free = []; holes = []; wire = []; for (let i = 0; i < 170; i++) advance(0.03); draw(); } };
-    const set = () => { um = 10 ** +thick.value; if (W) regrow(); tOut.textContent = `${um < 10 ? um.toFixed(1) : Math.round(um)} \u00b5m`; thick.setAttribute('aria-valuetext', tOut.textContent.replace('\u00b5m', 'micrometres')); out.textContent = Math.round(100 * share(um, tex)) + '%'; settle(); };
+    const set = () => { um = 10 ** +thick.value; if (W) regrow(); tOut.textContent = `${num(um < 10 ? um.toFixed(1) : Math.round(um))} \u00b5m`; thick.setAttribute('aria-valuetext', tOut.textContent.replace('\u00b5m', say('micrometres'))); out.textContent = num(Math.round(100 * share(um, tex))) + '%'; settle(); };
     thick.addEventListener('input', set);
     sun.addEventListener('change', e => { if (e.target.name === 'face') { tex = e.target.value === 'textured'; set(); } });
     cv.addEventListener('pointerdown', e => { const x = e.clientX - cv.getBoundingClientRect().left; if (x < x1 + dx) for (let i = 0; i < 8; i++) spawn(Math.max(x0 + 8, Math.min(x1 - 8, x + (Math.random() - 0.5) * 50))); });
@@ -277,7 +278,7 @@
       if (bar.childElementCount !== n) bar.innerHTML = '<i></i>'.repeat(n);
       bar.style.width = n * LAMBDA / 2 + 'px';
     }
-    const label = () => { const d = Math.round(angle); out.textContent = d === 0 ? 'straight ahead' : `${Math.abs(d)}\u00b0 ${d < 0 ? 'left' : 'right'}`; range.setAttribute('aria-valuetext', out.textContent); };
+    const label = () => { const d = Math.round(angle); out.textContent = d === 0 ? say('straight ahead') : say(d < 0 ? '{d}\u00b0 left' : '{d}\u00b0 right', { d: Math.abs(d) }); range.setAttribute('aria-valuetext', out.textContent); };
     const run = loop(() => { shown += (angle - shown) * 0.14; phase += 0.09; draw(); });
     const aim = a => { angle = Math.max(-60, Math.min(60, a)); range.value = Math.round(angle); label(); if (still) { shown = angle; draw(); } };
     range.addEventListener('input', () => aim(+range.value));
@@ -296,8 +297,8 @@
     const draw = () => {
       const x = v.a ^ v.b, s = x ^ v.c, p = v.a & v.b, q = x & v.c, o = p | q, net = { ...v, x, s, p, q, o };
       for (const e of book.querySelectorAll('[data-net]')) e.classList.toggle('hot', !!net[e.dataset.net]);
-      for (const e of b) { e.setAttribute('aria-pressed', !!v[e.dataset.in]); $('b', e).textContent = v[e.dataset.in]; }
-      $('#sum').textContent = `${v.a} + ${v.b} + ${v.c} = ${o}${s} in binary`;
+      for (const e of b) { e.setAttribute('aria-pressed', !!v[e.dataset.in]); $('b', e).textContent = num(v[e.dataset.in]); }
+      $('#sum').textContent = say('{a} + {b} + {c} = {o}{s} in binary', { ...v, o, s });
     };
     for (const e of b) e.addEventListener('click', () => { v[e.dataset.in] ^= 1; draw(); });
     draw();
@@ -307,20 +308,20 @@
      cover film): one photon, two paths, and a chance sin^2(phase/2) of detector 1. */
   const qc = $('#p-quantum');
   if (qc && window.QCCover) {
-    const F = window.QCCover, box = $('.qc-cover', qc), range = $('#phase'), out = $('#phase-out'), say = $('#qc-say'), bars = [...qc.querySelectorAll('.det')];
+    const F = window.QCCover, box = $('.qc-cover', qc), range = $('#phase'), out = $('#phase-out'), line = $('#qc-say'), bars = [...qc.querySelectorAll('.det')];
     let deg = 90, n = [0, 0], job = 0;
     const paint = (t, hit, stream) => { box.innerHTML = F.frame(t, hit, deg, F.name(deg), stream); };
     function tally(text) {
       const p = [1 - F.p1(deg), F.p1(deg)], all = n[0] + n[1];
-      bars.forEach((b, i) => { $('i', b).style.width = all ? 100 * n[i] / all + '%' : 0; $('u', b).style.left = 100 * p[i] + '%'; $('b', b).textContent = n[i]; });
-      if (text) say.textContent = text;
+      bars.forEach((b, i) => { $('i', b).style.width = all ? 100 * n[i] / all + '%' : 0; $('u', b).style.left = 100 * p[i] + '%'; $('b', b).textContent = num(n[i]); });
+      if (text) line.textContent = text;
     }
-    const chance = () => `The mark shows the predicted chance: ${Math.round(100 * F.p1(deg))}% for detector 1.`;
+    const chance = () => say('The mark shows the predicted chance: {p}% for detector 1.', { p: Math.round(100 * F.p1(deg)) });
     function film(hit) {                       // one photon, from the wire to the click
       const me = ++job; let t = 1.5, before = performance.now(), drawn = 0;
-      const end = () => { n[hit]++; tally(`Detector ${hit} clicked. ${chance()}`); };
+      const end = () => { n[hit]++; tally(`${say('Detector {n} clicked.', { n: hit })} ${chance()}`); };
       if (still) { paint(F.END, hit); return end(); }
-      say.textContent = 'The photon takes both paths at once.';
+      line.textContent = say('The photon takes both paths at once.');
       let counted = false;
       requestAnimationFrame(function tick(now) {
         if (me !== job) return;
@@ -334,12 +335,12 @@
     const draw1 = () => +(Math.random() < F.p1(deg));
     $('#one').addEventListener('click', () => film(draw1()));
     $('#hundred').addEventListener('click', () => {
-      const me = ++job, all = Array.from({ length: 100 }, draw1); n = [0, 0]; tally('Sending 100 photons, one at a time.');
-      const done = () => { paint(6.1, 0); tally(`${n[1]} of 100 reached detector 1. ${chance()}`); };
+      const me = ++job, all = Array.from({ length: 100 }, draw1); n = [0, 0]; tally(say('Sending 100 photons, one at a time.'));
+      const done = () => { paint(6.1, 0); tally(`${say('{n} of 100 reached detector 1.', { n: n[1] })} ${chance()}`); };
       if (still) { for (const k of all) n[k]++; return done(); }
       F.many(all, { alive: () => me === job, arrive: (k, d) => { n[d] += k; tally(); }, paint: (t, s) => paint(t, 0, s), done });
     });
-    range.addEventListener('input', () => { job++; deg = +range.value; n = [0, 0]; out.textContent = F.name(deg); range.setAttribute('aria-valuetext', `${deg} degrees`); paint(6.1, 0); tally(chance()); });
+    range.addEventListener('input', () => { job++; deg = +range.value; n = [0, 0]; out.textContent = F.name(deg); range.setAttribute('aria-valuetext', say('{n} degrees', { n: deg })); paint(6.1, 0); tally(chance()); });
     out.textContent = F.name(deg); paint(F.END, 1); tally(chance());
     watch(qc, () => { if (!still) film(draw1()); }, () => { job++; paint(F.END, 1); });
     window.qcDemo = { counts: () => n };
@@ -355,7 +356,7 @@
     const wide = matchMedia('(min-width: 60.01rem)'), STEP = 1900, NS = 'http://www.w3.org/2000/svg', box = $('.edit', mav), pics = [...box.children], bar = $('.step', mav);
     const make = (n, a, to) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
     let t0 = 0, at = -1, intro = 0;
-    const show = (k, pic) => { pics.forEach((e, i) => e.classList.toggle('on', i === pic)); const [w, say, checks] = STEPS[k]; $('b', bar).textContent = w; $('span', bar).textContent = say; $('i', bar).textContent = STEPS[pic][2]; $('i', bar).classList.toggle('ok', pic === 5); };
+    const show = (k, pic) => { pics.forEach((e, i) => e.classList.toggle('on', i === pic)); const errors = STEPS[pic][2]; $('b', bar).textContent = k ? say('Step {n} of 5', { n: k }) : say('Start'); $('span', bar).textContent = say(STEPS[k][1]); $('i', bar).textContent = say(errors.replace(/^\d/, '{n}'), { n: errors[0] }); $('i', bar).classList.toggle('ok', pic === 5); };
     const clear = () => $('svg', box)?.remove();
     function frame(t) {
       mav.classList.toggle('opening', t < 0);
@@ -378,7 +379,7 @@
      site/build of SIMILERA (Apache License 2.0). Bit i lights LD i; switches invert. */
   const lab = $('#p-similera');
   if (lab) {
-    const all = q => [...lab.querySelectorAll(q)], leds = [], say = $('#board-say'), digits = all('.digit'), buttons = all('.btnp');
+    const all = q => [...lab.querySelectorAll(q)], leds = [], line = $('#board-say'), digits = all('.digit'), buttons = all('.btnp');
     for (const e of all('.led')) leds[+e.dataset.i] = e;
     const MODES = {
       C: ['BTNC: centre out', 110, 0x0180, n => 1 << 7 - n % 8 | 1 << 8 + n % 8], L: ['BTNL: run left', 80, 0x0007, n => { const v = 7 << n % 16; return v | v >> 16; }],
@@ -389,8 +390,8 @@
     const run = () => { clearInterval(timer); step = 0; paint(); if (on && !still) timer = setInterval(() => { if (frozen) return; step = step + 1 & 0xFFFF; paint(); }, MODES[mode][1]); };
     const press = e => { mode = e.dataset.b; for (const x of buttons) x.setAttribute('aria-pressed', x === e); run(); };
     const wire = (e, act) => { const go = () => { lab.classList.add('tried'); act(e); }; e.addEventListener('click', go); e.addEventListener('keydown', v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); go(); } }); };
-    for (const e of buttons) wire(e, () => { press(e); say.textContent = MODES[mode][0]; });
-    for (const e of all('.sw')) wire(e, () => { const up = e.getAttribute('aria-checked') !== 'true'; e.setAttribute('aria-checked', up); sws ^= 1 << e.dataset.i; say.textContent = `${e.getAttribute('aria-label')} ${up ? 'on' : 'off'}`; paint(); });
+    for (const e of buttons) wire(e, () => { press(e); line.textContent = say(MODES[mode][0]); });
+    for (const e of all('.sw')) wire(e, () => { const up = e.getAttribute('aria-checked') !== 'true'; e.setAttribute('aria-checked', up); sws ^= 1 << e.dataset.i; line.textContent = say(up ? '{name} on' : '{name} off', { name: e.getAttribute('aria-label') }); paint(); });
     press(buttons.find(e => e.dataset.b === 'C'));
     watch(lab, () => {
       on = true; run();
@@ -402,7 +403,7 @@
      again. When a book comes into view it turns once from its page edges to its spine. */
   for (const b of document.querySelectorAll('.book3d')) {
     const REST = 30; let a = REST, drag = null, t0 = 0;
-    const set = x => { a = Math.max(-50, Math.min(60, x)); b.style.setProperty('--turn', a.toFixed(1) + 'deg'); b.setAttribute('aria-valuenow', Math.round(a)); b.setAttribute('aria-valuetext', a > 12 ? 'spine showing' : a < -12 ? 'page edges showing' : 'front cover'); };
+    const set = x => { a = Math.max(-50, Math.min(60, x)); b.style.setProperty('--turn', a.toFixed(1) + 'deg'); b.setAttribute('aria-valuenow', Math.round(a)); b.setAttribute('aria-valuetext', say(a > 12 ? 'spine showing' : a < -12 ? 'page edges showing' : 'front cover')); };
     const turn = loop(now => { t0 ||= now; const f = Math.min(1, (now - t0) / 1500), e = 1 - (1 - f) ** 3; set(-38 + (REST + 38) * e); if (f === 1) turn.off(); });
     b.addEventListener('pointerdown', e => { turn.off(); drag = { x: e.clientX, a, moved: false }; b.setPointerCapture(e.pointerId); });
     b.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 4) drag.moved = true; if (drag.moved) set(drag.a + d * 0.45); });
@@ -418,7 +419,7 @@
      So per level: 7 times the hexagons, 7/9 of the metal, 7/3 of the edge. */
   const flake = $('#flake');
   if (flake) {
-    const panel = flake.closest('.panel'), say = $('#flake-say'), S3 = Math.sqrt(3) / 2, dirs = [[1, 0], [0.5, S3], [-0.5, S3], [-1, 0], [-0.5, -S3], [0.5, -S3]];
+    const panel = flake.closest('.panel'), line = $('#flake-say'), S3 = Math.sqrt(3) / 2, dirs = [[1, 0], [0.5, S3], [-0.5, S3], [-1, 0], [-0.5, -S3], [0.5, -S3]];
     const hexes = (n, x = 0, y = 0, r = 84) => n ? [[0, 0], ...dirs].flatMap(([a, b]) => hexes(n - 1, x + a * r * 2 / 3, y + b * r * 2 / 3, r / 3)) : [[x, y, r]];
     const outline = n => hexes(n).map(([x, y, r]) => 'M' + dirs.map(([a, b]) => `${(x + a * r).toFixed(2)} ${(y + b * r).toFixed(2)}`).join('L') + 'Z').join('');
     let level = -1, timers = [];
@@ -427,7 +428,7 @@
       const old = [...flake.children], p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', outline(n)); flake.append(p);
       if (still) old.forEach(o => o.remove()); else { p.animate([{ opacity: 0 }, { opacity: 1 }], 350); old.forEach(o => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.then(() => o.remove(), () => {}); }); }
       $(`[name=level][value="${n}"]`, panel).checked = true;
-      say.textContent = n ? `${7 ** n} hexagons, ${Math.round(100 * (7 / 9) ** n)}% of the metal, ${((7 / 3) ** n).toFixed(1)} times the edge.` + (n === 2 ? ' Our paper simulates this one: bands near 0.52, 0.80 and 1.8 GHz.' : '') : 'One solid hexagon, the starting shape.';
+      line.textContent = n ? say('{n} hexagons, {p}% of the metal, {e} times the edge.', { n: 7 ** n, p: Math.round(100 * (7 / 9) ** n), e: ((7 / 3) ** n).toFixed(1) }) + (n === 2 ? ' ' + say('Our paper simulates this one: bands near 0.52, 0.80 and 1.8 GHz.') : '') : say('One solid hexagon, the starting shape.');
     };
     const stop = () => { timers.forEach(clearTimeout); timers = []; }; onFreeze.push(() => { if (frozen && timers.length) { stop(); set(2); } });
     panel.addEventListener('change', e => { if (e.target.name === 'level') { stop(); set(+e.target.value); } });

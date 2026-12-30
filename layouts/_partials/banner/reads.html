@@ -4,6 +4,6 @@
   {{- $p := . -}}
   {{- $page := site.GetPage (printf "/publication/%s" .id) -}}
   {{- if not $page }}{{ range site.Home.AllTranslations }}{{ if and (not $page) (eq .Lang "en") }}{{ $page = .Site.GetPage (printf "/publication/%s" $p.id) }}{{ end }}{{ end }}{{ end -}}
-  {{- with $page }}{{ $l = $l | append (printf `%s<a href="%s">%s</a>` (cond (isset $p "before") (printf "%s " (partial "theme/t" $p.before)) "") .RelPermalink (partial "theme/t" $p.name | htmlEscape)) }}{{ end -}}
+  {{- with $page }}{{ $l = $l | append (printf `%s<a href="%s">%s</a>` (cond (and (isset $p "before") (eq site.Language.Lang "en")) (printf "%s " $p.before) "") .RelPermalink (partial "theme/t" $p.name | htmlEscape)) }}{{ end -}}
 {{- end -}}
-{{- with $l }}Read our research on {{ delimit . ", " " and " | safeHTML }}.{{ end -}}
+{{- with $l }}{{ replace (partial "banner/w" "Read our research on {list}.") "{list}" (delimit . ", " (partial "banner/w" " and ")) | safeHTML }}{{ end -}}

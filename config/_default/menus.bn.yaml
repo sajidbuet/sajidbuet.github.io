@@ -2,8 +2,8 @@
 #
 # URLs are site paths. The navbar (layouts/_partials/components/headers/
 # navbar.html, via functions/lang_url) links to the Bengali page when one
-# exists (/bn/research/, /bn/publication/, /bn/authors/) and otherwise to the
-# English page (/projects/, /teaching/, /resources/), so no item points at a
+# exists (/bn/research/, /bn/projects/, /bn/books/, ...) and otherwise to the
+# English page (/teaching/, /resources/), so no item points at a
 # /bn/ page that does not exist. The pre-redesign one-page anchors
 # (/bn/#about, /bn/#teaching, ...) are gone with that homepage layout.
 

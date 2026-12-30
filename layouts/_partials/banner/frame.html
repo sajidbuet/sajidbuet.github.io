@@ -1,4 +1,5 @@
 {{/* A panel: picture above, caption and controls below.
+     [[Words]] in the pictures and controls are translated by banner/words.
      Input: dict "i" ITEM "first" BOOL "cls" CLASSES "pic" HTML "side" HTML */}}
 {{- $i := .i -}}
-<section class="panel" role="tabpanel" id="p-{{ $i.id }}" aria-labelledby="t-{{ $i.id }}"{{ if not .first }} hidden{{ end }}><div class="pic {{ .cls }}">{{ .pic }}</div><div class="cap-row"><div><p class="cap-h">{{ partial "theme/t" $i.title }}</p><p>{{ partial "theme/t" $i.text | safeHTML }}</p>{{ with $i.papers }}<p class="reads">{{ partial "banner/reads" . }}</p>{{ end }}</div><div class="side-ctl">{{ .side }}{{ with $i.links }}{{ partial "banner/links" . }}{{ end }}</div></div></section>
+<section class="panel" role="tabpanel" id="p-{{ $i.id }}" aria-labelledby="t-{{ $i.id }}"{{ if not .first }} hidden{{ end }}><div class="pic {{ .cls }}">{{ partial "banner/words" .pic | safeHTML }}</div><div class="cap-row"><div><p class="cap-h">{{ partial "theme/t" $i.title }}</p><p>{{ partial "theme/t" $i.text | safeHTML }}</p>{{ with $i.papers }}<p class="reads">{{ partial "banner/reads" . }}</p>{{ end }}</div><div class="side-ctl">{{ partial "banner/words" .side | safeHTML }}{{ with $i.links }}{{ partial "banner/links" . }}{{ end }}</div></div></section>

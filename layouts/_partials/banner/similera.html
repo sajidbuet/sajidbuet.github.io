@@ -3,7 +3,11 @@
 {{- $src := cond .first "src" "data-src" -}}{{- $set := cond .first "srcset" "data-srcset" -}}
 {{- $pic := `<div class="left">` -}}
 {{- range slice "light" "dark" -}}
-  {{- $pic = print $pic (printf `<picture class="on-%s"><source media="(prefers-reduced-motion: reduce)" %s="%s"><img class="plays" loading="lazy" %s="%s" width="1650" height="724" alt="SIMILERA logo, animated: logic gates feed a programmable fabric and a state machine"></picture>` . $set (partial "banner/pic-url" (printf "similera-still-%s.svg" .)) $src (partial "banner/pic-url" (printf "similera-animated-%s.svg" .))) -}}
+  {{- $pic = print $pic (printf `<picture class="on-%s"><source media="(prefers-reduced-motion: reduce)" %s="%s"><img class="plays" loading="lazy" %s="%s" width="1650" height="724" alt="[[SIMILERA logo, animated: logic gates feed a programmable fabric and a state machine]]"></picture>` . $set (partial "banner/pic-url" (printf "similera-still-%s.svg" .)) $src (partial "banner/pic-url" (printf "similera-animated-%s.svg" .))) -}}
 {{- end -}}
-{{- $pic = print $pic `<p id="board-say" role="status">Press a button or flip a switch.</p></div>` (resources.Get "media/banner/similera-board.svg").Content -}}
+{{- $board := (resources.Get "media/banner/similera-board.svg").Content -}}
+{{- if ne site.Language.Lang "en" -}}
+  {{- $board = replace $board `aria-label="Switch ` `aria-label="[[Switch]] ` | replaceRE `aria-label="((?:Button|Drawing)[^"]*)"` `aria-label="[[$1]]"` -}}
+{{- end -}}
+{{- $pic = print $pic `<p id="board-say" role="status">[[Press a button or flip a switch.]]</p></div>` $board -}}
 {{- partial "banner/frame" (merge . (dict "cls" "sim two-up" "pic" ($pic | safeHTML) "side" "")) -}}

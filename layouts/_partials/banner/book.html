@@ -3,7 +3,7 @@
 {{- $i := .i -}}{{- $b := $i.book -}}{{- $name := partial "theme/t" $i.name -}}
 {{- $src := cond .first "src" "data-src" -}}
 {{- $img := partial "banner/pic-url" $b.spine -}}
-{{- $pic := printf `<div class="book3d" style="--ratio:%v;--depth:%v" role="slider" tabindex="0" aria-label="Turn the %s book" aria-valuemin="-50" aria-valuemax="60" aria-valuenow="30"><div class="b-in"><div class="b-pages"></div><div class="b-top"></div><div class="b-spine"><img loading="lazy" %s="%s" alt=""></div><div class="b-front">` $b.ratio $b.depth ($name | htmlEscape) $src $img -}}
+{{- $pic := printf `<div class="book3d" style="--ratio:%v;--depth:%v" role="slider" tabindex="0" aria-label="%s" aria-valuemin="-50" aria-valuemax="60" aria-valuenow="30"><div class="b-in"><div class="b-pages"></div><div class="b-top"></div><div class="b-spine"><img loading="lazy" %s="%s" alt=""></div><div class="b-front">` $b.ratio $b.depth (replace (partial "banner/w" "Turn the {name} book") "{name}" ($name | htmlEscape)) $src $img -}}
 {{- if $b.drawn -}}
   {{- $pic = print $pic (printf `<div class="%s" role="img" aria-label="%s"></div>` $b.drawn (partial "theme/t" $b.alt | htmlEscape)) -}}
 {{- else -}}
@@ -12,19 +12,19 @@
   {{- $pic = print $pic (printf `<img loading="lazy"%s %s="%s" width="%d" height="%d" alt="%s">` $motion $src $c.RelPermalink $c.Width $c.Height (partial "theme/t" $b.alt | htmlEscape)) -}}
 {{- end -}}
 {{- $pic = print $pic `</div></div></div><div class="bench">` -}}
-{{- if $i.soon }}{{ $pic = print $pic (printf `<p class="soon">%s</p>` (cond (eq site.Language.Lang "en") (i18n "coming_soon") "Coming soon")) }}{{ end -}}
+{{- if $i.soon }}{{ $pic = print $pic (printf `<p class="soon">%s</p>` (i18n "coming_soon")) }}{{ end -}}
 {{- $side := "" -}}
 {{- if eq $i.bench "adder" -}}
-  {{- $pic = print $pic `<p>A full adder. Switch the inputs.</p><svg class="adder" viewBox="0 8 440 216" preserveAspectRatio="xMinYMid" aria-hidden="true">
+  {{- $pic = print $pic `<p>[[A full adder. Switch the inputs.]]</p><svg class="adder" viewBox="0 8 440 216" preserveAspectRatio="xMinYMid" aria-hidden="true">
 <path data-net="a" d="M24 38H106M52 38V178H190"/><path data-net="b" d="M24 64H106M78 64V204H190"/><path data-net="c" d="M24 118H190M140 118V52H232"/>
 <path data-net="x" d="M162 51H176V32H232M176 51V92H190"/><path data-net="s" d="M294 42H400"/><path data-net="q" d="M242 105H290V150H312"/><path data-net="p" d="M242 191H290V174H312"/><path data-net="o" d="M368 162H400"/>
 <circle class="dot" data-net="a" cx="52" cy="38" r="4.5"/><circle class="dot" data-net="b" cx="78" cy="64" r="4.5"/><circle class="dot" data-net="c" cx="140" cy="118" r="4.5"/><circle class="dot" data-net="x" cx="176" cy="51" r="4.5"/>
 <path class="gate" d="M106 25q14 26 0 52q36 0 56-26q-20-26-56-26zM97 25q14 26 0 52"/><path class="gate" d="M238 16q14 26 0 52q36 0 56-26q-20-26-56-26zM229 16q14 26 0 52"/><path class="gate" d="M190 79h26a26 26 0 0 1 0 52h-26z"/><path class="gate" d="M190 165h26a26 26 0 0 1 0 52h-26z"/><path class="gate" d="M312 136q14 26 0 52q36 0 56-26q-20-26-56-26z"/>
 <text x="4" y="44">A</text><text x="4" y="70">B</text><text x="4" y="124">C</text>
-<circle class="lamp" data-net="s" cx="414" cy="42" r="13"/><circle class="lamp" data-net="o" cx="414" cy="162" r="13"/><text x="396" y="80">Sum</text><text x="390" y="200">Carry</text></svg><div class="switches"><button type="button" data-in="a" aria-pressed="false">A <b>0</b></button><button type="button" data-in="b" aria-pressed="false">B <b>0</b></button><button type="button" data-in="c" aria-pressed="false">C <b>0</b></button><p id="sum" role="status"></p></div>` -}}
+<circle class="lamp" data-net="s" cx="414" cy="42" r="13"/><circle class="lamp" data-net="o" cx="414" cy="162" r="13"/><text x="396" y="80">[[Sum]]</text><text x="390" y="200">[[Carry]]</text></svg><div class="switches"><button type="button" data-in="a" aria-pressed="false">A <b>[[0]]</b></button><button type="button" data-in="b" aria-pressed="false">B <b>[[0]]</b></button><button type="button" data-in="c" aria-pressed="false">C <b>[[0]]</b></button><p id="sum" role="status"></p></div>` -}}
 {{- else if eq $i.bench "photon" -}}
-  {{- $pic = print $pic `<p>One photon, two paths. Which detector clicks?</p><div class="det"><span>Detector 0</span><b>0</b><div><i></i><u></u></div></div><div class="det"><span>Detector 1</span><b>0</b><div><i></i><u></u></div></div><p id="qc-say" role="status"></p>` -}}
-  {{- $side = `<label for="phase">Phase <output id="phase-out" for="phase"></output></label><input type="range" id="phase" min="0" max="360" step="15" value="90"><div class="duo"><button type="button" class="btn" id="one">Send one</button><button type="button" class="btn quiet" id="hundred">Send 100</button></div>` -}}
+  {{- $pic = print $pic `<p>[[One photon, two paths. Which detector clicks?]]</p><div class="det"><span>[[Detector 0]]</span><b>[[0]]</b><div><i></i><u></u></div></div><div class="det"><span>[[Detector 1]]</span><b>[[0]]</b><div><i></i><u></u></div></div><p id="qc-say" role="status"></p>` -}}
+  {{- $side = `<label for="phase">[[Phase]] <output id="phase-out" for="phase"></output></label><input type="range" id="phase" min="0" max="360" step="15" value="90"><div class="duo"><button type="button" class="btn" id="one">[[Send one]]</button><button type="button" class="btn quiet" id="hundred">[[Send 100]]</button></div>` -}}
 {{- end -}}
 {{- with $i.points }}{{ $pic = print $pic `<ul class="points">` }}{{ range . }}{{ $pic = print $pic (printf `<li>%s</li>` (partial "theme/t" . | htmlEscape)) }}{{ end }}{{ $pic = print $pic `</ul>` }}{{ end -}}
 {{- $pic = print $pic `</div>` -}}

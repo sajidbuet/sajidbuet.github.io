@@ -10,11 +10,11 @@
     {{ with $links }}<div class="row">{{ range $i, $l := . }}<a class="btn{{ if $i }} quiet{{ end }}" href="{{ .url }}">{{ .text }}</a>{{ end }}</div>{{ end }}
   </div>
   <aside class="side"><dl>
-    {{ with $p.project_category }}<div><dt>{{ i18n "category" }}</dt><dd><a href="{{ (printf "/project_category/%s/" (. | urlize)) | relLangURL }}">{{ . | humanize }}</a></dd></div>{{ end }}
+    {{ range .GetTerms "project_category" }}<div><dt>{{ i18n "category" }}</dt><dd><a href="{{ .RelPermalink }}">{{ partial "theme/cat-name" . }}</a></dd></div>{{ end }}
     {{ with $p.status }}<div><dt>{{ i18n "status" }}</dt><dd>{{ partial "theme/tr" (dict "k" "status" "v" . "or" (humanize .)) }}</dd></div>{{ end }}
     {{ with $p.license }}<div><dt>{{ i18n "license" }}</dt><dd>{{ . }}</dd></div>{{ end }}
     {{ with .GetTerms "technologies" }}<div><dt>{{ i18n "technologies" }}</dt><dd>{{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</dd></div>{{ end }}
-    {{ with $p.collaborators }}{{ $n := slice }}{{ range . }}{{ $a := partial "functions/get_author_profile" (dict "slug" .) }}{{ $u := partial "functions/lang_url" (printf "/authors/%s/" $a.slug) }}{{ $n = $n | append (cond $a.has_data (printf `<a href="%s">%s</a>` $u (replaceRE `(?i)^dr\.\s+` "" $a.title)) .) }}{{ end }}<div><dt>{{ i18n "collaborators" }}</dt><dd>{{ delimit $n ", " | safeHTML }}</dd></div>{{ end }}
+    {{ with $p.collaborators }}{{ $n := slice }}{{ range . }}{{ $a := partial "functions/get_author_profile" (dict "slug" .) }}{{ $own := index (index site.Data.authors site.Language.Lang | default dict) $a.slug | default dict }}{{ $u := partial "functions/lang_url" (printf "/authors/%s/" $a.slug) }}{{ $n = $n | append (cond $a.has_data (printf `<a href="%s">%s</a>` $u (replaceRE `(?i)^(dr|ড)\.\s+` "" (or $own.name.display $a.title))) .) }}{{ end }}<div><dt>{{ i18n "collaborators" }}</dt><dd>{{ delimit $n ", " | safeHTML }}</dd></div>{{ end }}
     {{ with $p.related_research }}{{ $n := slice }}{{ range . }}{{ $k := . }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $n = $n | append (printf `<a href="%s">%s</a>` .RelPermalink (partial "theme/tr" (dict "k" "area" "v" $k))) }}{{ end }}{{ end }}{{ with $n }}<div><dt>{{ i18n "related_research" }}</dt><dd>{{ delimit . ", " | safeHTML }}</dd></div>{{ end }}{{ end }}
   </dl></aside>
   <div class="main" data-pagefind-body>

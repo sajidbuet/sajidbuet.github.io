@@ -1,0 +1,2 @@
+{{/* The name of a project category: the title of its page in content/, or its key. Input: a term page. */}}
+{{- return (cond (ne .File nil) .Title (humanize .Data.Term)) -}}

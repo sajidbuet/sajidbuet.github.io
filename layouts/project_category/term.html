@@ -1,7 +1,7 @@
 {{ define "main" }}
 <div class="page">
   <div class="title"><nav class="crumb" aria-label="{{ i18n "breadcrumb" }}"><ol><li><a href="{{ partial "functions/lang_url" "/projects/" }}">{{ i18n "projects" }}</a></li></ol></nav>
-    <h1>{{ .Data.Term | humanize }}</h1>
+    <h1>{{ partial "theme/cat-name" . }}</h1>
     <p>{{ i18n "n_projects" (dict "count" (len .Pages) "N" (partial "theme/num" (len .Pages))) }}</p></div>
   {{ partial "theme/project-nav" . }}
   <div class="main">{{ with .Pages }}{{ partial "theme/project-grid" (dict "pages" .) }}{{ end }}</div>
