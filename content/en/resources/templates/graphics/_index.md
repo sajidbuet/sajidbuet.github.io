@@ -5,8 +5,8 @@ aliases:
   # 2026-10-04 site audit (M1); this is now the only version.
   - /outreach/templates/graphics/
 title: Graphics
-summary: "BUET and BUET-EEE logo files in vector and raster formats, traced and maintained for institutional and academic use."
-description: "Downloadable BUET and BUET-EEE logos in SVG, PNG, EMF and WMF, in colour, white and black variants, with usage and licensing notes."
+summary: "BUET and BUET-EEE logo files in vector and raster formats, traced and maintained for institutional and academic use, with SAJID Lab logos and wallpapers."
+description: "Downloadable BUET and BUET-EEE logos in SVG, PNG, EMF and WMF, in colour, white and black variants, with usage and licensing notes, and SAJID Lab logos and desktop wallpapers."
 weight: 10
 
 # Renders with the article layout: reading column plus an automatic
@@ -60,4 +60,12 @@ Below images have transparent background and are suitable to be used in powerpoi
 | **PNG Logo Square**         | [PNG](sajidlab_logo-square.png) | <img src="sajidlab_logo-square.png" width="100" alt="Sajid Lab Logo"> |
 | **PNG Logo Square White BG**         | [PNG](sajidlab_logo-square-whitebg.png) | <img src="sajidlab_logo-square-whitebg.png" width="100" alt="Sajid Lab Logo"> |
 
+### SajidLab Wallpapers
 
+Desktop backgrounds, 1672 × 941 pixels (16:9). Select a preview or the PNG link to open the full picture.
+
+| Wallpaper | Files | Preview |
+| --- | --- | --- |
+| **Dark, circuit** | [PNG](sajidlab-wallpaper.png) | <a href="sajidlab-wallpaper.png"><img src="sajidlab-wallpaper-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and cyan on a dark blue circuit pattern"></a> |
+| **Dark, waves** | [PNG](sajidlab-wallpaper-2.png) | <a href="sajidlab-wallpaper-2.png"><img src="sajidlab-wallpaper-2-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and blue on dark blue with glowing waves"></a> |
+| **Light, waves** | [PNG](sajidlab-wallpaper-3.png) | <a href="sajidlab-wallpaper-3.png"><img src="sajidlab-wallpaper-3-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in navy and blue on white with light blue waves"></a> |
