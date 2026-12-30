@@ -1,10 +1,18 @@
 /* Interactive hero figures. Each one listens for "show" and "hide" on its panel,
-   so nothing runs while it is out of sight. */
+   so nothing runs while it is out of sight. "freeze" (the Pause button) stops them
+   where they are. */
 {
   const $ = (s, r = document) => r.querySelector(s);
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const DPR = Math.min(devicePixelRatio || 1, 2);
-  const loop = fn => { let id = 0; const f = t => { id = requestAnimationFrame(f); fn(t); }; return { on() { if (!id) id = requestAnimationFrame(f); }, off() { cancelAnimationFrame(id); id = 0; } }; };
+  let frozen = false; const onFreeze = [];
+  document.addEventListener('freeze', e => { frozen = e.detail; for (const f of onFreeze) f(); });
+  const loop = fn => {                         // fn gets a clock that stands still while frozen
+    let id = 0, wanted = false, lag = 0, since = 0; const f = t => { id = requestAnimationFrame(f); fn(t - lag); };
+    const go = () => { if (wanted && !frozen && !id) id = requestAnimationFrame(f); }, halt = () => { cancelAnimationFrame(id); id = 0; };
+    onFreeze.push(() => { if (frozen) { since = performance.now(); halt(); } else { lag += performance.now() - since; go(); } });
+    return { on() { wanted = true; go(); }, off() { wanted = false; halt(); } };
+  };
   const watch = (panel, on, off) => { panel.addEventListener('show', on); panel.addEventListener('hide', off); };
 
   /* 1. Light at the edge of a topological lattice.
@@ -316,6 +324,7 @@
       let counted = false;
       requestAnimationFrame(function tick(now) {
         if (me !== job) return;
+        if (frozen) { before = now; return requestAnimationFrame(tick); }
         t = F.next(t, now - before); before = now;
         if (now - drawn > 30 || t >= F.END) { drawn = now; paint(t, hit); }
         if (!counted && t > 7.95) { counted = true; end(); }
@@ -377,7 +386,7 @@
       D: ['BTND: fill and empty', 70, 0x00FF, n => { const k = n % 32; return k <= 16 ? (1 << k) - 1 : 0xFFFF ^ (1 << k - 16) - 1; }] };
     let mode = 'C', sws = 0, step = 0, timer = 0, on = false;
     const paint = () => { const v = (still ? MODES[mode][2] : MODES[mode][3](step)) ^ sws; leds.forEach((e, i) => e.classList.toggle('lit', !!(v >> i & 1))); };
-    const run = () => { clearInterval(timer); step = 0; paint(); if (on && !still) timer = setInterval(() => { step = step + 1 & 0xFFFF; paint(); }, MODES[mode][1]); };
+    const run = () => { clearInterval(timer); step = 0; paint(); if (on && !still) timer = setInterval(() => { if (frozen) return; step = step + 1 & 0xFFFF; paint(); }, MODES[mode][1]); };
     const press = e => { mode = e.dataset.b; for (const x of buttons) x.setAttribute('aria-pressed', x === e); run(); };
     const wire = (e, act) => { const go = () => { lab.classList.add('tried'); act(e); }; e.addEventListener('click', go); e.addEventListener('keydown', v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); go(); } }); };
     for (const e of buttons) wire(e, () => { press(e); say.textContent = MODES[mode][0]; });
@@ -420,7 +429,7 @@
       $(`[name=level][value="${n}"]`, panel).checked = true;
       say.textContent = n ? `${7 ** n} hexagons, ${Math.round(100 * (7 / 9) ** n)}% of the metal, ${((7 / 3) ** n).toFixed(1)} times the edge.` + (n === 2 ? ' Our paper simulates this one: bands near 0.52, 0.80 and 1.8 GHz.' : '') : 'One solid hexagon, the starting shape.';
     };
-    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    const stop = () => { timers.forEach(clearTimeout); timers = []; }; onFreeze.push(() => { if (frozen && timers.length) { stop(); set(2); } });
     panel.addEventListener('change', e => { if (e.target.name === 'level') { stop(); set(+e.target.value); } });
     $('.patch svg', panel).addEventListener('click', () => { stop(); set((level + 1) % 4); });
     set(2);

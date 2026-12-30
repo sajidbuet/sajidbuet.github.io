@@ -47,12 +47,12 @@
       re[i] = e * Math.cos(p); im[i] = e * Math.sin(p);
     }
     fft(re, im, -1);
-    const um = yscale() * W / w, gain = 0.62;
+    const um = yscale() * W / w, gain = 0.62, before = Float64Array.from({ length: h }, (_, r) => edge((r - h / 2) * um) * gain);
     for (let c = 0; c < w; c++) {
       const z = z0 + c * um;
       if (z < 0) {
         const cr = Math.cos(K * z), ci = Math.sin(K * z);
-        for (let r = 0; r < h; r++) { const e = edge((r - h / 2) * um) * gain; const k = r * w + c; R[k] = cr * e; I[k] = ci * e; }
+        for (let r = 0; r < h; r++) { const e = before[r], k = r * w + c; R[k] = cr * e; I[k] = ci * e; }
         continue;
       }
       for (let i = 0; i < N; i++) {
@@ -66,7 +66,7 @@
         const s = (r - h / 2) * um / DY + N / 2, j = s | 0, t = s - j;
         if (j < 0 || j >= N - 1) continue;
         const x = a[j] + (a[j + 1] - a[j]) * t, y = b[j] + (b[j + 1] - b[j]) * t;
-        const m = Math.hypot(x, y), g = m > 1e-6 ? gain * Math.pow(m, -0.42) : 0;  // compress the bright focus
+        const m = x * x + y * y, g = m > 1e-12 ? gain * Math.pow(m, -0.21) : 0;  // compress the bright focus
         const k = r * w + c; R[k] = x * g; I[k] = y * g;
       }
     }

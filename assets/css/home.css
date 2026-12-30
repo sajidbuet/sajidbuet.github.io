@@ -147,6 +147,7 @@
 .picker [role="tab"][aria-selected="true"] { background: color-mix(in srgb, var(--mark) 14%, var(--ground)); }
 .picker [aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--red); transform-origin: left; }
 .auto .picker [aria-selected="true"]::after { animation: pick-time 10s linear both; }
+.held .panels * { animation-play-state: paused !important; }
 .auto:is(:hover, :focus-within, .away) .picker [aria-selected="true"]::after { animation-play-state: paused; }
 @keyframes pick-time { from { transform: scaleX(0); } }
 .hold { position: absolute; z-index: 1; top: 0; right: max(var(--gutter), calc((100vw - var(--wide)) / 2)); min-width: 3.5rem; height: 1.9rem; background: none; border: 0; color: var(--ink-2); cursor: pointer; text-align: right; }

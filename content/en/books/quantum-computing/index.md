@@ -14,6 +14,8 @@ authors:
 cover: featured-cover.png
 cover_alt: 'Front cover of Quantum Computing: An Electrical Engineering Approach, by Sajid Muhaimin Choudhury. A photon crosses a chip by two paths and one of two detectors clicks.'
 
+tags: ['quantum computing', 'EEE 6516']
+
 availability: Coming soon
 highlights:
   - Slides for 19 classes of EEE 6516

@@ -8,6 +8,12 @@
 @font-face { font-family: "Libertinus Display"; src: url(/fonts/libertinus/libertinus-display-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Libertinus Sans"; src: url(/fonts/libertinus/libertinus-sans-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Libertinus Sans"; src: url(/fonts/libertinus/libertinus-sans-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+/* Shown while the fonts above load: common fonts scaled to the same width, so lines do not break again when they arrive */
+@font-face { font-family: "Text stand-in"; src: local("Georgia"); font-weight: 400; size-adjust: 92.7%; ascent-override: 96.4%; descent-override: 26.5%; line-gap-override: 0%; }
+@font-face { font-family: "Text stand-in"; src: local("Georgia Bold"); font-weight: 600; size-adjust: 82.2%; ascent-override: 108.8%; descent-override: 29.9%; line-gap-override: 0%; }
+@font-face { font-family: "Display stand-in"; src: local("Georgia"); font-weight: 400; size-adjust: 90.0%; ascent-override: 99.3%; descent-override: 27.3%; line-gap-override: 0%; }
+@font-face { font-family: "Sans stand-in"; src: local("Arial"); font-weight: 400; size-adjust: 92.5%; ascent-override: 96.6%; descent-override: 26.6%; line-gap-override: 0%; }
+@font-face { font-family: "Sans stand-in"; src: local("Arial Bold"); font-weight: 700; size-adjust: 94.7%; ascent-override: 94.4%; descent-override: 26.0%; line-gap-override: 0%; }
 
 /* Bengali letters come from this face in every stack; it is fetched only when a page has any. */
 @font-face { font-family: "Purno"; src: url("/fonts/bcc-purno-bangla/BCC Purno.woff2") format("woff2"); font-display: swap; unicode-range: U+0964-0965, U+0980-09FF, U+200C-200D; }
@@ -29,9 +35,9 @@
   --navy: #05162d;         /* matches the book cover */
   --plate: transparent;    /* backing for artwork drawn on white */
 
-  --serif: Purno, "Libertinus Serif", "Libertinus", "Source Serif 4", Georgia, serif;
-  --display: Purno, "Libertinus Display", "Libertinus Serif", Georgia, serif;
-  --sans: Purno, "Libertinus Sans", "Linux Biolinum O", Optima, Candara, sans-serif;
+  --serif: Purno, "Libertinus Serif", "Text stand-in", Georgia, serif;
+  --display: Purno, "Libertinus Display", "Display stand-in", Georgia, serif;
+  --sans: Purno, "Libertinus Sans", "Sans stand-in", sans-serif;
 
   --t-small: 0.9375rem;
   --t-body: 1.125rem;
