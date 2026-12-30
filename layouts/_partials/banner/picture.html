@@ -1,0 +1,3 @@
+{{- $i := .i -}}{{- $m := resources.Get (printf "media/banner/%s" $i.image) -}}
+{{- $pic := printf `<img loading="lazy" %s="%s" width="%d" height="%d" alt="%s">` (cond .first "src" "data-src") $m.RelPermalink $m.Width $m.Height (partial "theme/t" $i.alt | htmlEscape) -}}
+{{- partial "banner/frame" (merge . (dict "cls" ($i.ground | default "crimson") "pic" ($pic | safeHTML) "side" "")) -}}

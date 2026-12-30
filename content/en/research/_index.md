@@ -32,7 +32,7 @@ sections:
   - block: research-area-qpacers
     id: areas
     content:
-      title: Research Areas
+      title: Research areas
       subtitle: ''
       text: ''
       items:
@@ -84,6 +84,7 @@ sections:
           cta:
             url: /research/renewable
     design:
+      show_status: true
       layout: cards
       css_class: 'sj-band'
       spacing:
@@ -93,11 +94,11 @@ sections:
   - block: grants-summary
     id: funding
     content:
-      title: Funding & Grants
+      title: Funding and grants
       text: Research is supported by competitive internal and national grants.
       count: 3
       cta:
-        text: All funding & grants
+        text: All funding and grants
         url: /research/funding/
     design:
       spacing:

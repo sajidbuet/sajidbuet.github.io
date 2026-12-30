@@ -1,0 +1,10 @@
+{{/* The search box. Pagefind and its index load when it is first opened (site.js). */}}
+<dialog class="search" id="search-dialog" aria-label="{{ i18n "search" }}">
+  <form method="dialog" role="search">
+    <input type="search" id="search-q" autocomplete="off" spellcheck="false" placeholder="{{ i18n "search_placeholder" }}" aria-label="{{ i18n "search" }}" aria-controls="search-list">
+    <button class="btn quiet" value="close">{{ i18n "close" }}</button>
+  </form>
+  {{ with site.Params.hugoblox.search.suggestions }}<p class="search-try">{{ i18n "search_common_queries" }}: {{ range $i, $s := . }}{{ if $i }}, {{ end }}<button type="button" data-search-toggle data-search-query="{{ $s }}">{{ $s }}</button>{{ end }}</p>{{ end }}
+  <p class="search-say" role="status" aria-live="polite"></p>
+  <ol id="search-list"></ol>
+</dialog>

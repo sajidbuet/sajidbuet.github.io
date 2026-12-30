@@ -1,186 +1,31 @@
-{{/* Responsive custom footer for Sajid Lab */}}
-{{ $profile := partial "functions/get_author_profile" (dict "slug" "me") }}
-
-{{ $name := $profile.title | default "Dr. Sajid Muhaimin Choudhury" }}
-{{ $role := $profile.role | default "Professor" }}
-{{ $links := $profile.links | default (slice) }}
-
-{{ $dept := "Department of Electrical and Electronic Engineering" }}
-{{ $univ := "Bangladesh University of Engineering and Technology (BUET)" }}
-{{ $city := "Dhaka 1205, Bangladesh" }}
-
-{{ $buetLogo := resources.Get "media/partners/BUET_LOGO.svg" }}
-
-{{/* VISUAL POLISH (2026-10) — docs/visual-polish-audit-2026-10-05.md, VP-08.
-     The footer was two rounded-2xl shadow-sm cards on a white band, inside
-     the subtle .page-footer band and pushed down by mt-20 — an empty 80 px
-     strip with two hairlines above every footer — and slate-950 (darker than
-     the page) in dark mode. It is now one quiet band: .page-footer supplies
-     the subtle surface and the single top rule (custom.css §8); this markup
-     adds no card, shadow or hover motion. Every link, label and accessible
-     name below is unchanged. */}}
-<footer class="sj-footer">
-  {{ partial "functions/get_hook" (dict "hook" "footer-start" "context" .) }}
-
-  <div class="sj-container-wide">
-
-    <div class="sj-footer__grid">
-
-      <div class="sj-footer__identity">
-
-  {{ with $buetLogo }}
-    {{/* Phase 6: explicit intrinsic size so the footer does not shift while
-         the logo loads. Hugo cannot report .Width/.Height for an SVG
-         resource, so these come from the file's own viewBox
-         ("0.0 0.0 316.0 316.0") rather than being guessed. CSS still controls
-         the displayed size; these only fix the aspect ratio. */}}
-    <img
-      src="{{ .RelPermalink }}"
-      width="316" height="316"
-      alt="BUET Logo"
-      class="sj-footer__logo"
-      loading="lazy">
-  {{ end }}
-
-  <div class="sj-footer__who">
-    <p class="sj-footer__label">
-      Research Group Website of
-    </p>
-
-    <h2 class="sj-footer__name">
-      <a href="{{ partial "functions/lang_url" "/authors/me/" }}">{{ $name }}</a>
-    </h2>
-
-    {{ with $role }}
-    <p class="sj-footer__role">
-      {{ . }}
-    </p>
-    {{ end }}
-
-    <div class="sj-footer__address">
-      <p>{{ $dept }}</p>
-      <p>{{ $univ }}</p>
-      <p>{{ $city }}</p>
-    </div>
-
-    {{ if $links }}
-    <div class="sj-footer__social">
-      <div class="sj-icon-row">
-        {{ range $links }}
-          {{ $l := .url | default .link }}
-          {{ $scheme := (urls.Parse $l).Scheme }}
-          {{ $target := "" }}
-          {{ if not $scheme }}
-            {{ $l = partial "functions/lang_url" (.url | default .link) }}
-            {{ if eq (path.Ext $l) ".pdf" }}{{ $target = "target=\"_blank\" rel=\"noopener\"" }}{{ end }}
-          {{ else if in (slice "http" "https" "mailto") $scheme }}
-            {{ $target = "target=\"_blank\" rel=\"noopener\"" }}
-          {{ end }}
-
-          {{/* Phase 7: the accessible name was the raw icon id, so a screen
-               reader announced the footer social rail as "link, hero slash
-               envelope", "link, brands slash linkedin". The name now prefers an
-               authored `label`, falling back to the icon id with its namespace
-               stripped and title-cased. */}}
-          {{ $iconName := .icon | default "" }}
-          {{ if strings.Contains $iconName "/" }}{{ $iconName = index (last 1 (split $iconName "/")) 0 }}{{ end }}
-          {{ $iconName = replace $iconName "-" " " | title }}
-          {{ $accName := .label | default $iconName | default "Profile link" }}
-          <a
-            href="{{ $l | safeURL }}"
-            {{ $target | safeHTMLAttr }}
-            aria-label="{{ $accName }}"
-            {{ with .label }}title="{{ . }}"{{ end }}
-            class="sj-icon-link">
-            {{ partial "functions/get_icon" (dict "name" .icon "attributes" "class=\"h-5 w-5\"") }}
-          </a>
-        {{ end }}
-      </div>
-    </div>
-    {{ end }}
+{{/* Contact details and links, at the end of every page. The details come from the
+     contact-info section of the front page (content/<language>/_index.md) and the
+     profile links from data/authors/me.yaml, so each is kept in one place. */}}
+{{- $profile := partial "functions/get_author_profile" (dict "slug" "me") -}}
+{{- $me := index (index site.Data.authors site.Language.Lang | default dict) "me" | default dict -}}
+{{- $name := or $me.name.display $profile.title -}}
+{{- $c := dict -}}
+{{- range site.Home.Params.sections }}{{ if eq .block "contact-info" }}{{ $c = .content }}{{ end }}{{ end -}}
+<footer class="foot" id="contact">
+{{- partial "functions/get_hook" (dict "hook" "footer-start" "context" .) -}}
+<div class="foot-in">
+  <div><h2>{{ $c.title | default (i18n "contact") }}</h2>
+    {{ with $c.subtitle }}<p>{{ . }}</p>{{ end }}
+    {{ with $c.email }}<p><a href="mailto:{{ . }}">{{ . }}</a></p>{{ end }}
+    {{ with $c.phone }}<p><a href="tel:{{ replaceRE `[^0-9+]` "" (index (split . "/") 0) }}">{{ . }}</a></p>{{ end }}
+    {{ with $c.address.lines }}<p>{{ range $i, $l := . }}{{ if $i }}<br>{{ end }}{{ $l }}{{ end }}{{ with $c.map_url }}<br><a href="{{ . }}">{{ i18n "map" }}</a>{{ end }}</p>{{ end }}
+    {{ with $c.directions }}<h3>{{ i18n "directions" }}</h3><ul>{{ range . }}<li>{{ if reflect.IsMap . }}{{ range $k, $v := . }}{{ $k }}: {{ $v }}{{ end }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
+    {{ with $c.office_hours }}<h3>{{ i18n "office_hours" }}</h3><ul>{{ range . }}<li>{{ if reflect.IsMap . }}{{ range $k, $v := . }}{{ $k }}: {{ $v }}{{ end }}{{ else }}{{ . }}{{ end }}</li>{{ end }}</ul>{{ end }}
+    {{ with $c.prospective }}<h3>{{ .title }}</h3><p>{{ .text }}</p>{{ end }}
   </div>
-
-      </div>
-
-      {{/* Right column */}}
-      <div class="sj-footer__links">
-          <h3 class="sj-footer__label">
-            Important Links
-          </h3>
-
-          {{/* Phase 7: labelled. Two <nav> landmarks per page and only the header one
-     was named, so a screen-reader landmark list read "navigation" twice. */}}
-        <nav aria-label="{{ i18n "footer_links" | default "Footer" }}">
-            <ul class="sj-footer__list">
-              <li>
-                <a href="{{ partial "functions/lang_url" "/resources/academic/lor/" }}"
-                   class="sj-footer__link">
-                  <span>Letter of Recommendation</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/resources/academic/scientific-typing/" }}"
-                   class="sj-footer__link">
-                  <span>Scientific Symbols Cheatsheet</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/resources/blog/" }}"
-                   class="sj-footer__link">
-                  <span>Writing &amp; Tutorials</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/publication/" }}"
-                   class="sj-footer__link">
-                  <span>List of All Publications</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/teaching/" }}"
-                   class="sj-footer__link">
-                  <span>List of Courses</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/resources/" }}"
-                   class="sj-footer__link">
-                  <span>All Resources</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-              <li>
-                <a href="{{ partial "functions/lang_url" "/news/" }}"
-                   class="sj-footer__link">
-                  <span>News Archive</span>
-                  <span aria-hidden="true" class="sj-footer__arrow">→</span>
-                </a>
-              </li>
-            </ul>
-          </nav>
-      </div>
-
-    </div>
-
-    <div class="sj-footer__base">
-      <p>© {{ now.Year }} {{ $name }}</p>
-      <p>
-        Built using
-        {{/* Phase 7: underlined. This link sits inside a sentence ("Built using
-             HugoBlox") and was distinguished from the surrounding text by colour
-             alone, which Lighthouse flagged as `link-in-text-block` on all five
-             audited routes (WCAG 1.4.1, Use of Colour). Every other prose link on
-             the site is already underlined by the Phase 2A link primitive; this
-             one sat outside it. */}}
-        <a href="https://hugoblox.com" target="_blank" rel="noopener"
-           class="sj-footer__inline-link">HugoBlox</a>
-      </p>
-    </div>
-
-  </div>
-</footer>
+  <div><h3>{{ i18n "profiles" }}</h3><ul>
+    {{- range $profile.links }}{{ $n := partial "theme/link-name" . }}{{ if and (hasPrefix .url "http") $n }}<li><a href="{{ .url }}">{{ $n }}</a></li>{{ end }}{{ end -}}
+    <li><a href="{{ "cv.pdf" | relURL }}">{{ i18n "cv_pdf" }}</a></li></ul></div>
+  <nav aria-label="{{ i18n "footer_links" }}"><h3>{{ i18n "for_visitors" }}</h3><ul>
+    {{- range slice (slice "/resources/academic/lor/" "link_lor") (slice "/resources/academic/scientific-typing/" "link_symbols") (slice "/resources/blog/" "link_blog") (slice "/publication/" "link_publications") (slice "/teaching/" "link_courses") (slice "/resources/" "link_resources") (slice "/news/" "link_news") }}
+    <li><a href="{{ partial "functions/lang_url" (index . 0) }}">{{ i18n (index . 1) }}</a></li>
+    {{- end }}</ul></nav>
+  <div class="base">{{ partial "theme/buet" (dict "size" 48 "alt" "BUET" "theme" "dark") }}
+    <span>{{ i18n "group_of" }} <a href="{{ partial "functions/lang_url" "/authors/me/" }}">{{ $name }}</a></span>
+    <span class="end">© {{ partial "theme/num" now.Year }} {{ $name }}. {{ i18n "built_with" | safeHTML }}</span></div>
+</div></footer>

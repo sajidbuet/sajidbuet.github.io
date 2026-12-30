@@ -1,0 +1,22 @@
+{{/* An image in Markdown: from the page's folder, else from assets/media/, else as
+     addressed. A title becomes the caption. */}}
+{{- $src := .Destination -}}
+{{- $cap := .Title | default "" -}}
+{{- $alt := .Text | default ($cap | plainify) -}}
+{{- $img := "" -}}
+{{- if not (strings.HasPrefix $src "http") -}}
+  {{- $img = (.Page.Resources.ByType "image").GetMatch $src -}}
+  {{- if not $img }}{{ $img = resources.Get (path.Join "media" $src) }}{{ end -}}
+{{- end -}}
+<figure{{ with anchorize ($cap | plainify) }} id="figure-{{ . }}"{{ end }}>
+{{- if not $img -}}
+  <img src="{{ $src | safeURL }}" alt="{{ $alt }}" loading="lazy">
+{{- else if in (slice "svg" "gif") $img.MediaType.SubType -}}
+  <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}" loading="lazy">
+{{- else -}}
+  {{- $l := cond (gt $img.Width 1472) ($img.Resize "1472x webp q82") ($img.Resize (printf "%dx webp q85" $img.Width)) -}}
+  {{- $m := cond (gt $img.Width 760) ($img.Resize "760x webp q82") $l -}}
+  <img src="{{ $m.RelPermalink }}"{{ if ne $m $l }} srcset="{{ $m.RelPermalink }} {{ $m.Width }}w, {{ $l.RelPermalink }} {{ $l.Width }}w" sizes="(max-width: 47rem) 92vw, 46rem"{{ end }} width="{{ $l.Width }}" height="{{ $l.Height }}" alt="{{ $alt }}" loading="lazy">
+{{- end -}}
+{{- with $cap }}<figcaption>{{ . | markdownify | emojify }}</figcaption>{{ end -}}
+</figure>

@@ -1,0 +1,12 @@
+{{/* The other pages of the same part of the site, for the margin column. */}}
+{{- $here := . -}}
+{{- $list := slice -}}
+{{- with .Parent }}{{ if not .IsHome -}}
+  {{- $list = .Sections.ByWeight -}}
+  {{- if lt (len $list) 2 }}{{ $list = slice }}{{ range .Sections.ByWeight }}{{ $list = $list | append . }}{{ end }}{{ range .RegularPages.ByWeight }}{{ $list = $list | append . }}{{ end }}{{ end -}}
+{{- end }}{{ end -}}
+{{- if and (ge (len $list) 2) (le (len $list) 12) -}}
+<nav class="side toc stick" aria-label="{{ .Parent.LinkTitle }}">
+{{- range $list }}<a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $here.RelPermalink }} class="on" aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end -}}
+</nav>
+{{- end -}}

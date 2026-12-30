@@ -1,93 +1,15 @@
 {{ define "main" }}
-{{/* Phase 7: see the note in publication/single.html — the skip-link target moved
-     off the baseof wrapper (duplicate id) and onto the real <main> landmark. */}}
-{{/* Phase 8 item 8.20: see the note in layouts/publication/single.html. */}}
-<main id="main" tabindex="-1" data-pagefind-body class="max-w-4xl mx-auto px-6 py-12">
-  <article class="prose prose-slate dark:prose-invert max-w-none">
-    
-    <header class="mb-8">
-      {{ partial "breadcrumbs.html" . }}
-      <h1 class="mb-2">{{ .Title }}</h1>
-
-      {{ with .Params.grant_position }}
-        <p class="text-lg font-medium text-primary-600">{{ . }}</p>
-      {{ end }}
-
-      {{ with .Params.grant_name }}
-        <p class="text-slate-600 dark:text-slate-300">{{ . }}</p>
-      {{ end }}
-    </header>
-
-    <div class="not-prose rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-      <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-        
-        {{ with .Params.funding_agency }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Funding Agency</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">{{ . }}</dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.funding_award_amount }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Award Amount</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">{{ . }}</dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.start_date }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Start Date</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">{{ time.Format "January 2006" . }}</dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.end_date }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">End Date</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">{{ time.Format "January 2006" . }}</dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.funding_agency_address }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Agency Address</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">{{ . }}</dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.funding_agency_url }}
-        <div>
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Agency Website</dt>
-          <dd class="mt-1">
-            <a href="{{ . }}" target="_blank" rel="noopener" class="text-primary-600 hover:underline">
-              {{ . }}
-            </a>
-          </dd>
-        </div>
-        {{ end }}
-
-        {{ with .Params.authors }}
-        <div class="sm:col-span-2">
-          <dt class="text-sm font-semibold text-slate-500 dark:text-slate-400">Investigators</dt>
-          <dd class="mt-1 text-base text-slate-900 dark:text-slate-100">
-            {{ range $i, $author := . }}
-              {{ if $i }}, {{ end }}
-              {{ $author }}
-            {{ end }}
-          </dd>
-        </div>
-        {{ end }}
-
-      </dl>
-    </div>
-
-    {{ with .Content }}
-      <section class="mt-10">
-        {{ . }}
-      </section>
-    {{ end }}
-
-  </article>
-</main>
+{{- $p := .Params -}}
+{{- $who := slice }}{{ range $p.authors }}{{ $a := partial "functions/get_author_profile" (dict "slug" (strings.TrimSpace .)) }}{{ $who = $who | append (cond $a.has_data (printf `<a href="%s">%s</a>` (partial "functions/lang_url" (printf "/authors/%s/" $a.slug)) $a.title) .) }}{{ end -}}
+<article class="page plain" data-pagefind-body>
+  <div class="title">{{ partial "breadcrumbs.html" . }}<h1>{{ .Title }}</h1>
+    {{ with $p.grant_name }}<p>{{ . }}{{ with $p.funding_agency }}, {{ . }}{{ end }}</p>{{ end }}</div>
+  <div class="main"><dl class="facts">
+    {{ with $p.grant_position }}<div><dt>{{ i18n "role" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+    {{ with $who }}<div><dt>{{ i18n "investigators" }}</dt><dd>{{ delimit . ", " | safeHTML }}</dd></div>{{ end }}
+    {{ if or $p.start_date $p.end_date }}<div><dt>{{ i18n "period" }}</dt><dd>{{ with $p.start_date }}{{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.end_date }} {{ i18n "to" }} {{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}</dd></div>{{ end }}
+    {{ with $p.funding_award_amount }}<div><dt>{{ i18n "award" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+    {{ with $p.funding_agency }}<div><dt>{{ i18n "funding_agency" }}</dt><dd>{{ with $p.funding_agency_url }}<a href="{{ . }}">{{ $p.funding_agency }}</a>{{ else }}{{ . }}{{ end }}{{ with $p.funding_agency_address }}, {{ . }}{{ end }}</dd></div>{{ end }}
+  </dl>{{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}</div>
+</article>
 {{ end }}

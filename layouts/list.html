@@ -1,59 +1,33 @@
+{{/* Any list without a template of its own: news, tags, tutorials, course archive.
+     When the section's own text is an article, it is set as one, with its sections
+     in the margin. */}}
 {{ define "main" }}
-
-{{/* Visual polish VP-05/VP-20: the title was a prose-xl `lg:text-6xl` h1 at
-     weight 800 (60 px, "Writing & Tutorials" wrapped to two lines), centred
-     over a 560 px column. It now uses the same shell, title and lede as
-     Teaching and Resources, and the list hangs off the same left edge. */}}
-<div class="sj-container-wide sj-listing">
-
-<header class="sj-listing__head">
-  <h1 class="sj-page-title">{{ .Title }}</h1>
-  {{ with .Content }}<div class="sj-page-lede prose prose-slate dark:prose-invert">{{ . }}</div>{{ end }}
-</header>
-
-{{ $view := .Params.view | default "citation" }}
-{{ $block := . }}
-
-{{ $paginator := .Paginate .Pages.ByDate.Reverse }}
-{{ $config := dict 
-  "columns" (.Params.columns | default 2) 
-  "len" (len $paginator.Pages) 
-  "fill_image" (.Params.fill_image | default true)
-  "show_date" (.Params.show_date | default true)
-  "show_read_time" (.Params.show_read_time | default true)
-  "show_read_more" (.Params.show_read_more | default true)
-}}
-
-{{/* Check if any pages have author_notes to enable Alpine.js */}}
-{{ range .Pages }}
-  {{ if isset .Params "author_notes" }}
-    {{ $.Store.Set "has_alpine" true }}
-    <script>console.log('Author notes found in list - Alpine.js enabled');</script>
-    {{ break }}
-  {{ end }}
-{{ end }}
-
-<div class="sj-listing__body">
-
-  {{/* Phase 5: the card views render each entry title as <h3>, so without a
-       heading here the document jumps h1 -> h3. A visually hidden <h2> names
-       the list region and repairs the outline without altering the design or
-       touching the shared card partials, which the homepage also uses (where
-       h3 under a section h2 is already correct). */}}
-  <h2 class="sj-sr-only">{{ .Params.list_heading | default (printf "All %s" (lower .Title)) }}</h2>
-
-  {{ partial "functions/render_view" (dict "fragment" "start" "page" $block "item" . "view" $view "config" $config) }}
-
-  {{ range $index, $item := $paginator.Pages }}
-  {{ partial "functions/render_view" (dict "page" . "item" . "view" $view "index" $index "config" $config) }}
-  {{end}}
-
-  {{ partial "functions/render_view" (dict "fragment" "end" "page" $block "item" . "view" $view) }}
-
-  {{ partial "components/paginator" . }}
-
+{{- $body := .Content | plainify | strings.TrimSpace -}}
+{{- $article := gt (countwords $body) 120 -}}
+{{- $side := cond $article (partial "theme/toc" (dict "page" .)) (partial "theme/siblings" .) | strings.TrimSpace -}}
+{{- $title := .Title -}}
+{{- $count := "" -}}
+{{- if eq .Kind "term" -}}
+  {{- $side = "" -}}{{- $count = i18n "n_pages" (dict "count" (len .Pages) "N" (partial "theme/num" (len .Pages))) -}}
+  {{- $title = cond (eq .Data.Plural "publication_types") (partial "theme/tr" (dict "k" "pub" "v" .Data.Term)) (partial "theme/tr" (dict "k" "area" "v" .Data.Term "or" .Title)) -}}
+{{- end -}}
+<div class="page{{ if not $side }} plain{{ end }}">
+  <div class="title">{{ partial "breadcrumbs.html" . }}
+    <h1>{{ $title | strings.FirstUpper }}</h1>
+    {{ if and .Content (not $article) }}<div class="lede">{{ .Content }}</div>{{ else }}{{ with or .Params.summary $count }}<p>{{ . | markdownify }}</p>{{ end }}{{ end }}
+  </div>
+  {{ $side | safeHTML }}
+  <div class="main">
+    {{ if $article }}<div class="prose">{{ .Content }}</div>{{ end }}
+    {{- $pages := .Pages.ByDate.Reverse -}}
+    {{- $pg := .Paginate $pages }}{{/* called for an empty list too, so that /page/1/ keeps its redirect */}}
+    {{- if $pages }}
+      {{- $pubs := and $pg.Pages (eq (len (where $pg.Pages "Section" "publication")) (len $pg.Pages)) }}
+      <h2 class="vh">{{ .Params.list_heading | default (i18n "all_in" (dict "Title" $title)) }}</h2>
+      {{ if $pubs }}<ol class="pubs">{{ range $pg.Pages }}{{ partial "theme/pub-item" (dict "page" . "year" true) }}{{ end }}</ol>
+      {{- else }}{{ partial "theme/list" (dict "pages" $pg.Pages "view" (.Params.view | default "card") "level" 3) }}{{ end }}
+      {{ partial "components/paginator" . }}
+    {{- else if not .Content }}<p class="note">{{ i18n "notes_pending" }}</p>{{ end }}
+  </div>
 </div>
-
-</div>
-
 {{ end }}

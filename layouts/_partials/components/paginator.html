@@ -1,0 +1,8 @@
+{{- $pg := .Paginator -}}
+{{- if gt $pg.TotalPages 1 -}}
+<nav class="pager" aria-label="{{ i18n "pages_nav" }}">
+  {{ if $pg.HasPrev }}<a class="btn quiet" rel="prev" href="{{ $pg.Prev.URL }}">{{ i18n "newer" }}</a>{{ else }}<span></span>{{ end }}
+  <span>{{ i18n "page_of" (dict "N" (partial "theme/num" $pg.PageNumber) "Total" (partial "theme/num" $pg.TotalPages)) }}</span>
+  {{ if $pg.HasNext }}<a class="btn quiet" rel="next" href="{{ $pg.Next.URL }}">{{ i18n "older" }}</a>{{ else }}<span></span>{{ end }}
+</nav>
+{{- end -}}

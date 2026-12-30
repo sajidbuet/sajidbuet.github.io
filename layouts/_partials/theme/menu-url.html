@@ -1,0 +1,13 @@
+{{/* The address of a menu entry on this language's site. An address with only an
+     anchor (/#contact) points to that part of the current page, because every
+     page ends with the contact details. */}}
+{{- $raw := . -}}
+{{- $url := $raw -}}
+{{- if hasPrefix $raw "/#" -}}
+  {{- $url = strings.TrimPrefix "/" $raw -}}
+{{- else if not (findRE `^(#|[a-z]+:)` $raw) -}}
+  {{- $parts := split $raw "#" -}}
+  {{- $url = partial "functions/lang_url" (index $parts 0 | default "/") -}}
+  {{- if gt (len $parts) 1 }}{{ $url = printf "%s#%s" $url (index $parts 1) }}{{ end -}}
+{{- end -}}
+{{- return $url -}}

@@ -1,0 +1,5 @@
+{{- $c := partial "theme/course" . -}}
+{{- $sub := slice -}}
+{{- with $c.type }}{{ $sub = $sub | append . }}{{ end -}}
+{{- with $c.term }}{{ $sub = $sub | append . }}{{ end -}}
+<li><a href="{{ .RelPermalink }}">{{ $c.code }}{{ with $c.name }}, {{ . }}{{ end }}</a>{{ with $sub }}<span>{{ delimit . ", " }}</span>{{ end }}</li>

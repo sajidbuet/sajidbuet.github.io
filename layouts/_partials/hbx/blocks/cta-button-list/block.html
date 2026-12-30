@@ -1,0 +1,4 @@
+{{/* Links that belong to the list above. */}}
+<section class="sec slim after" id="{{ .wcIdentifier }}"><div class="row in-main">
+  {{- range $i, $b := .wcBlock.content.buttons }}<a class="btn quiet" href="{{ partial "theme/href" .url }}">{{ .text | strings.TrimSpace }}</a>{{ end -}}
+</div></section>

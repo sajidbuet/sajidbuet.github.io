@@ -1,164 +1,26 @@
-{{/* Hugo Blox: Hero QPACERS */}}
-{{/* Ported from old hero block into current site visual style */}}
-
-{{ $page := .wcPage }}
-{{ $block := .wcBlock }}
-{{ $branding := partial "functions/get_branding" . }}
-
-{{/* CTA compatibility: support old cta / cta_alt and newer primary_action */}}
-{{ $ctaLabel := "" }}
-{{ $ctaURL := "" }}
-{{ $ctaIcon := "" }}
-
-{{ if $block.content.cta.url }}
-  {{ $ctaURL = $block.content.cta.url }}
-  {{ $ctaLabel = $block.content.cta.label }}
-  {{ $ctaIcon = $block.content.cta.icon }}
-{{ else if $block.content.primary_action.url }}
-  {{ $ctaURL = $block.content.primary_action.url }}
-  {{ $ctaLabel = $block.content.primary_action.text }}
-  {{ $ctaIcon = $block.content.primary_action.icon }}
-{{ end }}
-
-{{ $ctaTarget := "" }}
-{{ if $ctaURL }}
-  {{ $scheme := (urls.Parse $ctaURL).Scheme }}
-  {{ if not $scheme }}
-    {{ $ctaURL = $ctaURL | relLangURL }}
-  {{ else if in (slice "http" "https") $scheme }}
-    {{ $ctaTarget = "target=\"_blank\" rel=\"noopener\"" }}
-  {{ end }}
-{{ end }}
-
-{{ $ctaAltLabel := "" }}
-{{ $ctaAltURL := "" }}
-
-{{ if $block.content.cta_alt.url }}
-  {{ $ctaAltURL = $block.content.cta_alt.url }}
-  {{ $ctaAltLabel = $block.content.cta_alt.label }}
-{{ else if $block.content.secondary_action.url }}
-  {{ $ctaAltURL = $block.content.secondary_action.url }}
-  {{ $ctaAltLabel = $block.content.secondary_action.text }}
-{{ end }}
-
-{{ $ctaAltTarget := "" }}
-{{ if $ctaAltURL }}
-  {{ $scheme := (urls.Parse $ctaAltURL).Scheme }}
-  {{ if not $scheme }}
-    {{ $ctaAltURL = $ctaAltURL | relLangURL }}
-  {{ else if in (slice "http" "https") $scheme }}
-    {{ $ctaAltTarget = "target=\"_blank\" rel=\"noopener\"" }}
-  {{ end }}
-{{ end }}
-
-{{ $hasImage := $block.content.image.filename }}
-{{ $image := "" }}
-{{ $isSVG := false }}
-
-{{ if $hasImage }}
-  {{ $image = resources.Get (path.Join "media" $block.content.image.filename) }}
-  {{ if $image }}
-    {{ $isSVG = eq $image.MediaType.SubType "svg" }}
-  {{ end }}
-{{ end }}
-<div class="pt-0 pb-8 sm:pt-2 sm:pb-10 lg:pt-3 lg:pb-12 px-4 sm:px-6 lg:px-8">
-  <div class="mx-auto w-full max-w-7xl">
-    <div class="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
-
-      {{/* Text content */}}
-      <div class="lg:col-span-6 {{ if and $hasImage $block.content.design.flip }}lg:order-2{{ end }}">
-        {{/* Visual polish: left-aligned at every width. Below lg the paragraph was
-             centred, which on a phone is 12–16 ragged-both-sides lines. */}}
-        <div class="max-w-3xl text-left">
-
-          {{ with $block.content.title }}
-            <h1 class="sj-display-title">
-              {{ . | markdownify | emojify }}
-            </h1>
-          {{ end }}
-
-          {{ with $block.content.text }}
-            <div class="hero-richtext sj-display-lede mt-6 space-y-6">
-              {{ . | $page.RenderString | emojify }}
-            </div>
-          {{ end }}
-
-          {{ with $block.content.details }}
-            <div class="mt-5 max-w-3xl space-y-4 text-base leading-relaxed text-slate-600 dark:text-slate-300 sm:text-lg">
-              {{ . | $page.RenderString | emojify }}
-            </div>
-          {{ end }}
-
-          {{ with $block.content.cta_note }}
-            <p class="mt-5 text-sm text-slate-500 dark:text-slate-400 sm:text-base">
-              {{ .label | markdownify | emojify | safeHTML }}
-            </p>
-          {{ end }}
-
-          {{ if or $ctaURL $ctaAltURL }}
-            <div class="mt-8 flex flex-col items-start gap-3 sm:flex-row">
-              {{ if $ctaURL }}
-                <a
-                  class="sj-btn sj-btn--primary"
-                  href="{{ $ctaURL | safeURL }}"
-                  {{ $ctaTarget | safeHTMLAttr }}>
-                  <span>{{ $ctaLabel | markdownify | emojify }}</span>
-                  {{ with $ctaIcon }}
-                    <span class="ml-2">
-                      {{ partial "functions/get_icon" (dict "name" . "attributes" "style=\"height:1em\"") }}
-                    </span>
-                  {{ end }}
-                </a>
-              {{ end }}
-
-              {{ if $ctaAltURL }}
-                <a
-                  class="sj-btn sj-btn--secondary"
-                  href="{{ $ctaAltURL | safeURL }}"
-                  {{ $ctaAltTarget | safeHTMLAttr }}>
-                  <span>{{ $ctaAltLabel | markdownify | emojify }}</span>
-                  <span class="ml-2">→</span>
-                </a>
-              {{ end }}
-            </div>
-          {{ end }}
-
-        </div>
-      </div>
-
-      {{/* Media area */}}
-      {{ if $hasImage }}
-        <div class="lg:col-span-6 {{ if and $hasImage $block.content.design.flip }}lg:order-1{{ end }}">
-          <div class="mx-auto flex max-w-2xl items-center justify-center">
-
-            {{ if and $image $isSVG }}
-              <div class="w-full rounded-3xl border border-slate-200/70 bg-white/60 p-4 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/50 sm:p-6">
-                {{ partial "qpacer" . }}
-              </div>
-            {{ else if $image }}
-              {{ $imgLarge := $image.Resize "1200x" }}
-              {{ $imgMedium := $image.Resize "800x" }}
-              {{ $imgSmall := $image.Resize "500x" }}
-              <div class="w-full overflow-hidden rounded-3xl border border-slate-200/70 bg-white/60 shadow-sm backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/50">
-                <img
-                  class="h-auto w-full object-contain"
-                  src="{{ $imgMedium.RelPermalink }}"
-                  srcset="{{ $imgSmall.RelPermalink }} 500w, {{ $imgMedium.RelPermalink }} 800w, {{ $imgLarge.RelPermalink }} 1200w"
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  width="{{ $image.Width }}"
-                  height="{{ $image.Height }}"
-                  alt="{{ with $block.content.title }}{{ . | plainify }}{{ else }}{{ $branding.site_title }}{{ end }}">
-              </div>
-            {{ else }}
-              <div class="w-full rounded-3xl px-6 py-12 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-                {{ partial "qpacer" . }}
-              </div>
-            {{ end }}
-
-          </div>
-        </div>
-      {{ end }}
-
-    </div>
+{{/* The opening of the research pages: title and text. The overview shows the
+     Q-PACERS emblem, whose letters link to the areas; an area page shows its own
+     letter and a list of the other areas. */}}
+{{- $page := .wcPage -}}{{- $c := .wcBlock.content -}}
+{{- $keys := slice "quantum" "photonics" "antenna" "computing" "embedded" "renewable" -}}
+{{- $letters := dict "quantum" "q" "photonics" "p" "antenna" "a" "computing" "c" "embedded" "e" "renewable" "r" -}}
+{{- $here := path.Base (strings.TrimSuffix "/" $page.RelPermalink) -}}
+{{- $letter := index $letters $here -}}
+<section class="page intro{{ if $letter }} area{{ else }} overview{{ end }}" id="{{ .wcIdentifier }}">
+  <div class="title">
+    {{ if $letter }}{{ partial "breadcrumbs.html" $page }}{{ end }}
+    <h1>{{ $c.title | strings.TrimSpace | markdownify }}</h1>
+    <div class="lede">{{ replaceRE `^\s*<br>\s*` "" $c.text | $page.RenderString (dict "display" "block") }}</div>
+    {{ with $c.details }}<div class="lede">{{ . | $page.RenderString (dict "display" "block") }}</div>{{ end }}
+    {{ if or $c.primary_action $c.secondary_action }}<div class="row">
+      {{- with $c.primary_action }}<a class="btn" href="{{ partial "theme/href" .url }}">{{ .text }}</a>{{ end -}}
+      {{- with $c.secondary_action }}<a class="btn quiet" href="{{ partial "theme/href" .url }}">{{ .text }}</a>{{ end -}}
+    </div>{{ end }}
   </div>
-</div>
+  {{ if $letter -}}
+  <div class="side"><div class="areas big"><div class="letter">{{ partial "theme/letter" $letter }}</div></div>
+    <nav class="toc" aria-label="{{ i18n "research_areas" }}">
+    {{- range $keys }}{{ $k := . }}{{ with site.GetPage (printf "/research/%s" .) }}<a href="{{ .RelPermalink }}"{{ if eq $k $here }} class="on" aria-current="page"{{ end }}>{{ partial "theme/tr" (dict "k" "area" "v" $k) }}</a>{{ end }}{{ end -}}
+    </nav></div>
+  {{- else }}<div class="emblem-map">{{ partial "qpacer.html" (dict "wcPage" $page) }}</div>{{ end }}
+</section>

@@ -282,7 +282,7 @@
   translation: 😡 No
 
 - id: professional_experience
-  translation: "Professional Experience"
+  translation: "Professional experience"
 
 - id: footer_notice
   translation: "© {year} <a href=\"{adminLink}\">{admin}</a>. This work is licensed under {license}"
@@ -327,7 +327,7 @@
   translation: "Teaching"
 
 - id: current_courses
-  translation: "Current & Recent Courses"
+  translation: "Current and recent courses"
 
 - id: past_offerings
   translation: "past offerings"
@@ -339,7 +339,7 @@
   translation: "Archived offering"
 
 - id: archived_course_note
-  translation: "This page records a past offering and is kept as it was delivered. Current courses are listed on the Teaching page."
+  translation: "This page records a past offering and is kept as it was delivered."
 
 - id: notes_pending
   translation: "Nothing is published here yet."
@@ -417,3 +417,259 @@
 
 - id: desc_course
   translation: "Course page"
+
+# Redesign 2027: page furniture of the new templates
+- id: dept_name_html
+  translation: "<span class=\"inst-long\">Department of </span>EEE, BUET"
+- id: appearance_hint
+  translation: "Light or dark"
+- id: contact
+  translation: "Contact"
+- id: map
+  translation: "Map"
+- id: directions
+  translation: "Directions"
+- id: office_hours
+  translation: "Office hours"
+- id: profiles
+  translation: "Profiles"
+- id: email
+  translation: "Email"
+- id: cv_pdf
+  translation: "CV (PDF)"
+- id: for_visitors
+  translation: "For students and visitors"
+- id: link_lor
+  translation: "Letter of recommendation"
+- id: link_symbols
+  translation: "Scientific symbols cheatsheet"
+- id: link_blog
+  translation: "Writing and tutorials"
+- id: link_publications
+  translation: "All publications"
+- id: link_courses
+  translation: "List of courses"
+- id: link_resources
+  translation: "All resources"
+- id: link_news
+  translation: "News archive"
+- id: group_of
+  translation: "Research group website of"
+- id: built_with
+  translation: "Built with <a href=\"https://hugoblox.com\">HugoBlox</a>."
+- id: search_failed
+  translation: "Search did not load. Check your connection and try again."
+- id: copy_by_hand
+  translation: "Selected. Press Ctrl+C"
+- id: led_by
+  translation: "Led by {{ .Name }}"
+- id: pause
+  translation: "Pause"
+- id: play
+  translation: "Play"
+- id: coming_soon
+  translation: "Coming soon"
+- id: banner_label
+  translation: "Figures, books and software"
+- id: research_areas
+  translation: "Research areas"
+- id: research_area
+  translation: "Research area"
+- id: area_quantum
+  translation: "Quantum"
+- id: area_photonics
+  translation: "Photonics"
+- id: area_antenna
+  translation: "Antenna"
+- id: area_computing
+  translation: "Computing"
+- id: area_embedded
+  translation: "Embedded"
+- id: area_renewable
+  translation: "Renewable energy"
+- id: status_active
+  translation: "Active"
+- id: status_emerging
+  translation: "Emerging"
+- id: status_past
+  translation: "Past work"
+- id: status_planning
+  translation: "In planning"
+- id: status_alpha
+  translation: "Alpha"
+- id: status_completed
+  translation: "Completed"
+- id: pubs_article_journal
+  translation: "Journal articles"
+- id: pubs_paper_conference
+  translation: "Conference papers"
+- id: pubs_manuscript
+  translation: "Manuscripts"
+- id: pubs_patent
+  translation: "Patents"
+- id: pubs_book
+  translation: "Books"
+- id: pub_unpublished
+  translation: "Manuscript"
+- id: pubs_lede
+  translation: "Journal articles, conference papers, patents and books from the lab."
+- id: filter_publications
+  translation: "Filter publications"
+- id: filter_text
+  translation: "Search titles, authors, journals or numbers"
+- id: type
+  translation: "Type"
+- id: all
+  translation: "All"
+- id: tags
+  translation: "Tags"
+- id: publisher_page
+  translation: "Publisher's page"
+- id: pub_count
+  translation: "%n of %t publications"
+- id: pub_none
+  translation: "No publications match. Clear the search or choose All."
+- id: read_publisher
+  translation: "Read at the publisher"
+- id: read_online
+  translation: "Read online"
+- id: read_arxiv
+  translation: "Read on arXiv"
+- id: view_patent
+  translation: "View the patent"
+- id: cite_paper
+  translation: "Cite this paper"
+- id: cite_patent
+  translation: "Cite this patent"
+- id: cite_book
+  translation: "Cite this book"
+- id: copy_citation
+  translation: "Copy citation"
+- id: copy_bibtex
+  translation: "Copy BibTeX"
+- id: related_papers
+  translation: "Related papers"
+- id: selected_publications
+  translation: "Selected publications"
+- id: all_n_publications
+  translation: "All {{ .N }} publications"
+- id: role_phd_student
+  translation: "PhD student"
+- id: role_masters_student
+  translation: "Masters student"
+- id: role_ug_student
+  translation: "Undergraduate student"
+- id: role_professor
+  translation: "Professor"
+- id: group_principal_investigator
+  translation: "Principal investigator"
+- id: lab_members
+  translation: "Lab members"
+- id: coauthors
+  translation: "Alumni and co-authors"
+- id: group_alumni
+  translation: "Alumni"
+- id: group_phd_students
+  translation: "PhD students"
+- id: group_msc_students
+  translation: "MSc students"
+- id: group_undergrad_students
+  translation: "Undergraduate students"
+- id: thesis
+  translation: "Thesis"
+- id: portrait_of
+  translation: "Portrait of {{ .Name }}"
+- id: research_grants
+  translation: "Research grants"
+- id: batch
+  translation: "{{ .Year }} batch"
+- id: n_papers_lab
+  translation:
+    one: "Co-author of {{ .N }} publication with the lab"
+    other: "Co-author of {{ .N }} publications with the lab"
+- id: investigators
+  translation: "Investigators"
+- id: from_to
+  translation: "{{ .A }} to {{ .B }}"
+- id: to
+  translation: "to"
+- id: instructor
+  translation: "Instructor"
+- id: see_teaching
+  translation: "See the current courses"
+- id: browse_past
+  translation: "All {{ .N }} past courses"
+- id: chapters
+  translation: "Chapters"
+- id: downloads
+  translation: "Downloads"
+- id: updated
+  translation: "Updated"
+- id: n_chapters
+  translation:
+    one: "{{ .N }} chapter"
+    other: "{{ .N }} chapters"
+- id: download_pdf
+  translation: "Download PDF"
+- id: book_website
+  translation: "Book website"
+- id: about_book
+  translation: "About the book"
+- id: book_details
+  translation: "Book details"
+- id: bibtex_record
+  translation: "BibTeX and publication record"
+- id: category
+  translation: "Category"
+- id: status
+  translation: "Status"
+- id: live
+  translation: "Open it"
+- id: demo
+  translation: "Demo"
+- id: package
+  translation: "Package"
+- id: screenshots
+  translation: "Screenshots"
+- id: related_publications
+  translation: "Related publications"
+- id: all_projects
+  translation: "All projects"
+- id: filter_by_category
+  translation: "Project categories"
+- id: n_projects
+  translation:
+    one: "{{ .N }} project"
+    other: "{{ .N }} projects"
+- id: n_pages
+  translation:
+    one: "{{ .N }} page"
+    other: "{{ .N }} pages"
+- id: all_articles
+  translation: "All articles"
+- id: all_in
+  translation: "All in {{ .Title }}"
+- id: all_tags
+  translation: "All tags"
+- id: all_technologies
+  translation: "All technologies"
+- id: all_publication_types
+  translation: "All publication types"
+- id: all_authors
+  translation: "All people"
+- id: all_project_category
+  translation: "All project categories"
+- id: pages_nav
+  translation: "Pages"
+- id: newer
+  translation: "Newer"
+- id: older
+  translation: "Older"
+- id: page_of
+  translation: "Page {{ .N }} of {{ .Total }}"
+- id: not_found_help
+  translation: "The address may be old or mistyped. Search the site, or start from the front page."
+- id: search_site
+  translation: "Search the site"
+- id: front_page
+  translation: "Front page"

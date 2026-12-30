@@ -1,0 +1,9 @@
+{{/* Links between the project categories. Input: the page being shown. */}}
+{{- $here := . -}}
+{{- $root := site.GetPage "/projects" -}}{{- $cats := site.GetPage "/project_category" -}}
+{{- if and $root $cats -}}
+<nav class="side toc" aria-label="{{ i18n "filter_by_category" }}">
+  <a href="{{ $root.RelPermalink }}"{{ if eq $here.RelPermalink $root.RelPermalink }} class="on" aria-current="page"{{ end }}>{{ i18n "all_projects" }}</a>
+  {{- range $cats.Pages }}<a href="{{ .RelPermalink }}"{{ if eq $here.RelPermalink .RelPermalink }} class="on" aria-current="page"{{ end }}>{{ .Data.Term | humanize }}</a>{{ end -}}
+</nav>
+{{- end -}}

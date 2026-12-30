@@ -1,0 +1,3 @@
+{{/* A research letter (Q, P, A, C, E or R) as inline SVG, so that it can take
+     the theme's colours and play. Input: the letter in lower case. */}}
+{{- with resources.Get (printf "media/letters/%s.svg" .) -}}{{ .Content | safeHTML }}{{- end -}}

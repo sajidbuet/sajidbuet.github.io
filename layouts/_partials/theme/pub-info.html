@@ -1,0 +1,77 @@
+{{/* What the lists and the paper pages say about one publication.
+     Input: a publication page. Output: a dict. Call with partialCached and the
+     page's RelPermalink as the key. */}}
+{{- $p := . -}}
+{{- $id := lower (path.Base (strings.TrimSuffix "/" $p.RelPermalink)) -}}
+
+{{/* The number comes from the folder name (j-002 gives J002), so it never
+     changes when papers are added. */}}
+{{- $flat := replace $id "-" "" -}}
+{{- $num := printf "%s%s" (upper (substr $flat 0 1)) (substr $flat 1) -}}
+
+{{- $type := "" -}}
+{{- with $p.Params.publication_types }}{{ $type = index . 0 }}{{ end -}}
+{{- $typeKey := printf "pub_%s" (replace $type "-" "_") -}}
+{{- $label := i18n (cond (eq $type "manuscript") "pub_unpublished" $typeKey) | default (humanize $type) -}}
+
+{{- $doi := "" -}}
+{{- with $p.Params.hugoblox }}{{ with .ids }}{{ with .doi }}{{ $doi = . }}{{ end }}{{ end }}{{ end -}}
+{{- if not $doi }}{{ with $p.Params.doi }}{{ $doi = . }}{{ end }}{{ end -}}
+{{- $doi = replaceRE `^https?://(dx\.)?doi\.org/` "" (string $doi) -}}
+
+{{- $url := "" -}}{{- $pdf := "" -}}
+{{- range $p.Params.links -}}
+  {{- $n := lower (.name | default "") -}}
+  {{- if eq $n "pdf" -}}{{- if not $pdf }}{{ $pdf = .url }}{{ end -}}
+  {{- else if and (not $url) .url }}{{ $url = .url }}{{ end -}}
+{{- end -}}
+{{- if not $url }}{{ $url = or $p.Params.url $p.Params.external_link "" }}{{ end -}}
+{{- if not $pdf }}{{ $pdf = or $p.Params.url_pdf $p.Params.pdf "" }}{{ end -}}
+{{- if not $pdf }}{{ with $p.Resources.GetMatch "*.pdf" }}{{ $pdf = .RelPermalink }}{{ end }}{{ end -}}
+
+{{- $venue := "" -}}
+{{- with $p.Params.publication }}{{ $venue = partial "theme/clean-tex" . }}{{ end -}}
+
+{{/* Authors, in the order printed. Lab members are named by their profile. */}}
+{{- $authors := slice -}}
+{{- range $i, $raw := $p.Params.authors -}}
+  {{- $name := $raw | strings.TrimSpace -}}
+  {{- $slug := $name | urlize -}}
+  {{- $prof := partial "functions/get_author_profile" (dict "slug" $name) -}}
+  {{- if $prof.has_data }}{{ $name = $prof.title }}{{ $slug = $prof.slug }}{{ end -}}
+  {{- $me := eq $slug "me" -}}
+  {{- if $me }}{{ $name = replaceRE `(?i)^dr\.\s+` "" $name }}{{ end -}}
+  {{- $href := "" -}}
+  {{- with site.GetPage (printf "/authors/%s" $slug) }}{{ $href = .RelPermalink }}{{ end -}}
+  {{- $note := "" -}}
+  {{- with $p.Params.author_notes }}{{ $note = index . $i | default "" }}{{ end -}}
+  {{- $authors = $authors | append (dict "name" $name "me" $me "href" $href "note" $note) -}}
+{{- end -}}
+
+{{- $tags := slice -}}
+{{- range $p.Params.tags }}{{ $tags = $tags | append (. | urlize) }}{{ end -}}
+
+{{/* The figure: data/publications.yaml names the ones in assets/media/publications;
+     a featured image in the paper's own folder comes first. Without a figure the
+     paper shows the letter of its research area. */}}
+{{- $letters := dict "quantum" "q" "photonics" "p" "antenna" "a" "computing" "c" "embedded" "e" "renewable" "r" -}}
+{{- $letter := "" -}}
+{{- with index site.Data.publications.letters $id }}{{ $letter = . }}{{ end -}}
+{{- range $tags }}{{ if not $letter }}{{ with index $letters . }}{{ $letter = . }}{{ end }}{{ end }}{{ end -}}
+{{- $fig := "" -}}{{- $alt := "" -}}
+{{- if site.Params.publications.figures -}}
+  {{- with $p.Resources.GetMatch "{featured,cover,hero,thumbnail}*" -}}
+    {{- $fig = . -}}
+    {{- $alt = $p.Params.image.alt_text | default ($p.Title | plainify) -}}
+  {{- end -}}
+  {{- if not $fig -}}
+    {{- with index site.Data.publications.figures $id -}}
+      {{- $alt = . -}}
+      {{- with resources.Get (printf "media/publications/%s.webp" $id) }}{{ $fig = . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "id" $id "num" $num "type" $type "label" $label "title" (partial "theme/clean-tex" $p.Title)
+  "venue" $venue "doi" $doi "url" $url "pdf" $pdf "authors" $authors "tags" $tags
+  "letter" ($letter | default "p") "figure" $fig "alt" $alt "year" ($p.Date.Format "2006")) -}}

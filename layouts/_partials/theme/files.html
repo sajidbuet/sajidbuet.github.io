@@ -1,0 +1,3 @@
+{{/* Files to download */}}
+<h2>{{ i18n "downloads" }}</h2>
+<ul class="list">{{ range . }}<li><a href="{{ .RelPermalink }}" download>{{ path.Base .Name }}</a><span>{{ strings.ToUpper (strings.TrimPrefix "." (path.Ext .Name)) }}</span></li>{{ end }}</ul>

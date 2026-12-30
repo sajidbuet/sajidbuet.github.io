@@ -1,0 +1,13 @@
+{{/* Splits a course page's title, such as "EEE 6516 (October 2026)" or
+     "EEE 6408 Nano Systems (October 2019)", into its parts.
+     Output: dict "code" "name" "term" "type". */}}
+{{- $t := replaceRE `\s+` " " .Title | strings.TrimSpace -}}
+{{- $code := $t -}}{{- $name := "" -}}{{- $term := "" -}}
+{{- with index (findRESubmatch `^([A-Z]{3,4} \d{3,4}(?: \([A-Z]+\))?)\s*-?\s*(.*?)\s*(?:\(([^()]*\d{4})\))?$` $t) 0 -}}
+  {{- $code = index . 1 -}}{{- $name = index . 2 -}}{{- $term = index . 3 -}}
+{{- end -}}
+{{- if and (not $name) (ne $code $t) }}{{ $name = .Params.summary | default "" }}{{ end -}}
+{{- if and (not $name) (eq $code $t) (findRE `^[A-Z]{3,4} \d{3,4}$` $t) }}{{ $name = .Params.summary | default "" }}{{ end -}}
+{{- $term = replaceRE `^Jan ` "January " $term | replaceRE `^Jul ` "July " | replaceRE `^Oct ` "October " | replaceRE `^Apr ` "April " -}}
+{{- $type := .Params.course_type | default "" -}}
+{{- return (dict "code" $code "name" $name "term" $term "type" $type) -}}

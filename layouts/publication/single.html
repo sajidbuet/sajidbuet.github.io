@@ -1,334 +1,42 @@
+{{/* A paper's page: its figure and facts in the margin; abstract, citation and
+     related papers in the main column. */}}
 {{ define "main" }}
-{{ $page := . }}
-
-{{/* ---------- Publication type label ---------- */}}
-{{ $pubTypeRaw := "" }}
-{{ with .Params.publication_types }}
-  {{ $pubTypeRaw = index . 0 }}
-{{ end }}
-
-{{ $pubTypeLabel := $pubTypeRaw }}
-{{ if eq $pubTypeRaw "article-journal" }}
-  {{ $pubTypeLabel = "Journal Article" }}
-{{ else if eq $pubTypeRaw "paper-conference" }}
-  {{ $pubTypeLabel = "Conference Paper" }}
-{{ else if eq $pubTypeRaw "patent" }}
-  {{ $pubTypeLabel = "Patent" }}
-{{ else if eq $pubTypeRaw "manuscript" }}
-  {{ $pubTypeLabel = "Manuscript" }}
-{{ else if eq $pubTypeRaw "book" }}
-  {{ $pubTypeLabel = "Book" }}
-{{ end }}
-
-{{/* ---------- Links / resources ----------
-     Phase 6 fix. This block previously read `.Params.doi`, `.Params.url` and
-     `.Params.pdf`. No publication in the repository carries any of those:
-     Phase 4 migrated every DOI to `hugoblox.ids.doi` (52 of 61 papers), the
-     publisher link lives in `links: [{name, url}]` (10 papers) and the one
-     PDF is `url_pdf`. The result was that the DOI, URL and PDF buttons never
-     rendered at all — only "Cite" and "BibTeX" ever appeared. */}}
-
-{{ $doi := "" }}
-{{ with .Params.hugoblox }}{{ with .ids }}{{ with .doi }}{{ $doi = . }}{{ end }}{{ end }}{{ end }}
-{{ if not $doi }}{{ with .Params.doi }}{{ $doi = . }}{{ end }}{{ end }}
-
-{{ $url := "" }}
-{{ $pdf := "" }}
-{{ range .Params.links }}
-  {{ $n := lower (.name | default "") }}
-  {{ if and (not $pdf) (eq $n "pdf") }}{{ $pdf = .url }}
-  {{ else if and (not $url) (.url) }}{{ $url = .url }}{{ end }}
-{{ end }}
-{{ if not $url }}{{ with .Params.url }}{{ $url = . }}{{ else }}{{ with .Params.external_link }}{{ $url = . }}{{ end }}{{ end }}{{ end }}
-{{ if not $pdf }}{{ with .Params.url_pdf }}{{ $pdf = . }}{{ end }}{{ end }}
-{{ if not $pdf }}{{ with .Params.pdf }}{{ $pdf = . }}{{ end }}{{ end }}
-{{ if not $pdf }}{{ with .Resources.GetMatch "*.pdf" }}{{ $pdf = .RelPermalink }}{{ end }}{{ end }}
-
-{{ $bibContent := "" }}
-{{ with .Resources.GetMatch "cite.bib" }}
-  {{ $bibContent = .Content }}
-{{ end }}
-
-{{ $featuredRes := "" }}
-{{ with .Resources.GetMatch "*featured*" }}
-  {{ $featuredRes = . }}
-{{ else }}
-  {{ with .Resources.GetMatch "{cover,hero,thumbnail}*" }}
-    {{ $featuredRes = . }}
-  {{ end }}
-{{ end }}
-
-{{ $authors := .Params.authors }}
-
-
-<section class="pub-hero border-b border-slate-200/70 dark:border-slate-800/70">
-  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-    <div class="max-w-5xl">
-
-      {{ partial "breadcrumbs.html" (dict "page" . "label" .Title) }}
-
-      <div class="mb-5 flex flex-wrap gap-2">
-        {{ if $pubTypeLabel }}
-          <span class="inline-flex rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm font-medium text-slate-800 backdrop-blur dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100">
-            {{ $pubTypeLabel }}
-          </span>
-        {{ end }}
-
-        {{ with .Params.publication }}
-          <span class="inline-flex rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm text-slate-800 backdrop-blur dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100">
-            {{ . | markdownify }}
-          </span>
-        {{ end }}
-
-        <span class="inline-flex rounded-full border border-slate-300 bg-white/80 px-3 py-1 text-sm text-slate-700 backdrop-blur dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200">
-          {{ .Date | time.Format ":date_long" }}
-        </span>
-      </div>
-
-      <h1 class="max-w-5xl text-3xl font-bold leading-tight tracking-tight  sm:text-4xl xl:text-6xl dark:text-slate-50">
-        {{ .Title | markdownify }}
-      </h1>
-
-      {{ with $authors }}
-        <div class="mt-6 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-          {{ range $i, $author := . }}
-            {{ $authorTrim := $author | strings.TrimSpace }}
-            {{ if gt $i 0 }}<span class="mx-2 text-slate-400 dark:text-slate-600">·</span>{{ end }}
-            {{/* Lab members are listed by profile slug (data/author_aliases.yaml):
-                 show their profile name and link to the profile. */}}
-            {{ $profile := partial "functions/get_author_profile" (dict "slug" $authorTrim) }}
-            {{ if eq $authorTrim "me" }}
-              <a href="{{ "/authors/me" | relLangURL }}" class="font-semibold pub-accent hover:opacity-80">
-                Sajid Muhaimin Choudhury
-              </a>
-            {{ else if $profile.has_data }}
-              <a href="{{ printf "/authors/%s/" $profile.slug | relLangURL }}" class="hover:opacity-80">{{ $profile.title }}</a>
-            {{ else }}
-              <span>{{ $authorTrim }}</span>
-            {{ end }}
-          {{ end }}
-        </div>
-      {{ end }}
-
-      {{ with .Params.tags }}
-        <div class="mt-5 flex flex-wrap gap-2">
-          {{ range . }}
-            <a
-              href="{{ (printf "/tags/%s/" (. | urlize)) | relLangURL }}"
-              class="inline-flex rounded-full border px-3 py-1 text-xs font-medium transition pub-accent-soft"
-            >
-              {{ . }}
-            </a>
-          {{ end }}
-        </div>
-      {{ end }}
-
-      <div class="mt-8 flex flex-wrap gap-3">
-        {{ with $doi }}
-          <a
-            href="https://doi.org/{{ . }}"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold transition pub-accent-bg"
-          >
-            DOI
-          </a>
-        {{ end }}
-
-        {{ with $url }}
-          <a
-            href="{{ . }}"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-          >
-            URL
-          </a>
-        {{ end }}
-
-        {{ with $pdf }}
-          <a
-            href="{{ . }}"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-          >
-            PDF
-          </a>
-        {{ end }}
-
-        <a
-          href="#citation"
-          class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-        >
-          Cite
-        </a>
-
-        {{ if $bibContent }}
-          <a
-            href="#bibtex"
-            class="inline-flex items-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
-          >
-            BibTeX
-          </a>
-        {{ end }}
-      </div>
-    </div>
+{{- $page := . -}}
+{{- $i := partialCached "theme/pub-info" . .RelPermalink -}}
+{{- $year := partial "theme/num" $i.year -}}
+{{- $list := site.GetPage "/publication" -}}
+{{- $bib := "" }}{{ with .Resources.GetMatch "cite.bib" }}{{ $bib = .Content | strings.TrimSpace }}{{ end -}}
+{{- $areas := slice }}{{ $others := slice -}}
+{{- range $i.tags }}{{ if in (slice "quantum" "photonics" "antenna" "computing" "embedded" "renewable") . }}{{ $areas = $areas | append . }}{{ else }}{{ $others = $others | append . }}{{ end }}{{ end -}}
+{{- $btn := slice -}}
+{{- if and (eq $i.type "book") $i.url }}{{ $btn = $btn | append (dict "u" $i.url "t" "read_online") }}
+{{- else if $i.doi }}{{ $btn = $btn | append (dict "u" (printf "https://doi.org/%s" $i.doi) "t" "read_publisher") }}
+{{- else if $i.url }}{{ $btn = $btn | append (dict "u" $i.url "t" (cond (eq $i.type "patent") "view_patent" (cond (in $i.url "arxiv") "read_arxiv" "read_online"))) }}{{ end -}}
+{{- with $i.pdf }}{{ $btn = $btn | append (dict "u" . "t" "btn_pdf") }}{{ end -}}
+{{- $host := "" -}}
+{{- if and $i.doi $i.url (not (in $i.url "doi.org/")) (ne $i.type "book") }}{{ $host = strings.TrimPrefix "www." (urls.Parse $i.url).Host }}{{ end -}}
+<article class="page paper" data-pagefind-body>
+  <div class="title">
+    <p class="crumb" data-pagefind-ignore><a href="{{ $list.RelPermalink }}#{{ $i.num }}">{{ i18n "publications" }}</a></p>
+    <h1>{{ $i.title }}</h1>
+    <p class="by">{{ partial "theme/pub-authors" (dict "info" $i "links" true) }}</p>
+    <p class="in">{{ with $i.venue }}<em>{{ . }}</em>{{ else }}{{ $i.label }}{{ end }}, <time datetime="{{ $i.year }}">{{ partial "theme/date" (dict "d" .Date "f" "auto") }}</time></p>
+    <div class="row">{{ range $k, $b := $btn }}<a class="btn{{ if $k }} quiet{{ end }}" href="{{ .u }}">{{ i18n .t }}</a>{{ end }}<a class="btn quiet" href="#cite">{{ i18n "btn_cite" }}</a></div>
   </div>
-</section>
-
-<section class="bg-white dark:bg-slate-950">
-  <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
-    <div class="grid grid-cols-1 gap-8 xl:grid-cols-12 xl:gap-10">
-
-      {{/* Phase 7: `id="main" tabindex="-1"` moved here from the baseof wrapper.
-     Phase 2A put those attributes on the shell's <div>, Phase 6 also put them on
-     every new inner <main>, and the duplicate id was a Phase 7 finding. Removing
-     them from the shell left this template — and grant/single.html — with a
-     <main> landmark the skip link could not reach, so they move onto the real
-     landmark rather than being dropped. Verified: 626 of 626 EN routes now have
-     exactly one <main> carrying exactly one id="main". */}}
-{{/* Phase 8 item 8.20: `data-pagefind-body`. Pagefind indexes only the
-     elements carrying this attribute once ANY page on the site has one, and
-     until now only the three prose templates did — so the search box covered
-     65 of 626 pages and returned nothing at all for publications. The attribute
-     is inert: no styling, no script, no layout effect. */}}
-<main id="main" tabindex="-1" data-pagefind-body class="min-w-0 xl:col-span-8 space-y-8">
-
-        {{ with .Params.abstract }}
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-              <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Abstract</h2>
-            </div>
-            <div class="px-6 py-5">
-              <div class="prose prose-slate max-w-none dark:prose-invert">
-                {{ . | markdownify }}
-              </div>
-            </div>
-          </div>
-        {{ end }}
-
-        {{/* Publication figures. No publication bundle currently ships an
-             image, so this renders for none of them today; the capability is
-             here, with explicit dimensions, for when figures are added.
-             Scientific figures are never cropped — `Fit` preserves the
-             native aspect ratio. */}}
-        {{ with $featuredRes }}
-          {{ $t := . }}
-          {{ if ne .MediaType.SubType "svg" }}{{ $t = .Fit "1200x1200 webp" }}{{ end }}
-          <figure class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <img src="{{ $t.RelPermalink }}"
-                 width="{{ $t.Width }}" height="{{ $t.Height }}"
-                 alt="{{ $page.Params.image.alt_text | default (printf "Figure from %s" ($page.Title | plainify)) }}"
-                 class="w-full h-auto" loading="lazy">
-            {{ with $page.Params.image.caption }}
-              <figcaption class="px-6 py-3 text-sm text-slate-600 dark:text-slate-400">{{ . | markdownify }}</figcaption>
-            {{ end }}
-          </figure>
-        {{ end }}
-
-        {{ if .Content }}
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-              <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Details</h2>
-            </div>
-            <div class="px-6 py-6">
-              <div class="prose prose-slate max-w-none dark:prose-invert">
-                {{ .Content }}
-              </div>
-            </div>
-          </div>
-        {{ end }}
-
-        <div id="citation" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <div class="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-            <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">Citation</h2>
-          </div>
-          <div class="px-6 py-5">
-            <div class="prose prose-slate max-w-none dark:prose-invert">
-              {{ partial "views/citation" (dict "item" .) }}
-            </div>
-          </div>
-        </div>
-
-        {{ if $bibContent }}
-          <div id="bibtex" class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="border-b border-slate-200 px-6 py-4 dark:border-slate-800">
-              <h2 class="text-2xl font-semibold text-slate-900 dark:text-slate-100">BibTeX</h2>
-            </div>
-            <div class="px-6 py-5">
-              <pre class="overflow-x-auto rounded-xl bg-slate-100 p-4 text-sm leading-relaxed text-slate-800 dark:bg-slate-950 dark:text-slate-100"><code>{{ $bibContent }}</code></pre>
-            </div>
-          </div>
-        {{ end }}
-
-      </main>
-
-      <aside class="min-w-0 xl:col-span-4">
-        <div class="space-y-6 xl:sticky xl:top-24">
-
-          <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div class="border-b border-slate-200 px-5 py-4 dark:border-slate-800">
-              <h2 class="text-xl font-semibold text-slate-900 dark:text-slate-100">Publication Info</h2>
-            </div>
-
-            <dl class="divide-y divide-slate-200 dark:divide-slate-800">
-              <div class="px-5 py-4">
-                <dt class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Type</dt>
-                <dd class="text-sm text-slate-900 dark:text-slate-100">{{ $pubTypeLabel }}</dd>
-              </div>
-
-              {{ with .Params.publication }}
-                <div class="px-5 py-4">
-                  <dt class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Venue</dt>
-                  <dd class="text-sm text-slate-900 dark:text-slate-100">{{ . | markdownify }}</dd>
-                </div>
-              {{ end }}
-
-              <div class="px-5 py-4">
-                <dt class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Date</dt>
-                <dd class="text-sm text-slate-900 dark:text-slate-100">{{ .Date | time.Format ":date_long" }}</dd>
-              </div>
-
-              {{ with $doi }}
-                <div class="px-5 py-4">
-                  <dt class="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">DOI</dt>
-                  <dd class="break-all text-sm">
-                    <a href="https://doi.org/{{ . }}" target="_blank" rel="noopener" class="pub-accent hover:underline">
-                      {{ . }}
-                    </a>
-                  </dd>
-                </div>
-              {{ end }}
-
-              {{ with .Params.tags }}
-                <div class="px-5 py-4">
-                  <dt class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Tags</dt>
-                  <dd>
-                    <div class="flex flex-wrap gap-2">
-                      {{ range . }}
-                        <a
-                          href="{{ (printf "/tags/%s/" (. | urlize)) | relLangURL }}"
-                          class="rounded-full border px-2.5 py-1 text-xs transition pub-accent-soft"
-                        >
-                          {{ . }}
-                        </a>
-                      {{ end }}
-                    </div>
-                  </dd>
-                </div>
-              {{ end }}
-            </dl>
-          </div>
-
-          
-
-         
-
-        </div>
-      </aside>
-
-    </div>
+  <aside class="side">{{ partial "theme/pub-figure" (dict "info" $i "large" true) }}
+    <dl><div><dt>{{ i18n "type" }}</dt><dd>{{ $i.label }}</dd></div>
+    {{- with $areas }}<div><dt>{{ i18n "research_area" }}</dt><dd>{{ range $k, $t := . }}{{ if $k }}, {{ end }}{{ with site.GetPage (printf "/research/%s" $t) }}<a href="{{ .RelPermalink }}">{{ partial "theme/tr" (dict "k" "area" "v" $t) }}</a>{{ end }}{{ end }}</dd></div>{{ end }}
+    {{- with $others }}<div><dt>{{ i18n "tags" }}</dt><dd>{{ range $k, $t := . }}{{ if $k }}, {{ end }}{{ with site.GetPage (printf "/tags/%s" $t) }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ else }}{{ $t }}{{ end }}{{ end }}</dd></div>{{ end }}
+    {{- with $i.doi }}<div class="long"><dt>DOI</dt><dd><a href="https://doi.org/{{ . }}">{{ . }}</a></dd></div>{{ end }}
+    {{- with $host }}<div class="long"><dt>{{ i18n "publisher_page" }}</dt><dd><a href="{{ $i.url }}">{{ . }}</a></dd></div>{{ end }}</dl></aside>
+  <div class="main">
+    {{ with .Params.abstract }}<div class="prose"><h2>{{ i18n "abstract" }}</h2><p>{{ partial "theme/clean-tex" . }}</p></div>{{ end }}
+    {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
+    <h2 id="cite">{{ i18n (cond (eq $i.type "book") "cite_book" (cond (eq $i.type "patent") "cite_patent" "cite_paper")) }}</h2>
+    <div class="cite"><p id="citation">{{ range $k, $a := $i.authors }}{{ if $k }}, {{ end }}{{ .name }}{{ end }}, “{{ $i.title }},” {{ with $i.venue }}<em>{{ . }}</em> {{ end }}({{ $i.year }}).{{ with $i.doi }} https://doi.org/{{ . }}{{ end }}</p>
+      {{ with $bib }}<details><summary>BibTeX</summary><pre id="bibtex" tabindex="0">{{ . }}</pre></details>{{ end }}
+      <div class="row"><button type="button" class="btn quiet" data-copy="citation">{{ i18n "copy_citation" }}</button>{{ if $bib }}<button type="button" class="btn quiet" data-copy="bibtex">{{ i18n "copy_bibtex" }}</button>{{ end }}</div></div>
+    {{ with partial "theme/pub-related" . }}<div data-pagefind-ignore><h2>{{ i18n "related_papers" }}</h2><ol class="pubs">{{ range . }}{{ partial "theme/pub-item" (dict "page" . "year" true) }}{{ end }}</ol></div>{{ end }}
   </div>
-</section>
+</article>
 {{ end }}

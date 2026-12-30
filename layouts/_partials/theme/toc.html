@@ -1,0 +1,11 @@
+{{/* The section list of a long page, in the margin. site.js folds it away on
+     small screens and marks the section being read. Input: dict "page" PAGE
+     "title" TEXT (optional). Returns nothing when there are fewer than three sections. */}}
+{{- $page := .page | default . -}}
+{{- $want := $page.Params.toc -}}
+{{- $html := $page.TableOfContents -}}
+{{- $n := len (findRE "<a " $html) -}}
+{{- if and (ne $want false) (or (ge $n 3) (and (eq $want true) (ge $n 2))) -}}
+<nav class="side stick toc" aria-label="{{ i18n "toc" }}"><details class="toc-box{{ if le $n 24 }} deep{{ end }}" open><summary>{{ i18n "toc" }}</summary>
+{{ $html | replaceRE `<nav id="?TableOfContents"?>` "<div>" | replaceRE `</nav>` "</div>" | safeHTML }}</details></nav>
+{{- end -}}

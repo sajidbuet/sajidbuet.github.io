@@ -1,28 +1,16 @@
-{{/* SAJID.BD navbar wordmark.
-
-     Phase 2A accessibility/technical fixes (artwork itself unchanged):
-       - Removed the inline <style> block. Its text content was part of the
-         brand link's accessible name, so screen readers announced
-         ":root { --logo-navy: var(--hb-color-header-fg); ... }".
-         Styling now uses presentation attributes and the `sj-logo-*` classes
-         defined in assets/css/custom.css.
-       - That <style> also declared `:root`, which inside an inline SVG matches
-         the DOCUMENT root and leaked three custom properties site-wide.
-       - Added role="img" + <title> so the mark has a real accessible name.
-       - Corrected the SVG namespace (was https://, must be http://).
-
-     NOT changed in this phase (deferred by instruction): the <text> elements
-     still depend on Arial being installed. Outline conversion is deferred
-     pending cross-platform font-metric evidence. */}}
+{{/* The SAJID Lab wordmark. Input: dict "id" UNIQUE_ID, so that a page can hold
+     more than one. The colours come from theme.css (.logo .fill-navy and so on).
+     The lettering is outlined, so it needs no font. */}}
+{{- $id := .id | default "logo" -}}
 <svg xmlns="http://www.w3.org/2000/svg"
-     class="sj-logo w-full h-auto"
+     class="logo"
      viewBox="0 0 776.28 213.14"
      role="img"
-     aria-labelledby="sj-logo-title">
-  <title id="sj-logo-title">SAJID Lab</title>
+     aria-labelledby="{{ $id }}">
+  <title id="{{ $id }}">SAJID Lab</title>
 
   <defs>
-    <clipPath id="clip-chip" transform="translate(-37.7 -187.06)">
+    <clipPath id="{{ $id }}-chip" transform="translate(-37.7 -187.06)">
       <rect fill="none" x="352.42" y="239.72" width="45.87" height="54.7"/>
     </clipPath>
   </defs>
@@ -56,7 +44,7 @@
 
   <rect class="fill-navy" x="322.93" y="49.99" width="26.62" height="56.79"/>
 
-  <g clip-path="url(#clip-chip)">
+  <g clip-path="url(#{{ $id }}-chip)">
     <g>
       <line class="stroke-teal" x1="314.71" y1="57.84" x2="322.41" y2="57.84"/>
       <line class="stroke-teal" x1="350.08" y1="57.84" x2="357.78" y2="57.84"/>

@@ -47,109 +47,33 @@
   {{ end }}
   <link rel="alternate" hreflang="{{ site.LanguageCode | default "en-us" }}" href="{{ .Permalink }}" />
 
-  {{/* Hugo Blox Theme Engine Initialization */}}
-  {{/* Uses get_theme_config helper for backward-compatible config resolution partialCached */}}
-  {{ $theme_config := partial "functions/get_theme_config" . "theme_config" }}
-  {{ partial "functions/theme_generator.html" $theme_config }}
-
-  {{/* Demo Theme Pack Styles (if enabled) */}}
-  {{ if site.Params.hugoblox.header.theme_picker }}
-    {{ partial "functions/demo_theme_styles.html" (dict "typography" $theme_config.typography "layout" $theme_config.layout) }}
+  {{/* Styles. theme.css is the whole site; home.css is only the front page's
+       hero and its figures. A landing page that uses a HugoBlox block without a
+       template in layouts/_partials/hbx/blocks/ also gets HugoBlox's own
+       Tailwind build, which those blocks need. */}}
+  {{ $css := slice "css/theme.css" }}
+  {{ if .IsHome }}{{ $css = $css | append "css/home.css" }}{{ end }}
+  {{ if partial "theme/needs-tailwind" . }}
+    {{ with resources.Get "css/main.css" }}
+      {{ with . | css.TailwindCSS (dict "inlineImports" true "minify" (not hugo.IsDevelopment)) }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}">
+      {{ end }}
+    {{ end }}
   {{ end }}
-
-  {{/* ── Stylesheets ────────────────────────────────────────────────────────
-       Phase 8 item 8.23: ONE render-blocking stylesheet, not three.
-
-       Every stylesheet here is render-blocking by nature — they style the first
-       paint — so the cost that can actually be removed is the per-request one.
-       Upstream linked the Tailwind build and the community blox bundle
-       separately, and Phase 2A added a third link for the project CSS. Lighthouse
-       13.5.0 charged 452 ms to main.css and a further 302 ms to
-       sajid-foundation.css, most of which is a second round trip for a file the
-       browser can only discover after the first one is already in flight.
-
-       Concatenation order IS the cascade and must not change:
-         1. Tailwind (utilities and preflight)
-         2. community blox (upstream block styles)
-         3. tokens.css   — defines the custom properties everything else reads
-         4. custom.css, homepage.css, phase4–8.css — project overrides, which
-            have to win against Tailwind, hence last.
-       This is the exact order the three <link> elements produced, so the
-       computed styles are unchanged; only the number of requests differs. */}}
-  {{ $css := slice }}
-
-  {{ with resources.Get "css/main.css" }}
-    {{ $opts := dict "inlineImports" true "minify" (not hugo.IsDevelopment) }}
-    {{ with . | css.TailwindCSS $opts }}{{ $css = $css | append . }}{{ end }}
-  {{ end }}
-
-  {{ with resources.Match "dist/community/blox/**.css" }}
-    {{ $css = $css | append . }}
-  {{ end }}
-
-  {{/* tokens.css must precede custom.css: custom.css consumes its variables. */}}
-  {{/* blog-article.css comes after phase6.css because it refines the
-       `.sj-prose` rules defined there, scoped to `.sj-article--blog`. */}}
-  {{/* visual-polish.css is last: it moves reused HugoBlox blocks (contact,
-       partners, listing cards, footer) onto the token primitives defined
-       above, so it must win against both Tailwind and the phase files. */}}
-  {{ range slice "css/tokens.css" "css/custom.css" "css/homepage.css"
-                 "css/phase4.css" "css/phase5.css" "css/phase6.css"
-                 "css/phase7.css" "css/phase8.css" "css/blog-article.css"
-                 "css/resources-category.css" "css/books.css" "css/visual-polish.css" }}
-    {{ with resources.Get . }}{{ $css = $css | append . }}{{ end }}
-  {{ end }}
-
-  {{ with $css }}
-    {{ $bundle := . | resources.Concat "css/sajid.css" }}
-    {{ if hugo.IsDevelopment }}
-      <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" />
-    {{ else }}
-      {{ $bundle = $bundle | minify | fingerprint "sha256" }}
-      <link
-        rel="stylesheet"
-        href="{{ $bundle.RelPermalink }}"
-        integrity="{{ $bundle.Data.Integrity }}"
-        crossorigin="anonymous" />
+  {{ range $css }}
+    {{ with resources.Get . }}
+      {{ if hugo.IsDevelopment }}
+        <link rel="stylesheet" href="{{ .RelPermalink }}">
+      {{ else }}
+        {{ with . | minify | fingerprint "sha256" }}
+          <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+        {{ end }}
+      {{ end }}
     {{ end }}
   {{ end }}
 
-  {{/* Phase 8 — no-JS fallback for the homepage navbar brand reveal.
-
-       homepage.css hides `.sj-home .navbar-brand` at rest, because the hero
-       wordmark is the identity at the top of the page and `sajid-nav.js`
-       reveals the navbar one on scroll. With scripting off nothing would ever
-       reveal it, so the brand — and the link home it carries — would be gone
-       for good. This restores it. It has to be a <noscript> in the <head>
-       rather than a class toggle, because the hidden state must already be
-       correct at first paint; a script-added class would flash.
-
-       Only emitted on the homepage, so no other route pays for it. */}}
-  {{ if .IsHome }}
-    <noscript><style>.sj-home .navbar-brand{visibility:visible;opacity:1;transform:none}</style></noscript>
-  {{ end }}
-
-  {{/* Theme bootstrap — INLINED. Phase 8 item 8.22.
-
-       hb-head.js sets `window.hbb` and applies the stored dark/light class to
-       <html>. It has to run before first paint or the page flashes the wrong
-       theme, so it is a synchronous script in <head> and blocks rendering by
-       design. Upstream also ships it as a SEPARATE FILE, which means the blocking
-       is a whole network round trip rather than a parse: Lighthouse 13.5.0
-       attributed 302 ms of render-blocking to it — for 1,387 bytes, the smallest
-       resource on the page. Inlining keeps the pre-paint guarantee and removes
-       the round trip.
-
-       `js.Build` emits a self-contained IIFE, so there is nothing left to
-       resolve at run time. The dropped `integrity`/`crossorigin` attributes are
-       meaningless for inline script, and the site sets no Content-Security-Policy
-       (no meta, no _headers file, and GitHub Pages cannot add one), so the
-       "CSP-friendly head" that upstream's comment was protecting does not exist
-       here. If a CSP is ever added, this must go back to a file or gain a hash. */}}
-  {{- $hb_head := resources.Get "js/hb-head.js" | js.Build | resources.Minify -}}
-  <script>{{ $hb_head.Content | safeJS }}</script>
-
-  {{/* Analytics & Verification */}}
+  {{/* Sets light or dark before the first paint */}}
+  <script>{{ (resources.Get "js/theme-head.js" | resources.Minify).Content | safeJS }}</script>
   {{/* !CACHED! All analytics and verification code is at site level partialCached */}}
   {{ partial "blox-analytics/index" . }}
 
@@ -274,161 +198,35 @@
 
   {{ partial "jsonld/main" (dict "page" . "summary" $desc) }}
 
-  <title>{{$title}}</title>
+  <title>{{ $title }}</title>
 
-  {{/* Load font theme - uses typography config from get_theme_config */}}
-  {{/* Supported values: 'sans' (Inter, default), 'serif' (Roboto Slab), 'native' (system fonts) */}}
-  {{ $font_setting := $theme_config.typography.font | default "sans" }}
-  {{ $use_custom_font := true }}
-  {{ $font_family := "Inter var" }}
-  {{ $font_file := "Inter.var.woff2" }}
-  {{ $font_type := "woff2" }}
-  
-  {{ if eq $font_setting "native" }}
-    {{/* Native system font stack - no custom font loaded */}}
-    {{ $use_custom_font = false }}
-  {{ else if eq $font_setting "serif" }}
-    {{ $font_file = "RobotoSlab-VariableFont_wght.ttf" }}
-    {{ $font_type = "truetype" }}
-  {{ end }}
-  {{/* Default case (sans or any unrecognized value) uses Inter */}}
-  
-  {{/* Map size tokens to CSS custom properties */}}
-  {{ $font_size_base := "1rem" }}
-  {{ $font_size_scale := "1.25" }}
-  {{ if eq $theme_config.typography.size "sm" }}
-    {{ $font_size_base = "0.875rem" }}
-    {{ $font_size_scale = "1.2" }}
-  {{ else if eq $theme_config.typography.size "lg" }}
-    {{ $font_size_base = "1.125rem" }}
-    {{ $font_size_scale = "1.333" }}
-  {{ else if eq $theme_config.typography.size "xl" }}
-    {{ $font_size_base = "1.25rem" }}
-    {{ $font_size_scale = "1.414" }}
-  {{ end }}
-  
-  {{/* Map radius tokens to CSS values */}}
-  {{ $radius_value := "0.5rem" }}
-  {{ if eq $theme_config.layout.radius "none" }}
-    {{ $radius_value = "0" }}
-  {{ else if eq $theme_config.layout.radius "sm" }}
-    {{ $radius_value = "0.25rem" }}
-  {{ else if eq $theme_config.layout.radius "lg" }}
-    {{ $radius_value = "0.75rem" }}
-  {{ else if eq $theme_config.layout.radius "full" }}
-    {{ $radius_value = "9999px" }}
-  {{ end }}
-  
-  {{/* Map spacing tokens to CSS values */}}
-  {{ $spacing_base := "1rem" }}
-  {{ $spacing_section := "4rem" }}
-  {{ if eq $theme_config.layout.spacing "compact" }}
-    {{ $spacing_base = "0.75rem" }}
-    {{ $spacing_section = "2.5rem" }}
-  {{ else if eq $theme_config.layout.spacing "spacious" }}
-    {{ $spacing_base = "1.25rem" }}
-    {{ $spacing_section = "6rem" }}
-  {{ end }}
-  
-  <style>
-    :root {
-      /* Typography tokens */
-      --hb-font-size-base: {{ $font_size_base }};
-      --hb-font-size-scale: {{ $font_size_scale }};
-      
-      /* Layout tokens */
-      --hb-radius: {{ $radius_value }};
-      --hb-spacing-base: {{ $spacing_base }};
-      --hb-spacing-section: {{ $spacing_section }};
-    }
-    {{ if $use_custom_font }}
-    {{ $font_resource := resources.Get (printf "dist/font/%s" $font_file) }}
-    @font-face {
-      font-family: '{{$font_family}}';
-      font-style: normal;
-      font-weight: 100 900;
-      font-display: swap;
-      src: url({{ $font_resource.RelPermalink }}) format({{$font_type}});
-    }
-    {{ end }}
-  </style>
-
-  {{ if .Params.design.background.image.filename }}
-    {{/* See Hugo note on linking assets in styles: https://github.com/gohugoio/hugoThemes#common-permalink-issues */}}
-    {{ $bg_img := resources.Get (printf "media/%s" .Params.design.background.image.filename) }}
-    {{ if $bg_img }}
-      {{/* Exception for SVG as Hugo doesn't yet support image processing on SVG. */}}
-      {{ if ne $bg_img.MediaType.SubType "svg" }}
-        {{ $bg_img = $bg_img.Fit "1920x1920 webp" }}
-      {{ end }}
-      <style>
-        #page-bg {
-         background-image: url('{{$bg_img.Permalink}}');
-         background-position: center;
-         background-size: cover;
-        }
-      </style>
-      {{ else }}
-        {{ errorf "Couldn't find page background `%s` in the `assets/media/` folder - please add it." .Params.design.background.image.filename }}
-      {{ end }}
-  {{ end }}
-
-  {{/* Init prior to auto-chunking/bundling scripts due to Hugo concurrency issues */}}
-  {{/* !CACHED! Initialized once at site level and then cached for each page partialCached */}}
+  {{/* Fills the page stores that the blocks, shortcodes and backlinks read */}}
   {{- partial "init.html" . "hb_init_once" -}}
 
-  {{ $js_license := printf "/*! Hugo Blox Builder Tailwind UI v%s | https://hugoblox.com/ */\n" site.Data.hugoblox.version }}
-  {{ $js_license := $js_license | printf "%s/*! Copyright 2016-present George Cushen (https://georgecushen.com/) */\n" }}
-  {{ $js_license := $js_license | printf "%s/*! License: https://github.com/HugoBlox/kit/blob/main/LICENSE.md */\n" }}
-  {{ $js_bundle_head := $js_license | resources.FromString "js/bundle-head.js" }}
-  {{ $i18n := dict "copy" (i18n "btn_copy") "copied" (i18n "btn_copied" | default "Copied") }}
-  {{ $js_params := dict "hugoEnvironment" hugo.Environment "i18n" $i18n }}
-  {{ $js_hugoblox := resources.Get "js/hb-code-copy.js" | js.Build (dict "targetPath" (printf "js/hugoblox-core-%s.js" .Lang ) "params" $js_params) }}
-  {{ $js_hugoblox := $js_hugoblox | resources.Minify }}
-  {{- $js_theme := resources.Get "js/hb-theme.js" | resources.Minify -}}
-  {{- $js_lang := resources.Get "js/hb-i18n.js" | resources.Minify -}}
-  {{- $js_nav := resources.Get "js/hb-nav.js" | resources.Minify -}}
-  {{- $js_sidebar := resources.Get "js/hb-sidebar.js" | resources.Minify -}}
-  {{- $js_notifier := resources.Get "js/hb-notifier.js" | js.Build (dict "targetPath" (printf "js/hb-notifier-%s.js" .Lang ) "params" $js_params) | resources.Minify -}}
-  {{- $js_clipboard := resources.Get "js/hb-clipboard.js" | js.Build (dict "targetPath" (printf "js/hb-clipboard-%s.js" .Lang ) "params" $js_params) | resources.Minify -}}
-  {{- $js_citation := resources.Get "js/hb-citation.js" | js.Build (dict "targetPath" (printf "js/hb-citation-%s.js" .Lang ) "params" $js_params) | resources.Minify -}}
-  
-  {{/* SAJID.BD: mobile nav disclosure + anchor scroll-spy (Phase 2A) */}}
-  {{- $js_sajid_nav := resources.Get "js/sajid-nav.js" | resources.Minify -}}
+  {{/* Scripts: site.js everywhere, the figures only on the front page */}}
+  {{ $t := dict
+      "copied" (i18n "btn_copied" | default "Copied")
+      "copy" (i18n "btn_copy" | default "Copy")
+      "select" (i18n "copy_by_hand")
+      "count" (i18n "pub_count")
+      "none" (i18n "pub_none")
+      "noResults" (i18n "search_no_results")
+      "searchFailed" (i18n "search_failed")
+      "bn" (eq site.Language.Lang "bn") }}
+  {{ with resources.Get "js/site.js" | js.Build (dict "targetPath" (printf "js/site-%s.js" site.Language.Lang) "params" $t "minify" (not hugo.IsDevelopment)) | fingerprint "sha256" }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+  {{ end }}
+  {{ if .Store.Get "banner" }}
+    {{ $parts := slice }}
+    {{ range slice "field" "qc-cover" "demos" "tabs" }}{{ $parts = $parts | append (resources.Get (printf "js/banner/%s.js" .)) }}{{ end }}
+    {{ with $parts | resources.Concat "js/banner.js" | minify | fingerprint "sha256" }}
+      <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+    {{ end }}
+  {{ end }}
+  {{ with partial "functions/get-block-scripts.html" . }}
+    {{ with slice . | resources.Concat "js/blocks.js" | fingerprint "sha256" }}<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>{{ end }}
+  {{ end }}
 
-  {{/* SAJID.BD: interactive hero research circuit. Homepage only — the module
-       exits immediately when `[data-sj-circuit]` is absent, so the cost on every
-       other route is one failed querySelector. Bundled rather than loaded
-       separately so it adds no request. */}}
-  {{- $js_sajid_circuit := resources.Get "js/sajid-hero-circuit.js" | resources.Minify -}}
-
-  {{/* SAJID.BD: blog "On this page" active-section indicator. Blog articles
-       only — the module exits at once when `[data-sj-toc]` is absent, so every
-       other route pays one failed querySelector. Bundled, so no extra request. */}}
-  {{- $js_sajid_toc := resources.Get "js/sajid-toc.js" | resources.Minify -}}
-
-  {{/* Start with the core scripts */}}
-  {{ $js_bundle_contents := slice $js_bundle_head $js_hugoblox $js_theme $js_lang $js_nav $js_sidebar $js_notifier $js_clipboard $js_citation }}
-  {{- with $js_sajid_nav }}{{ $js_bundle_contents = $js_bundle_contents | append . }}{{ end -}}
-  {{- with $js_sajid_circuit }}{{ $js_bundle_contents = $js_bundle_contents | append . }}{{ end -}}
-  {{- with $js_sajid_toc }}{{ $js_bundle_contents = $js_bundle_contents | append . }}{{ end -}}
-
-  {{/* Discover and include block-specific JavaScript */}}
-  {{- with partial "functions/get-block-scripts.html" . -}}
-    {{ $js_bundle_contents = $js_bundle_contents | append . }}
-  {{- end -}}
-  
-  {{ $js_bundle := $js_bundle_contents | resources.Concat (printf "js/hugo-blox-%s.min.js" .Lang) }}
-  {{- if hugo.IsProduction -}}
-    {{ $js_bundle = $js_bundle | fingerprint "sha256" }}
-  {{- end -}}
-  <script
-    defer
-    src="{{ $js_bundle.RelPermalink }}"
-    integrity="{{ $js_bundle.Data.Integrity }}"
-  ></script>
-
-  {{/* Load Third-Party Libraries */}}
   {{ partial "libraries.html" . }}
 
   {{/* EXTENSIBILITY HOOK: HEAD-END */}}

@@ -1,0 +1,4 @@
+{{/* An address from front matter: site paths go to this language's page. */}}
+{{- $u := . -}}
+{{- if not (findRE `^(#|[a-z]+:)` $u) }}{{ $u = partial "functions/lang_url" (replaceRE `^/bn/` "/" $u) }}{{ end -}}
+{{- return $u -}}

@@ -1,11 +1,1 @@
-{{ define "main" }}
-{{/* Regular pages typed `blogpost`.
-
-     Every article under /resources/blog/, via the `cascade` in that section's
-     _index.md, plus any single page that sets `type: blogpost` itself —
-     currently /resources/academic/lor/.
-
-     The body is in a partial because branch pages need the identical markup;
-     see layouts/blogpost/list.html. */}}
-{{ partial "article-toc-layout.html" . }}
-{{ end }}
+{{ define "main" }}{{ partial "article.html" . }}{{ end }}

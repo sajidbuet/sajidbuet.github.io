@@ -1,0 +1,4 @@
+{{/* A note set apart from the text: > [!NOTE], > [!WARNING] and so on. */}}
+{{- $type := lower .type | default "note" -}}
+{{- $names := dict "note" "Note" "tip" "Tip" "important" "Important" "warning" "Warning" "caution" "Caution" "info" "Info" -}}
+<div class="callout{{ if in (slice "warning" "caution" "danger" "important" "failure" "bug") $type }} warn{{ end }}" role="note"><b>{{ .title | default (index $names $type | default (title $type)) }}</b><div>{{ .content }}</div></div>

@@ -1,0 +1,25 @@
+{{/* Up to three related papers: rare title words count most, then a shared research
+     area, then shared authors. */}}
+{{- $me := . -}}
+{{- $w := partialCached "theme/pub-words" site site.Language.Lang -}}
+{{- $mine := index $w.by .RelPermalink | default slice -}}
+{{- $i := partialCached "theme/pub-info" . .RelPermalink -}}
+{{- $areas := slice "quantum" "photonics" "antenna" "computing" "embedded" "renewable" -}}
+{{- $total := math.Max 1 (len $w.by) -}}
+{{- $names := slice }}{{ range $i.authors }}{{ $names = $names | append .name }}{{ end -}}
+{{- $found := slice -}}
+{{- range where site.RegularPages "Section" "publication" -}}
+  {{- if ne .RelPermalink $me.RelPermalink -}}
+    {{- $o := partialCached "theme/pub-info" . .RelPermalink -}}
+    {{- $s := 0.0 -}}
+    {{- range intersect $mine (index $w.by .RelPermalink | default slice) }}{{ $s = add $s (math.Log (div $total (float (index $w.seen .)))) }}{{ end -}}
+    {{- $tags := intersect $i.tags $o.tags -}}
+    {{- $s = add $s (mul 3 (len $tags)) -}}
+    {{- $on := slice }}{{ range $o.authors }}{{ $on = $on | append .name }}{{ end -}}
+    {{- $s = add $s (mul 0.3 (len (intersect $names $on))) -}}
+    {{- if or (ge $s 6.0) (intersect $tags $areas) }}{{ $found = $found | append (dict "page" . "score" $s) }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $out := slice -}}
+{{- with $found }}{{ range first 3 (sort . "score" "desc") }}{{ $out = $out | append .page }}{{ end }}{{ end -}}
+{{- return $out -}}

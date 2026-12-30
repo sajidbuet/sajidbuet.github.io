@@ -1,0 +1,4 @@
+{{/* Input: dict "item" PROJECT "level" HEADING_LEVEL "facts" true for status and tools */}}
+{{- $p := .item -}}{{- $h := printf "h%d" (.level | default 3) -}}
+<li>{{ printf "<%s>" $h | safeHTML }}<a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>{{ printf "</%s>" $h | safeHTML }}<div><p>{{ $p.Params.short | default $p.Params.summary }}</p>
+{{- if .facts }}<p class="topics">{{ with $p.Params.status }}{{ partial "theme/tr" (dict "k" "status" "v" . "or" (humanize .)) }}{{ end }}{{ with $p.Params.technologies }}{{ if $p.Params.status }}. {{ end }}{{ delimit . ", " }}{{ end }}</p>{{ end }}</div></li>

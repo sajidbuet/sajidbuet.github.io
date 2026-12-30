@@ -1,0 +1,9 @@
+{{/* A date in the page's language.
+     Input: dict "d" DATE "f" "full" | "month" | "year" | "auto".
+     "auto" is for papers: most of them carry only a year and are stored as
+     1 January, so the month is shown only when one is known. */}}
+{{- $d := time .d -}}
+{{- $f := .f | default "full" -}}
+{{- if eq $f "auto" -}}{{- $f = cond (eq ($d.Format "01-02") "01-01") "year" "month" -}}{{- end -}}
+{{- $layout := index (dict "full" "2 January 2006" "month" "January 2006" "year" "2006") $f -}}
+{{- return (partial "theme/num" (time.Format $layout $d)) -}}

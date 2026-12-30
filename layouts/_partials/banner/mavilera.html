@@ -1,0 +1,13 @@
+{{/* The design editor in five steps, after the animated logo. One picture for a
+     light page and one for a dark page; only the one shown is fetched. */}}
+{{- $src := cond .first "src" "data-src" -}}
+{{- $pic := `<div class="edit" role="img" aria-label="The datapath of a RISC-V processor in the MAVILERA design editor: a multiplexer is added and wired in five steps">` -}}
+{{- range seq 0 5 -}}{{- $k := . -}}
+  {{- $pic = print $pic "<div>" -}}
+  {{- range slice "light" "dark" }}{{ $pic = print $pic (printf `<img class="on-%s" loading="lazy" %s="%s" width="548" height="306" alt="">` . $src (partial "banner/pic-url" (printf "design-%s-%d.svg" . $k))) }}{{ end -}}
+  {{- $pic = print $pic "</div>" -}}
+{{- end -}}
+{{- $pic = print $pic `</div><p class="step"><b></b> <span></span> <i></i></p><div class="intro">` -}}
+{{- range slice "light" "dark" }}{{ $pic = print $pic (printf `<img class="plays on-%s" loading="lazy" %s="%s" width="1614" height="588" alt="MAVILERA logo, animated">` . $src (partial "banner/pic-url" (printf "mavilera-animated-%s.svg" .))) }}{{ end -}}
+{{- $pic = print $pic `</div>` -}}
+{{- partial "banner/frame" (merge . (dict "cls" "editor" "pic" ($pic | safeHTML) "side" "")) -}}

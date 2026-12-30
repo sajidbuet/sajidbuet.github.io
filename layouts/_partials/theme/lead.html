@@ -1,0 +1,9 @@
+{{/* The head of the lab, with a large portrait.
+     Input: dict "p" PROFILE "page" PAGE "level" HEADING_LEVEL */}}
+{{- $p := .p -}}
+{{- $own := index (index site.Data.authors site.Language.Lang | default dict) $p.slug | default dict -}}
+{{- $url := partial "functions/lang_url" (printf "/authors/%s/" $p.slug) -}}
+<div class="pi">{{ with $p.avatar }}{{ $a := .Fill "480x480 Center webp q82" }}<a href="{{ $url }}" tabindex="-1" aria-hidden="true"><img src="{{ $a.RelPermalink }}" width="480" height="480" loading="lazy" alt=""></a>{{ end }}
+<div><h3><a href="{{ $url }}">{{ or $own.name.display $p.title }}</a></h3>
+<p>{{ or $own.role $p.role }}{{ with or $own.bio $p.bio }}{{ if hasSuffix . "।" }}<br>{{ else }}, {{ end }}{{ . }}{{ end }}</p>
+<p class="links">{{ range $i, $l := $p.links }}{{ $n := partial "theme/link-name" . }}{{ if $i }}, {{ end }}<a href="{{ partial "theme/href" .url }}">{{ $n }}</a>{{ end }}</p></div></div>

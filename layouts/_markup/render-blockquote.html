@@ -1,0 +1,5 @@
+{{- if eq .Type "alert" -}}
+{{ partial "functions/render_callout" (dict "type" .AlertType "content" .Text "title" .AlertTitle) }}
+{{- else -}}
+<blockquote>{{ .Text }}</blockquote>
+{{- end -}}

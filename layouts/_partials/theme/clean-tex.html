@@ -1,0 +1,37 @@
+{{/* Plain HTML from a title or an abstract that holds bits of LaTeX.
+
+     Abstracts copied from publishers contain damaged LaTeX (`2Sbtextsubscript2`,
+     `μmathrmm`, `^∘`), which KaTeX cannot read. This turns the patterns that
+     occur into text with <sub> and <sup>, and leaves everything else alone.
+     The source files are not changed. */}}
+{{- $s := . | string -}}
+{{- $s = replaceRE `\s+` " " $s | strings.TrimSpace -}}
+{{- $s = replaceRE `\[([^\]]+)\]\((?:https?:|/)[^)]+\)` "$1" $s -}}
+{{- $s = replaceRE `\$` "" $s -}}
+{{- $s = replaceRE `(\d)\s*[μµ](?:mathrm)?m` "$1 µm" $s -}}
+{{- $s = replaceRE `backslashepsilon\s*_r` "ε_{r}" $s -}}
+{{- $s = replaceRE `\s*backslashge\s*` " ≥ " $s -}}
+{{- $s = replaceRE `backslash%` "%" $s -}}
+{{- $s = replaceRE `(\d)\s*textmu m\b` "$1 µm" $s -}}
+{{- $s = replaceRE `textsubscript(\d+)` "_{$1}" $s -}}
+{{- $s = replaceRE `textsuperscript(-?\d+)` "^{$1}" $s -}}
+{{- $s = replaceRE `(?:mathrm)?\^[o∘]` "°" $s -}}
+{{- $s = replaceRE `(\d),([μµ]?)mathrm` "$1 $2" $s -}}
+{{- $s = replaceRE `mathrm` "" $s -}}
+{{- $s = replaceRE `_(\d+|sc\b)` "_{$1}" $s -}}
+{{- $s = replaceRE `\^(-?\d+)` "^{$1}" $s -}}
+{{- $s = replaceRE `\^\{-` "^{−" $s -}}
+{{- $s = replace $s "---" "—" -}}
+{{- $s = replace $s "--" "–" -}}
+{{- $s = replace $s "μ" "µ" -}}
+{{- $s = replace $s "∼" "~" -}}
+{{- $s = replace $s "*" "" -}}
+{{- $s = replaceRE `\s*\\(textperthousand|permil)\b` "‰" $s -}}
+{{- $s = $s | htmlEscape -}}
+{{- $s = replaceRE `\bGe2Sb2Te5\b` "Ge_{2}Sb_{2}Te_{5}" $s -}}
+{{- $s = replaceRE `\bSb2S3\b` "Sb_{2}S_{3}" $s -}}
+{{- $s = replaceRE `\b(Ti|Si|V)O2\b` "${1}O_{2}" $s -}}
+{{- $s = replaceRE `\bLiNbO3\b` "LiNbO_{3}" $s -}}
+{{- $s = replaceRE `_\{([^}]+)\}` "<sub>$1</sub>" $s -}}
+{{- $s = replaceRE `\^\{([^}]+)\}` "<sup>$1</sup>" $s -}}
+{{- return ($s | safeHTML) -}}

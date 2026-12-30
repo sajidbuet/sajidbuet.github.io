@@ -355,3 +355,295 @@
 
 - id: desc_course
   translation: "কোর্স পৃষ্ঠা"
+
+# Redesign 2027: page furniture of the new templates
+- id: dept_name_html
+  translation: "<span class=\"inst-long\">তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ, </span>বুয়েট"
+- id: appearance_hint
+  translation: "হালকা বা গাঢ়"
+- id: contact
+  translation: "যোগাযোগ"
+- id: map
+  translation: "মানচিত্র"
+- id: directions
+  translation: "দিকনির্দেশনা"
+- id: office_hours
+  translation: "অফিস সময়"
+- id: profiles
+  translation: "প্রোফাইল"
+- id: email
+  translation: "ইমেইল"
+- id: cv_pdf
+  translation: "সিভি (PDF)"
+- id: for_visitors
+  translation: "শিক্ষার্থী ও দর্শনার্থীদের জন্য"
+- id: link_lor
+  translation: "সুপারিশপত্র"
+- id: link_symbols
+  translation: "বৈজ্ঞানিক প্রতীকের তালিকা"
+- id: link_blog
+  translation: "লেখা ও টিউটোরিয়াল"
+- id: link_publications
+  translation: "সকল প্রকাশনা"
+- id: link_courses
+  translation: "কোর্সের তালিকা"
+- id: link_resources
+  translation: "সকল রিসোর্স"
+- id: link_news
+  translation: "সংবাদ আর্কাইভ"
+- id: group_of
+  translation: "গবেষণা দলের ওয়েবসাইট:"
+- id: built_with
+  translation: "<a href=\"https://hugoblox.com\">HugoBlox</a> দিয়ে তৈরি।"
+- id: search_failed
+  translation: "অনুসন্ধান লোড হয়নি। সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+- id: copy_by_hand
+  translation: "নির্বাচিত। Ctrl+C চাপুন"
+- id: led_by
+  translation: "নেতৃত্বে {{ .Name }}"
+- id: pause
+  translation: "থামান"
+- id: play
+  translation: "চালান"
+- id: coming_soon
+  translation: "শীঘ্রই আসছে"
+- id: banner_label
+  translation: "চিত্র, বই ও সফটওয়্যার"
+- id: research_areas
+  translation: "গবেষণার ক্ষেত্র"
+- id: research_area
+  translation: "গবেষণার ক্ষেত্র"
+- id: area_quantum
+  translation: "কোয়ান্টাম"
+- id: area_photonics
+  translation: "ফোটোনিক্স"
+- id: area_antenna
+  translation: "অ্যান্টেনা"
+- id: area_computing
+  translation: "কম্পিউটিং"
+- id: area_embedded
+  translation: "এম্বেডেড"
+- id: area_renewable
+  translation: "নবায়নযোগ্য শক্তি"
+- id: status_active
+  translation: "চলমান"
+- id: status_emerging
+  translation: "উদীয়মান"
+- id: status_past
+  translation: "অতীতের কাজ"
+- id: status_planning
+  translation: "পরিকল্পনাধীন"
+- id: status_alpha
+  translation: "আলফা"
+- id: status_completed
+  translation: "সম্পন্ন"
+- id: pubs_article_journal
+  translation: "জার্নাল প্রবন্ধ"
+- id: pubs_paper_conference
+  translation: "সম্মেলন প্রবন্ধ"
+- id: pubs_manuscript
+  translation: "পাণ্ডুলিপি"
+- id: pubs_patent
+  translation: "পেটেন্ট"
+- id: pubs_book
+  translation: "বই"
+- id: pub_unpublished
+  translation: "পাণ্ডুলিপি"
+- id: pubs_lede
+  translation: "ল্যাবের জার্নাল প্রবন্ধ, সম্মেলন প্রবন্ধ, পেটেন্ট ও বই।"
+- id: filter_publications
+  translation: "প্রকাশনা বাছাই করুন"
+- id: filter_text
+  translation: "শিরোনাম, লেখক, জার্নাল বা নম্বর দিয়ে খুঁজুন"
+- id: type
+  translation: "ধরন"
+- id: all
+  translation: "সব"
+- id: tags
+  translation: "ট্যাগ"
+- id: publisher_page
+  translation: "প্রকাশকের পাতা"
+- id: pub_count
+  translation: "%tটির মধ্যে %nটি প্রকাশনা"
+- id: pub_none
+  translation: "কোনো প্রকাশনা মেলেনি। অনুসন্ধান মুছুন বা “সব” বেছে নিন।"
+- id: read_publisher
+  translation: "প্রকাশকের সাইটে পড়ুন"
+- id: read_online
+  translation: "অনলাইনে পড়ুন"
+- id: read_arxiv
+  translation: "arXiv-এ পড়ুন"
+- id: view_patent
+  translation: "পেটেন্ট দেখুন"
+- id: cite_paper
+  translation: "এই প্রবন্ধ উদ্ধৃত করুন"
+- id: cite_patent
+  translation: "এই পেটেন্ট উদ্ধৃত করুন"
+- id: cite_book
+  translation: "এই বই উদ্ধৃত করুন"
+- id: copy_citation
+  translation: "উদ্ধৃতি কপি করুন"
+- id: copy_bibtex
+  translation: "BibTeX কপি করুন"
+- id: related_papers
+  translation: "সম্পর্কিত প্রবন্ধ"
+- id: selected_publications
+  translation: "নির্বাচিত প্রকাশনা"
+- id: all_n_publications
+  translation: "সকল {{ .N }}টি প্রকাশনা"
+- id: role_phd_student
+  translation: "পিএইচডি শিক্ষার্থী"
+- id: role_masters_student
+  translation: "মাস্টার্স শিক্ষার্থী"
+- id: role_ug_student
+  translation: "স্নাতক শিক্ষার্থী"
+- id: role_professor
+  translation: "অধ্যাপক"
+- id: group_principal_investigator
+  translation: "প্রধান গবেষক"
+- id: lab_members
+  translation: "ল্যাবের সদস্য"
+- id: coauthors
+  translation: "প্রাক্তন সদস্য ও সহলেখক"
+- id: group_alumni
+  translation: "প্রাক্তন শিক্ষার্থী"
+- id: group_phd_students
+  translation: "পিএইচডি শিক্ষার্থী"
+- id: group_msc_students
+  translation: "এমএসসি শিক্ষার্থী"
+- id: group_undergrad_students
+  translation: "স্নাতক শিক্ষার্থী"
+- id: thesis
+  translation: "থিসিস"
+- id: portrait_of
+  translation: "{{ .Name }}-এর প্রতিকৃতি"
+- id: research_grants
+  translation: "গবেষণা অনুদান"
+- id: batch
+  translation: "{{ .Year }} ব্যাচ"
+- id: n_papers_lab
+  translation:
+    one: "ল্যাবের সঙ্গে {{ .N }}টি প্রকাশনার সহলেখক"
+    other: "ল্যাবের সঙ্গে {{ .N }}টি প্রকাশনার সহলেখক"
+- id: investigators
+  translation: "গবেষক"
+- id: from_to
+  translation: "{{ .A }} – {{ .B }}"
+- id: to
+  translation: "–"
+- id: instructor
+  translation: "শিক্ষক"
+- id: see_teaching
+  translation: "চলমান কোর্স দেখুন"
+- id: browse_past
+  translation: "আগের সকল {{ .N }}টি কোর্স"
+- id: chapters
+  translation: "অধ্যায়"
+- id: downloads
+  translation: "ডাউনলোড"
+- id: updated
+  translation: "হালনাগাদ"
+- id: n_chapters
+  translation:
+    one: "{{ .N }}টি অধ্যায়"
+    other: "{{ .N }}টি অধ্যায়"
+- id: download_pdf
+  translation: "PDF ডাউনলোড"
+- id: book_website
+  translation: "বইয়ের ওয়েবসাইট"
+- id: about_book
+  translation: "বইটি সম্পর্কে"
+- id: book_details
+  translation: "বইয়ের তথ্য"
+- id: bibtex_record
+  translation: "BibTeX ও প্রকাশনার তথ্য"
+- id: category
+  translation: "শ্রেণি"
+- id: status
+  translation: "অবস্থা"
+- id: live
+  translation: "খুলুন"
+- id: demo
+  translation: "ডেমো"
+- id: package
+  translation: "প্যাকেজ"
+- id: screenshots
+  translation: "স্ক্রিনশট"
+- id: related_publications
+  translation: "সম্পর্কিত প্রকাশনা"
+- id: all_projects
+  translation: "সকল প্রকল্প"
+- id: filter_by_category
+  translation: "প্রকল্পের শ্রেণি"
+- id: n_projects
+  translation:
+    one: "{{ .N }}টি প্রকল্প"
+    other: "{{ .N }}টি প্রকল্প"
+- id: n_pages
+  translation:
+    one: "{{ .N }}টি পৃষ্ঠা"
+    other: "{{ .N }}টি পৃষ্ঠা"
+- id: all_articles
+  translation: "সকল লেখা"
+- id: all_in
+  translation: "{{ .Title }}: সব"
+- id: all_tags
+  translation: "সকল ট্যাগ"
+- id: all_technologies
+  translation: "সকল প্রযুক্তি"
+- id: all_publication_types
+  translation: "প্রকাশনার সকল ধরন"
+- id: all_authors
+  translation: "সকল ব্যক্তি"
+- id: all_project_category
+  translation: "প্রকল্পের সকল শ্রেণি"
+- id: pages_nav
+  translation: "পৃষ্ঠা"
+- id: newer
+  translation: "নতুনতর"
+- id: older
+  translation: "পুরোনো"
+- id: page_of
+  translation: "পৃষ্ঠা {{ .N }} / {{ .Total }}"
+- id: not_found_help
+  translation: "ঠিকানাটি পুরোনো বা ভুল হতে পারে। সাইটে খুঁজুন, অথবা হোমপেজ থেকে শুরু করুন।"
+- id: search_site
+  translation: "সাইটে খুঁজুন"
+- id: front_page
+  translation: "হোমপেজ"
+- id: toc
+  translation: "এই পাতায়"
+- id: current_courses
+  translation: "চলমান ও সাম্প্রতিক কোর্স"
+- id: archived_course_note
+  translation: "এই পাতায় আগের একটি কোর্সের তথ্য রাখা আছে।"
+- id: notes_pending
+  translation: "এখানে এখনো কিছু প্রকাশিত হয়নি।"
+- id: resources
+  translation: "রিসোর্স"
+- id: additional_resources
+  translation: "আরও রিসোর্স"
+- id: view_all
+  translation: "সব দেখুন"
+- id: license
+  translation: "লাইসেন্স"
+- id: technologies
+  translation: "প্রযুক্তি"
+- id: collaborators
+  translation: "সহযোগী"
+- id: related_research
+  translation: "সম্পর্কিত গবেষণা"
+- id: repository
+  translation: "রিপোজিটরি"
+- id: documentation
+  translation: "নথি"
+- id: download
+  translation: "ডাউনলোড"
+- id: funding_agency
+  translation: "অর্থায়নকারী সংস্থা"
+- id: role
+  translation: "ভূমিকা"
+- id: period
+  translation: "সময়কাল"
+- id: award
+  translation: "অনুদান"

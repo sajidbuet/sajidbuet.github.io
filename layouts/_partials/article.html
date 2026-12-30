@@ -1,0 +1,30 @@
+{{/* A page to read: title, summary, date and authors above; the text below; its
+     sections in the margin. Used for tutorials, news, handouts and other pages. */}}
+{{- $page := . -}}
+{{- $toc := partial "theme/toc" (dict "page" .) | strings.TrimSpace -}}
+{{- $side := $toc -}}
+{{- $names := slice -}}
+{{- range .Params.authors -}}
+  {{- $slug := . | strings.TrimSpace -}}
+  {{- $p := partial "functions/get_author_profile" (dict "slug" $slug) -}}
+  {{- $u := "" }}{{ with site.GetPage (printf "/authors/%s" $p.slug) }}{{ $u = .RelPermalink }}{{ end -}}
+  {{- $names = $names | append (cond (ne $u "") (printf `<a href="%s">%s</a>` $u ($p.title | htmlEscape)) (cond $p.has_data $p.title $slug)) -}}
+{{- end -}}
+{{- $date := and (not .Date.IsZero) (not .Params.hide_date) (ne .Kind "section") -}}
+<article class="page{{ if not $side }} plain{{ end }}">
+  <div class="title">{{ partial "breadcrumbs.html" . }}
+    <h1>{{ .Title | markdownify }}</h1>
+    {{ with or .Params.summary (cond (eq .Type "blogpost") .Description "") }}<p>{{ . | markdownify }}</p>{{ end }}
+    {{ if or $date $names .Params.tags }}<p class="by">
+      {{- if $date }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "theme/date" (dict "d" .Date) }}</time>{{ end -}}
+      {{- with $names }}{{ if $date }}. {{ end }}{{ delimit . ", " | safeHTML }}{{ end -}}
+      {{- with .GetTerms "tags" }}<span class="tags">{{ i18n "tags" }}: {{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</span>{{ end -}}
+    </p>{{ end }}
+  </div>
+  {{ $side | safeHTML }}
+  <div class="main">
+    {{ partial "theme/picture" . }}
+    <div class="prose" data-pagefind-body>{{ .Content }}</div>
+    {{ with .Resources.ByType "application" }}{{ if $page.Params.list_files }}{{ partial "theme/files" . }}{{ end }}{{ end }}
+  </div>
+</article>

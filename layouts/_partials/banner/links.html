@@ -1,0 +1,4 @@
+{{- range $k, $l := . -}}
+  {{- $u := .url -}}{{- if hasPrefix $u "/" }}{{ $u = partial "functions/lang_url" $u }}{{ end -}}
+  <a class="btn{{ if $k }} quiet{{ end }}" href="{{ $u }}">{{ partial "theme/t" .text }}</a>
+{{- end -}}

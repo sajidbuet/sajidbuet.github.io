@@ -1,141 +1,28 @@
-{{/* SAJID.BD hero — Phase 3 rebuild.
-
-     Changes from Phase 2A:
-       - Renders a real <h1>. Previously `content.title` was silently dropped
-         and the page shipped with zero h1 elements.
-       - Renders `secondary_action`, which was configured but had no code path.
-       - Folds the credibility metrics into a rule-separated strip instead of
-         a separate 576px card section. The strip is plain markup with no
-         reveal class, so it is visible without JS and under reduced motion.
-       - Tightened vertical rhythm and lede measure.
-
-     The wordmark keeps its visual role; the <h1> carries the semantic one.
-*/}}
-
-{{ $page := .wcPage }}
-{{ $block := .wcBlock }}
-{{ $branding := partial "functions/get_branding" . }}
-{{- $show_logo := site.Params.hugoblox.header.show_logo | default true -}}
-
-{{ $primary := $block.content.primary_action }}
-{{ $secondary := $block.content.secondary_action }}
-
-{{- /* Resolve hrefs once. An in-page anchor (#id) is left untouched; a path is
-       run through relLangURL; an absolute URL is marked external. */ -}}
-{{- $pHref := "" }}{{ $pExternal := false -}}
-{{- with $primary.url -}}
-  {{- $scheme := (urls.Parse .).Scheme -}}
-  {{- if $scheme -}}{{- $pHref = . }}{{ $pExternal = true -}}
-  {{- else if hasPrefix . "#" -}}{{- $pHref = . -}}
-  {{- else -}}{{- $pHref = . | relLangURL -}}{{- end -}}
-{{- end -}}
-
-{{- $sHref := "" }}{{ $sExternal := false -}}
-{{- with $secondary.url -}}
-  {{- $scheme := (urls.Parse .).Scheme -}}
-  {{- if $scheme -}}{{- $sHref = . }}{{ $sExternal = true -}}
-  {{- else if hasPrefix . "#" -}}{{- $sHref = . -}}
-  {{- else -}}{{- $sHref = . | relLangURL -}}{{- end -}}
-{{- end -}}
-
-<div class="sj-hero relative overflow-hidden">
-  <div class="sj-hero__inner mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
-
-    {{/* Identity ------------------------------------------------------- */}}
-    <div class="flex flex-col items-center text-center">
-
-      {{/* The wordmark IS the <h1>.
-
-           Phase 8 removed the separate "Engineering light, computation and
-           intelligent hardware" heading, but the page still needs exactly one
-           <h1> — zero h1 on the homepage was visual-audit P0-03, Phase 3 fixed
-           it, and Phase 7 gates on `h1 === 1` across 210 cells. So the heading
-           now wraps the wordmark and takes its accessible name from
-           `content.title`, which is read by assistive technology and search
-           engines while the mark carries the visual weight. */}}
-      {{ if $show_logo }}
-        <h1 class="sj-hero__mark" style="width:min(78vw,380px);">
-          <span class="sj-sr-only">{{ $block.content.title | default $branding.site_title | plainify }}</span>
-          <span aria-hidden="true">{{ partial "custom/logo-loader-loop.html" . }}</span>
-        </h1>
-      {{ else }}
-        {{ with $block.content.title }}
-          <h1 class="sj-hero__title">{{ . | markdownify | emojify }}</h1>
-        {{ end }}
-      {{ end }}
-
-      {{/* Eyebrow: institutional line, directly under the wordmark. */}}
-      {{ with $block.content.eyebrow }}
-        <p class="sj-hero__eyebrow">{{ . | markdownify | emojify }}</p>
-      {{ end }}
-
-      {{ with $block.content.text }}
-        <div class="sj-hero__lede hero-richtext">
-          {{ . | $page.RenderString | emojify }}
-        </div>
-      {{ end }}
-
-      {{ with $block.content.details }}
-        <div class="sj-hero__support">
-          {{ . | $page.RenderString | emojify }}
-        </div>
-      {{ end }}
-
-      {{/* Actions: exactly one primary, at most one secondary ----------- */}}
-      {{ if or $pHref $sHref }}
-        <div class="sj-hero__actions">
-          {{ with $pHref }}
-            <a class="sj-btn sj-btn--primary" href="{{ . }}"
-               {{ if $pExternal }}target="_blank" rel="noopener"{{ end }}>
-              <span>{{ $primary.text | markdownify | emojify }}</span>
-              {{ with $primary.icon }}
-                {{ partial "functions/get_icon" (dict "name" . "attributes" "class=\"sj-btn__icon\" aria-hidden=\"true\"") }}
-              {{ end }}
-            </a>
-          {{ end }}
-
-          {{ with $sHref }}
-            <a class="sj-btn sj-btn--secondary" href="{{ . }}"
-               {{ if $sExternal }}target="_blank" rel="noopener"{{ end }}>
-              <span>{{ $secondary.text | markdownify | emojify }}</span>
-              {{ with $secondary.icon }}
-                {{ partial "functions/get_icon" (dict "name" . "attributes" "class=\"sj-btn__icon\" aria-hidden=\"true\"") }}
-              {{ end }}
-            </a>
-          {{ end }}
-        </div>
-      {{ end }}
-    </div>
-
-    {{/* Credibility strip ---------------------------------------------
-         Plain <dl>, no reveal class, no card. Rule-separated, not boxed. */}}
-    {{ with $block.content.items }}
-      <dl class="sj-stats" aria-label="{{ i18n "at_a_glance" | default "Lab at a glance" }}">
-        {{ range . }}
-          <div class="sj-stats__item">
-            <dt class="sj-stats__value">{{ .value | default .statistic }}</dt>
-            <dd class="sj-stats__label">{{ .label | default .description }}</dd>
-          </div>
-        {{ end }}
-      </dl>
-    {{ end }}
-
+{{/* The front page's opening: the lab's logo, one sentence, who leads it and two
+     buttons, beside a figure chosen from the strip (data/banner.yaml).
+       content.title     read out in place of the logo
+       content.text      the sentence; a long text is set smaller
+       content.lead_by   an author's folder name
+       content.banner    true shows the figures; without it the text stands alone */}}
+{{- $page := .wcPage -}}{{- $c := .wcBlock.content -}}
+{{- $long := gt (countrunes (plainify ($c.text | markdownify))) 200 -}}
+<section class="hero{{ if $c.banner }} tabbed{{ end }}{{ if $long }} long{{ end }}" id="{{ .wcIdentifier }}">
+<div class="hero-text">
+  <h1><span class="vh">{{ $c.title | default site.Title | strings.TrimSpace }}</span><span aria-hidden="true">{{ partial "custom/logo.html" (dict "id" "hero-logo") }}</span></h1>
+  <div class="say">{{ $c.text | $page.RenderString (dict "display" "block") }}</div>
+  {{ with $c.lead_by }}
+    {{ $p := partial "functions/get_author_profile" (dict "slug" .) }}
+    {{ $own := index (index site.Data.authors site.Language.Lang | default dict) . | default dict }}
+    {{ $name := or $own.name.display $p.title }}
+    {{ $url := partial "functions/lang_url" (printf "/authors/%s/" .) }}
+    <div class="lead-by">{{ with $p.avatar }}{{ $a := .Fill "160x160 Center webp q82" }}<img src="{{ $a.RelPermalink }}" width="64" height="64" alt="">{{ end -}}
+      <p>{{ i18n "led_by" (dict "Name" (printf `<a href="%s">%s</a>` $url ($name | htmlEscape))) | safeHTML }}<span>{{ (index (or $own.affiliations $p.affiliations) 0).name }}</span></p></div>
+  {{ end }}
+  {{ with $c.details }}<div class="details">{{ . | $page.RenderString (dict "display" "block") }}</div>{{ end }}
+  <div class="row">
+    {{- with $c.primary_action }}<a class="btn" href="{{ partial "theme/href" .url }}">{{ .text | strings.TrimSpace }}</a>{{ end -}}
+    {{- with $c.secondary_action }}<a class="btn quiet" href="{{ partial "theme/href" .url }}">{{ .text | strings.TrimSpace }}</a>{{ end -}}
   </div>
-
-  {{/* Interactive research circuit.
-
-       Replaces the earlier "network field" rather than layering on top of it —
-       that one read as a generic AI/particle background.
-
-       DELIBERATELY LAST IN THE DOM, not first. It is absolutely positioned with
-       `z-index: 0` against the inner column's `z-index: 1`, so stacking is
-       controlled entirely by CSS and paint order is identical either way — but
-       parse order is not. With the previous background emitted first, Lighthouse
-       measured the hero lede's LCP element render delay rise from 238ms to
-       409ms because the SVG had to be parsed and styled before the hero text
-       could paint. Emitting it after the content keeps it off that path.
-
-       Clipped by the hero's own `overflow-hidden`, so it can never contribute
-       document overflow. */}}
-  {{ partial "custom/hero-circuit.html" . }}
 </div>
+{{ if $c.banner }}{{ partial "banner/banner" $page }}{{ end }}
+</section>

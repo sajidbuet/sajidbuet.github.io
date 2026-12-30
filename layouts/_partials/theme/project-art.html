@@ -1,0 +1,9 @@
+{{/* A project's artwork, or nothing. Input: a project page. */}}
+{{- $page := . -}}
+{{- $art := index site.Data.project_art .File.ContentBaseName -}}
+{{- with $art -}}
+  {{- $a := . -}}
+  {{- range slice "light" "dark" }}{{ $m := . }}{{ with resources.Get (printf "media/banner/%s" (index $a .)) }}{{ $d := partial "functions/svg_dimensions" . }}<img class="on-{{ $m }}" src="{{ .RelPermalink }}" width="{{ $d.w }}" height="{{ $d.h }}" loading="lazy" alt="{{ $a.alt }}">{{ end }}{{ end -}}
+{{- else -}}
+  {{- with .Resources.GetMatch "{thumbnail,featured,cover}*" }}{{ $t := . }}{{ if ne .MediaType.SubType "svg" }}{{ $t = .Fit "720x480 webp q85" }}{{ end }}<img class="shot" src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" loading="lazy" alt="">{{ end -}}
+{{- end -}}

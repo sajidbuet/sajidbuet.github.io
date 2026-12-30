@@ -1,0 +1,13 @@
+{{/* The telling words of every title, and how many titles hold each. Used to find
+     related papers. Call with partialCached, once per language. */}}
+{{- $by := dict -}}{{- $seen := dict -}}
+{{- range where site.RegularPages "Section" "publication" -}}
+  {{- $t := lower (partialCached "theme/pub-info" . .RelPermalink).title | plainify | replaceRE "meta-lens" "metalens" -}}
+  {{- $w := slice -}}
+  {{- range findRE `[a-z0-9]{4,}` $t | uniq -}}
+    {{- if not (findRE `^(analysis|using|based|design|with|from|novel|towards?|cross|performance|operating|polari[sz]\w+|efficien\w+|high|wavelengths?|insensitive)$` .) }}{{ $w = $w | append . }}{{ end -}}
+  {{- end -}}
+  {{- $by = merge $by (dict .RelPermalink $w) -}}
+  {{- range $w }}{{ $seen = merge $seen (dict . (add 1 (index $seen . | default 0))) }}{{ end -}}
+{{- end -}}
+{{- return (dict "by" $by "seen" $seen) -}}

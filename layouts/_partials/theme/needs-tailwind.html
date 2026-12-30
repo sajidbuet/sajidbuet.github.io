@@ -1,0 +1,7 @@
+{{/* True when a landing page uses a block that has no template of our own, and so
+     is drawn by HugoBlox with Tailwind classes. */}}
+{{- $needs := false -}}
+{{- range .Params.sections -}}
+  {{- if and .block (not (fileExists (printf "layouts/_partials/hbx/blocks/%s/block.html" .block))) }}{{ $needs = true }}{{ end -}}
+{{- end -}}
+{{- return $needs -}}

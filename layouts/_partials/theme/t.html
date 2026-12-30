@@ -1,0 +1,4 @@
+{{/* A text from a data file: one string, or one string per language. */}}
+{{- $s := . | default "" -}}
+{{- if reflect.IsMap $s }}{{ $s = or (index $s site.Language.Lang) (index $s site.DefaultContentLanguage) (index $s "en") "" }}{{ end -}}
+{{- return $s -}}

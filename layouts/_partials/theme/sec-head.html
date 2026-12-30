@@ -1,0 +1,11 @@
+{{/* The margin column of a section: its title, a sentence and a link.
+     Input: dict "page" PAGE "content" (the block's content) "link" dict "text" "url" */}}
+{{- $c := .content -}}{{- $page := .page -}}
+{{- if or $c.title $c.text $c.subtitle .link -}}
+<header>{{ with $c.title }}<h2>{{ . | emojify | $page.RenderString }}</h2>{{ end }}
+  {{- with $c.subtitle }}<p>{{ . | emojify | $page.RenderString }}</p>{{ end -}}
+  {{- with $c.text }}<div class="note-in">{{ . | emojify | $page.RenderString (dict "display" "block") }}</div>{{ end -}}
+  {{- with .emblem }}{{ . }}{{ end -}}
+  {{- with .link }}{{ if .url }}<a href="{{ partial "theme/href" .url }}">{{ .text }}</a>{{ end }}{{ end -}}
+</header>
+{{- end -}}

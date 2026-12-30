@@ -1,0 +1,26 @@
+{{/* The strip of figures, books and software, and the panel it chooses.
+     Everything comes from data/banner.yaml; js/banner/tabs.js runs it. */}}
+{{- $groups := slice -}}{{- $all := slice -}}
+{{- range site.Data.banner.groups -}}
+  {{- $items := where .items "hide" "!=" true -}}
+  {{- if $items }}{{ $groups = $groups | append (dict "name" .name "items" $items) }}{{ $all = $all | append $items }}{{ end -}}
+{{- end -}}
+{{- $first := (index $all 0).id -}}
+{{- $split := slice -}}
+{{- range $groups }}{{ $split = $split | append (printf "minmax(0, %dfr)" (len .items)) }}{{ end -}}
+<div class="picker{{ if gt (len $all) 8 }} many{{ end }}"{{ if ne site.Language.Lang "en" }} lang="en"{{ end }}><div class="picker-in" role="tablist" aria-label="{{ i18n "banner_label" }}" style="--split:{{ delimit $split " " | safeCSS }}">
+{{- range $groups -}}
+  {{- $n := len .items -}}
+  <div class="group" role="presentation" style="--n:{{ $n }};--n-phone:{{ cond (gt $n 5) 3 $n }}"><span class="g-name" aria-hidden="true">{{ partial "theme/t" .name }}</span>
+  {{- range .items -}}
+    <button type="button" role="tab" id="t-{{ .id }}" aria-controls="p-{{ .id }}" aria-selected="{{ eq .id $first }}"{{ if ne .id $first }} tabindex="-1"{{ end }}>
+    {{- with .line }}{{ partial "banner/line-icon" . }}{{ end -}}
+    {{- with .icon }}{{ with resources.Get (printf "media/banner/%s" .) }}<img src="{{ .RelPermalink }}" width="40" height="40" alt="">{{ end }}{{ end -}}
+    <span>{{ partial "theme/t" .name }}</span></button>
+  {{- end }}</div>
+{{- end }}</div><button type="button" class="hold" id="hold" hidden data-pause="{{ i18n "pause" }}" data-play="{{ i18n "play" }}">{{ i18n "pause" }}</button></div>
+<div class="panels"{{ if ne site.Language.Lang "en" }} lang="en"{{ end }}>
+{{ range $all }}
+  {{- partial (printf "banner/%s" .kind) (dict "i" . "first" (eq .id $first)) }}
+{{ end -}}
+</div>

@@ -1,0 +1,11 @@
+{{/* The picture that belongs to a page: image.filename, or a file named featured,
+     thumbnail, cover or hero. */}}
+{{- $page := . -}}
+{{- $img := "" -}}
+{{- with .Params.image.filename }}{{ with $page.Resources.GetMatch . }}{{ $img = . }}{{ end }}{{ end -}}
+{{- if not $img }}{{ with .Resources.GetMatch "{featured,thumbnail,cover,hero}.*" }}{{ $img = . }}{{ end }}{{ end -}}
+{{- with $img -}}
+  {{- $t := . }}{{ if ne .MediaType.SubType "svg" }}{{ $t = .Fit "1200x900 webp q85" }}{{ end -}}
+  <figure class="lead-pic"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" alt="{{ $page.Params.image.alt_text | default "" }}" fetchpriority="high">
+  {{- with $page.Params.image.caption }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>
+{{- end -}}

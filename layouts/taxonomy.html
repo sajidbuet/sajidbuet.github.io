@@ -1,0 +1,24 @@
+{{/* The index of a taxonomy: tags, technologies, publication types, people. */}}
+{{ define "main" }}
+{{- $people := eq .Data.Plural "authors" -}}
+{{- $team := slice -}}{{- $terms := slice -}}
+{{- range .Data.Terms.Alphabetical -}}
+  {{- $p := dict -}}
+  {{- if $people }}{{ $p = partial "functions/get_author_profile" (dict "slug" .Page.Data.Term) }}{{ end -}}
+  {{- if $p.has_data }}{{ if not (in ($p.user_groups | default slice) "Alumni") }}{{ if eq $p.slug "me" }}{{ $team = slice $p | append $team }}{{ else }}{{ $team = $team | append $p }}{{ end }}{{ else }}{{ $terms = $terms | append (dict "page" .Page "n" .Count "name" $p.title) }}{{ end }}
+  {{- else }}{{ $terms = $terms | append (dict "page" .Page "n" .Count "name" "") }}{{ end -}}
+{{- end -}}
+<div class="page plain" data-pagefind-ignore>
+  <div class="title"><h1>{{ partial "theme/tr" (dict "k" "all" "v" .Data.Plural "or" .Title) }}</h1>{{ with .Content }}<div class="lede">{{ . }}</div>{{ end }}</div>
+  <div class="main">
+    {{ if and (not $terms) (not $team) }}<p class="note">{{ i18n "notes_pending" }}</p>{{ end }}
+    {{ with $team }}<h2>{{ i18n "lab_members" }}</h2>{{ partial "theme/faces" (dict "people" .) }}<h2>{{ i18n "coauthors" }}</h2>{{ end }}
+    {{ with $terms }}<ul class="terms">
+    {{- range . -}}
+      {{- $n := .n -}}{{- $name := .name -}}
+      {{- with .page }}<li><a href="{{ .RelPermalink }}">{{ or $name (cond $people (partial "functions/author_term_name" .) (partial "theme/tr" (dict "k" (cond (eq .Data.Plural "publication_types") "pub" "area") "v" .Data.Term "or" .LinkTitle))) | strings.FirstUpper }}</a> <i>{{ partial "theme/num" $n }}</i></li>{{ end -}}
+    {{- end -}}
+    </ul>{{ end }}
+  </div>
+</div>
+{{ end }}

@@ -1,0 +1,16 @@
+{{/* A word from i18n/ whose key is made from data, such as area_quantum. A value
+     without a translation is returned as it is, without a build warning; add new
+     values here and in i18n/. Input: dict "k" PREFIX "v" VALUE "or" FALLBACK. */}}
+{{- $known := dict
+  "area" (slice "quantum" "photonics" "antenna" "computing" "embedded" "renewable")
+  "status" (slice "active" "emerging" "past" "planning" "alpha" "completed")
+  "pub" (slice "article_journal" "paper_conference" "patent" "book")
+  "role" (slice "phd_student" "masters_student" "ug_student" "professor")
+  "group" (slice "phd_students" "msc_students" "undergrad_students" "principal_investigator" "alumni")
+  "all" (slice "tags" "technologies" "publication_types" "authors" "project_category")
+-}}
+{{- $v := strings.Trim (.v | default "" | anchorize | replaceRE "[^a-z]+" "_") "_" -}}
+{{- $out := .or | default .v -}}
+{{- if and $v (in (index $known .k) $v) }}{{ with i18n (printf "%s_%s" .k $v) }}{{ $out = . }}{{ end }}{{ end -}}
+{{- if and (eq .k "pub") (eq $v "manuscript") }}{{ $out = i18n "pub_unpublished" }}{{ end -}}
+{{- return $out -}}

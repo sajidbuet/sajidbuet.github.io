@@ -1,0 +1,3 @@
+{{- $u := "" -}}
+{{- with resources.Get (printf "media/banner/%s" .) }}{{ $u = .RelPermalink }}{{ end -}}
+{{- return $u -}}

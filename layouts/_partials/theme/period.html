@@ -1,0 +1,6 @@
+{{/* The years of a grant or post: "2024 to 2025". Input: dict "start" "end" "open" true when no end means "present". */}}
+{{- $a := "" }}{{ with .start }}{{ $a = partial "theme/date" (dict "d" . "f" "year") }}{{ end -}}
+{{- $b := "" }}{{ with .end }}{{ $b = partial "theme/date" (dict "d" . "f" "year") }}{{ else }}{{ if .open }}{{ $b = i18n "present" | lower }}{{ end }}{{ end -}}
+{{- $out := $a -}}
+{{- if and $a $b (ne $a $b) }}{{ $out = i18n "from_to" (dict "A" $a "B" $b) }}{{ else if $b }}{{ $out = $b }}{{ end -}}
+{{- return $out -}}

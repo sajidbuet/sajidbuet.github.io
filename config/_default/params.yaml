@@ -6,6 +6,23 @@
 # ══════════════════════════════════════════════════════════════════════════════
 i_am_a_sponsor: true
 
+# ══════════════════════════════════════════════════════════════════════════════
+# SAJID LAB
+# Settings of the site's own templates
+# ══════════════════════════════════════════════════════════════════════════════
+
+# Figures from the papers, in the publication lists and on the papers' pages.
+# false hides every one of them at once and shows the letter of the paper's
+# research area instead. The figures and their descriptions are listed in
+# data/publications.yaml.
+publications:
+  figures: true
+
+# The department, named at the top of the front page until the lab's own logo has
+# scrolled under the bar.
+department:
+  url: https://eee.buet.ac.bd
+
 hugoblox:
   schema: "2.0"
 

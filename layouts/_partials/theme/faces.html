@@ -1,0 +1,16 @@
+{{/* Small portraits. Input: dict "people" PROFILES "role" BOOL "thesis" BOOL.
+     Without a photo the box holds the person's initials. */}}
+{{- $o := . -}}
+<ul class="faces{{ if .thesis }} theses{{ end }}">
+{{- range .people -}}
+  {{- $url := partial "functions/lang_url" (printf "/authors/%s/" .slug) -}}
+  <li><a href="{{ $url }}">
+    {{- with .avatar }}{{ $a := .Fill "240x240 Center webp q80" }}<img src="{{ $a.RelPermalink }}" width="240" height="240" loading="lazy" alt="">
+    {{- else }}<span class="no-face" aria-hidden="true">{{ range first 2 (split (replaceRE `(?i)^(dr|md|mir)\.?\s+` "" .title) " ") }}{{ substr . 0 1 | upper }}{{ end }}</span>{{ end -}}
+    <b>{{ .title }}</b></a>
+    {{- $r := partial "theme/tr" (dict "k" "role" "v" .role) -}}
+    {{- with $r }}<span>{{ . }}</span>{{ end -}}
+    {{- if $o.thesis }}{{ with .thesis }}<span class="thesis">{{ . }}</span>{{ end }}{{ end -}}
+  </li>
+{{- end -}}
+</ul>

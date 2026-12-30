@@ -1,0 +1,10 @@
+{{ define "main" }}
+<div class="page plain">
+  <div class="title"><h1>{{ i18n "page_not_found" }}</h1>
+    <p>{{ i18n "not_found_help" }}</p>
+    <div class="row"><button type="button" class="btn" data-search-toggle>{{ i18n "search_site" }}</button><a class="btn quiet" href="{{ site.Home.RelPermalink }}">{{ i18n "front_page" }}</a></div></div>
+  <div class="main"><h2>{{ i18n "404_recommendations" }}</h2><ul class="list">
+    {{- range first 10 (where site.RegularPages "Section" "in" (slice "publication" "teaching" "projects" "resources" "news")).ByDate.Reverse }}<li><a href="{{ .RelPermalink }}">{{ if eq .Section "publication" }}{{ (partialCached "theme/pub-info" . .RelPermalink).title }}{{ else }}{{ .Title }}{{ end }}</a><span>{{ .CurrentSection.Title }}</span></li>{{ end -}}
+  </ul></div>
+</div>
+{{ end }}

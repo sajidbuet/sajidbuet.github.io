@@ -1,0 +1,11 @@
+{{/* One publication in a list. Input: dict "page" PAGE, "year" true to print the year,
+     "anchor" false when the list is not the one that numbers link to. */}}
+{{- $i := partialCached "theme/pub-info" .page .page.RelPermalink -}}
+<li class="pub"{{ if ne .anchor false }} id="{{ $i.num }}"{{ end }} data-type="{{ $i.type }}" data-tags="{{ delimit $i.tags " " }}">
+{{- partial "theme/pub-figure" (dict "info" $i "href" .page.RelPermalink) -}}
+<div class="what"><h3><a href="{{ .page.RelPermalink }}">{{ $i.title }}</a></h3>
+<p>{{ partial "theme/pub-authors" (dict "info" $i) }}</p>
+<p class="meta">{{ with $i.venue }}<em>{{ . }}</em>{{ else }}{{ $i.label }}{{ end -}}
+{{- if .year }}, <time datetime="{{ $i.year }}">{{ partial "theme/num" $i.year }}</time>{{ end -}}
+{{- with $i.doi }}, <a href="https://doi.org/{{ . }}">doi.org/{{ . }}</a>{{ else }}{{ with or $i.url $i.pdf }}{{ if strings.HasPrefix . "http" }}, <a href="{{ . }}">{{ strings.TrimPrefix "www." (urls.Parse .).Host }}</a>{{ end }}{{ end }}{{ end -}}
+</p></div></li>

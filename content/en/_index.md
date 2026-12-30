@@ -4,66 +4,26 @@ title: ''
 date: 2022-10-24
 type: landing
 
-design:
-  # Phase 3: default section rhythm from the approved spacing scale.
-  # Was '6rem' (96px), which produced ~12,800px of homepage.
-  spacing: '4.5rem'
-
 sections:
   # ── 1. Hero / Identity ────────────────────────────────────────────────
   - block: hero-with-stats
     id: about
     content:
-      # This title is no longer rendered as a visible heading. The wordmark IS the
-      # <h1> now (see hero-with-stats/block.html) and this string is its
-      # accessible name, so the page keeps exactly one h1 — zero h1 on the
-      # homepage was visual-audit P0-03 and Phase 7 gates on h1 === 1.
+      # The accessible name of the logo, which is the page's heading.
       title: 'SAJID Lab — Smart & Advanced Junction of Intelligent Devices'
-      eyebrow: 'Department of EEE · BUET'
       text: |
         We research photonic and quantum devices, embedded computing and energy systems, and build open-source teaching software.
-      # Book, software, PI: blank lines make paragraphs, <br> breaks a line.
-      details: |
-        **New book:** [*Digital Electronics: From Logic to Architecture*](/books/digital-electronics/), free to read online
-
-        [MAVILERA](/projects/mavilera/): watch processors run programs in your browser<br>[SIMILERA](/projects/similera/): design and simulate FPGA circuits on Windows
-
-        Led by [Prof. Sajid Muhaimin Choudhury, PhD](/authors/me)
+      # The figures, books and software beside the text. Their tabs are listed in
+      # data/banner.yaml.
+      banner: true
+      # "Led by ..." with a link to this person's page
+      lead_by: me
       primary_action:
-        text: Explore Our Research
-        url: '/research/'
-        icon: hero/beaker
+        text: Explore our research
+        url: '#research'
       secondary_action:
-        text: Browse Our Software
-        url: '/projects/'
-        icon: hero/code-bracket
-      # items removed on purpose: publication / citation / h-index metrics no
-      # longer belong in the hero. The figures still live on /publication/ and
-      # /authors/me/, so nothing is lost.
-    design:
-      # Phase 8 polish. The top padding is deliberately 0 here and supplied
-      # INSIDE the hero instead (see .sj-hero-section .sj-hero__inner in
-      # assets/css/homepage.css).
-      #
-      # HugoBlox emits `design.spacing.padding` as an inline style on the outer
-      # <section class="hbb-section ...">, but the hero's gradient lives on the
-      # inner `.sj-hero` div. With '3rem' here those 48px rendered as bare page
-      # background between the navbar's bottom border and the top of the
-      # gradient - a white band at every viewport, in both themes. Moving the
-      # same 48px inside the gradient makes the hero start flush under the
-      # navbar without moving the wordmark a single pixel.
-      #
-      # `sj-hero-section` scopes that internal padding to this block instance,
-      # so the Bengali homepage (which keeps the default section padding) and
-      # every inner page are unaffected.
-      #
-      # Visual polish VP-12: the bottom is 0 as well. The 2rem rendered as a
-      # white strip between the hero's border-bottom and the Research band's
-      # border-top — two parallel hairlines at every width. The band supplies
-      # its own top padding, so the strip was pure gap.
-      css_class: 'sj-hero-section'
-      spacing:
-        padding: [0, 0, 0, 0]
+        text: Browse our software
+        url: '#software'
 
   # ── 2. Research at a Glance ───────────────────────────────────────────
   - block: research-area-qpacers
@@ -71,7 +31,10 @@ sections:
     content:
       title: Research
       subtitle: ''
-      text: Research runs under the Q-PACERS framework — Quantum, Photonic, Antenna, Computing, Embedded and Renewable-energy Systems.
+      text: 'Work runs under the Q-PACERS framework: Quantum, Photonic, Antenna, Computing, Embedded and Renewable-energy Systems.'
+      cta:
+        text: All research areas
+        url: /research/
       items:
         - name: Quantum Computing & Quantum Photonics
           description: Photonic qubits, quantum error correction and device architectures, with emphasis on algorithm–hardware co-design.
@@ -137,8 +100,7 @@ sections:
             - Energy Harvesting
             - Photocatalysis
           cta:
-            text: All research areas
-            url: /research/
+            url: /research/renewable
     design:
       layout: cards
       css_class: 'sj-band'
@@ -151,7 +113,7 @@ sections:
   - block: collection
     id: publication
     content:
-      title: Selected Publications
+      title: Selected publications
       text: ''
       filters:
         folders:
@@ -176,17 +138,16 @@ sections:
       spacing:
         padding: ['0', 0, '4.5rem', 0]
 
-  # ── 4. Featured Projects (placeholder until Phase 4) ──────────────────
+  # ── 4. Featured Projects ─────────────────────────────────────────────
   - block: projects-featured
-    id: projects-portfolio
+    id: software
     content:
-      title: Projects & Engineering Work
+      title: Projects and engineering work
       subtitle: ''
-      count: 3
+      count: 5
       # Shown first, in this order; the rest follow newest first.
       pinned: [mavilera, similera]
-      text: |
-        Selected open-source software, research software and engineering tools from the lab will be showcased here.
+      text: Open-source software and engineering tools from the lab.
       cta:
         text: View all projects
         url: /projects/
@@ -204,6 +165,8 @@ sections:
       text: ''
       user_groups:
         - Principal Investigator
+      # Shown below as small portraits
+      also: [PhD Students, MSc Students, Undergrad Students]
       sort_by: 'Params.last_name'
       sort_ascending: true
       cta:
@@ -248,7 +211,7 @@ sections:
   - block: collection
     id: news
     content:
-      title: Latest News
+      title: News
       subtitle: ''
       text: ''
       filters:
@@ -273,7 +236,7 @@ sections:
   - block: logos
     id: partners
     content:
-      title: Collaborators & Partners
+      title: Collaborators and partners
       subtitle: ''
       text: ''
       logos:
@@ -304,6 +267,7 @@ sections:
       spacing:
         padding: ['3rem', 0, '3rem', 0]
 
+  # Shown in the footer of every page.
   # ── 9. Contact ────────────────────────────────────────────────────────
   - block: contact-info
     id: contact
@@ -314,8 +278,9 @@ sections:
       connect_title: Connect Online
       address:
         lines:
-          - Department of EEE, BUET
           - EEE 222, ECE Building
+          - Department of Electrical and Electronic Engineering
+          - Bangladesh University of Engineering and Technology (BUET)
           - Dhaka 1205, Bangladesh
       email: sajid@eee.buet.ac.bd
       social:

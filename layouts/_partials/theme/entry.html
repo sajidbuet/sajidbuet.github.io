@@ -1,0 +1,27 @@
+{{/* One page in a list with summaries. Input: dict "page" PAGE "level" HEADING_LEVEL. */}}
+{{- $p := .page -}}{{- $h := printf "h%d" (.level | default 3) -}}
+{{- if eq $p.Section "publication" -}}
+  {{ partial "theme/pub-item" (dict "page" $p "year" true) }}
+{{- else -}}
+  {{- $img := "" -}}
+  {{- with $p.Params.image.filename }}{{ with $p.Resources.GetMatch . }}{{ $img = . }}{{ end }}{{ end -}}
+  {{- if not $img }}{{ with $p.Resources.GetMatch "{featured,thumbnail,cover,hero}*" }}{{ $img = . }}{{ end }}{{ end -}}
+  {{- if not $img }}{{ with $p.Resources.GetMatch "images/ring-to-dip.png" }}{{ $img = . }}{{ end }}{{ end -}}
+  {{- $title := $p.Title -}}{{- $sum := or $p.Params.summary $p.Description -}}
+  {{- if eq (strings.TrimSuffix "." (plainify $sum)) (printf "%s (%s)" $p.Title $p.Params.course_type) }}{{ $sum = $p.Params.course_type }}{{ end -}}
+  {{- $c := dict -}}
+  {{- if partial "theme/is-course" $p -}}
+    {{- $c = partial "theme/course" $p -}}
+    {{- $title = $c.code }}{{ with $c.name }}{{ $title = printf "%s, %s" $title . }}{{ end -}}
+    {{- $sum = "" -}}
+  {{- end -}}
+  {{- if and (not $sum) (not $c.code) }}{{ $sum = $p.Summary | plainify | htmlUnescape | truncate 200 "…" }}{{ end -}}
+  <li class="entry{{ if $img }} has-pic{{ end }}">
+    {{- with $img }}{{ $t := . }}{{ if ne .MediaType.SubType "svg" }}{{ $t = .Fit "440x330 webp q82" }}{{ end -}}
+    <a class="pic-link" href="{{ $p.RelPermalink }}" tabindex="-1" aria-hidden="true"><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" loading="lazy" alt=""></a>{{ end -}}
+    <div>{{ printf "<%s>" $h | safeHTML }}<a href="{{ $p.RelPermalink }}">{{ $title | markdownify }}</a>{{ printf "</%s>" $h | safeHTML }}
+    {{ with $sum }}<p>{{ . | markdownify }}</p>{{ end }}
+    {{- if $c.code }}{{ if or $c.type $c.term }}<p class="meta">{{ $c.type }}{{ if and $c.type $c.term }}, {{ end }}{{ $c.term }}</p>{{ end }}
+    {{- else if not $p.Date.IsZero }}<p class="meta"><time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ partial "theme/date" (dict "d" $p.Date) }}</time></p>{{ end -}}
+    </div></li>
+{{- end -}}

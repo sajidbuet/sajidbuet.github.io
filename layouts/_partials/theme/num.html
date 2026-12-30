@@ -1,0 +1,6 @@
+{{/* Digits in the page's language: 2026 becomes ২০২৬ on Bengali pages. */}}
+{{- $s := string . -}}
+{{- if eq site.Language.Lang "bn" -}}
+  {{- $s = replaceRE "0" "০" $s | replaceRE "1" "১" | replaceRE "2" "২" | replaceRE "3" "৩" | replaceRE "4" "৪" | replaceRE "5" "৫" | replaceRE "6" "৬" | replaceRE "7" "৭" | replaceRE "8" "৮" | replaceRE "9" "৯" -}}
+{{- end -}}
+{{- return $s -}}

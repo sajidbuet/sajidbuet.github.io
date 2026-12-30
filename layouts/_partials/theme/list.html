@@ -1,0 +1,17 @@
+{{/* A list of pages. Input: dict "pages" PAGES "view" VIEW "level" HEADING_LEVEL.
+     compact and compact-teaching are title and date; anything else is a list with
+     the summary and, where a page has one, its picture. */}}
+{{- $short := in (slice "compact" "compact-teaching") .view -}}
+{{- $level := .level | default 3 -}}
+{{- if $short -}}
+<ul class="list">
+{{- range .pages -}}
+  {{- if partial "theme/is-course" . }}{{ partial "theme/course-item" . }}
+  {{- else }}<li><a href="{{ .RelPermalink }}">{{ .Title | markdownify }}</a>{{ if not .Date.IsZero }}<span><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "theme/date" (dict "d" .Date) }}</time></span>{{ end }}</li>{{ end -}}
+{{- end -}}
+</ul>
+{{- else -}}
+<ul class="entries">
+{{- range .pages }}{{ partial "theme/entry" (dict "page" . "level" $level) }}{{ end -}}
+</ul>
+{{- end -}}

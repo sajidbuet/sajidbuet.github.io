@@ -1,51 +1,18 @@
 {{ define "main" }}
-{{/* Book page: feature panel, summary beside the facts, chapters, citation. */}}
-<main id="main" tabindex="-1" data-pagefind-body class="sj-container-content sj-books-page">
-  {{ partial "breadcrumbs.html" . }}
-  {{ partial "views/book-feature.html" (dict "item" . "level" 1 "detail" true) }}
-
-  <div class="sj-book-detail">
-    <section>
-      <h2 class="sj-book-detail__heading">About the book</h2>
-      <div class="prose dark:prose-invert">{{ .Content }}</div>
-    </section>
-
-    {{ with .Params.facts }}
-      <aside class="sj-book-detail__facts" aria-label="Book details">
-        <dl>
-          {{ range . }}
-            <div>
-              <dt>{{ .label }}</dt>
-              <dd>{{ if .url }}<a href="{{ .url }}" target="_blank" rel="noopener">{{ .value }}</a>{{ else }}{{ .value }}{{ end }}</dd>
-            </div>
-          {{ end }}
-        </dl>
-      </aside>
-    {{ end }}
+<div data-pagefind-body>
+{{ partial "views/book-band.html" (dict "item" . "level" 1 "detail" true) }}
+<div class="page">
+  {{ with .Params.facts }}<aside class="side" aria-label="{{ i18n "book_details" }}"><dl>
+    {{- range . }}<div><dt>{{ .label }}</dt><dd>{{ if .url }}<a href="{{ .url }}">{{ .value }}</a>{{ else }}{{ .value }}{{ end }}</dd></div>{{ end -}}
+  </dl></aside>{{ end }}
+  <div class="main">
+    <h2>{{ i18n "about_book" }}</h2><div class="prose">{{ .Content }}</div>
+    {{ with .Params.chapters }}<h2>{{ i18n "chapters" }}</h2>
+    <ol class="chapters">{{ range $i, $t := . }}<li><i aria-hidden="true">{{ add $i 1 }}</i>{{ with $.Params.chapter_url }}<a href="{{ printf . (add $i 1) }}">{{ $t }}</a>{{ else }}<span>{{ $t }}</span>{{ end }}</li>{{ end }}</ol>{{ end }}
+    {{ with .Params.citation }}<h2 id="cite">{{ i18n "cite_book" }}</h2>
+    <div class="cite"><p id="citation">{{ . | markdownify }}</p><div class="row"><button type="button" class="btn quiet" data-copy="citation">{{ i18n "copy_citation" }}</button>
+      {{- with $.Params.publication_page }}{{ with site.GetPage . }}<a class="btn quiet" href="{{ .RelPermalink }}#bibtex">{{ i18n "bibtex_record" }}</a>{{ end }}{{ end }}</div></div>{{ end }}
   </div>
-
-  {{ with .Params.chapters }}
-    <section class="sj-book-detail__section">
-      <h2 class="sj-book-detail__heading">Chapters</h2>
-      <ol class="sj-book-chapters">
-        {{ range $i, $t := . }}
-          <li>
-            <span class="sj-book-chapters__num" aria-hidden="true">{{ add $i 1 }}</span>
-            {{ with $.Params.chapter_url }}<a href="{{ printf . (add $i 1) }}" target="_blank" rel="noopener">{{ $t }}</a>{{ else }}<span>{{ $t }}</span>{{ end }}
-          </li>
-        {{ end }}
-      </ol>
-    </section>
-  {{ end }}
-
-  {{ with .Params.citation }}
-    <section class="sj-book-detail__section" id="cite">
-      <h2 class="sj-book-detail__heading">How to cite</h2>
-      <p class="sj-book-detail__cite">{{ . | markdownify }}</p>
-      {{ with $.Params.publication_page }}{{ with site.GetPage . }}
-        <p><a class="sj-more-link" href="{{ .RelPermalink }}#bibtex">BibTeX and publication record <span class="sj-more-link__arrow" aria-hidden="true">&rarr;</span></a></p>
-      {{ end }}{{ end }}
-    </section>
-  {{ end }}
-</main>
+</div>
+</div>
 {{ end }}

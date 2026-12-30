@@ -1,246 +1,38 @@
-{{/* VISUAL POLISH (2026-10) — docs/visual-polish-audit-2026-10-05.md.
-     VP-10: cards were rounded-2xl + shadow-lg + hover:shadow-xl +
-     hover:-translate-y-1, portraits zoomed on hover under a dark gradient
-     scrim. Cards now use .sj-team-card (site card anatomy: border, 8 px,
-     no shadow, border-colour hover) and portraits .sj-portrait / .sj-team-photo.
-     VP-04: centred 48 px header → shared section furniture.
-     VP-14: filled primary CTA (competing with the hero's) → .sj-more-link.
-     Profile data, links and accessible names are unchanged. */}}
-{{/* Local override of HugoBlox blox/team-showcase/block.html (blox v0.11.0).
-     Only change: links without a scheme go through functions/lang_url instead of
-     relLangURL, so the Bengali site links to English-only pages at their real
-     URL instead of a non-existent /bn/ copy (site audit 2026-10-04, H1). */}}
-{{/* Hugo Blox: Team Showcase */}}
-{{/* Documentation: https://hugoblox.com/blocks/ */}}
-{{/* License: https://github.com/HugoBlox/kit/blob/main/LICENSE.md */}}
-
-{{/* Initialise */}}
-{{ $page := .wcPage }}
-{{ $block := .wcBlock }}
-{{ $show_social := $block.design.show_social | default true }}
-{{ $show_interests := $block.design.show_interests | default false }}
-{{ $show_role := $block.design.show_role | default true }}
-{{ $show_organizations := $block.design.show_organizations | default false }}
-
-{{ $title := $block.content.title | emojify | $page.RenderString }}
-{{ $subtitle := $block.content.subtitle | emojify | $page.RenderString }}
-{{ $text := $block.content.text | emojify | $page.RenderString }}
-
-<div class="sj-container-content">
-  
-  {{/* Section Header */}}
-  {{ if or $title $subtitle $text }}
-  <div class="sj-section__head">
-    {{ with $title }}
-    <h2 class="sj-section__title">
-      {{ . }}
-    </h2>
-    {{ end }}
-    
-    {{ with $subtitle }}
-    <p class="sj-section__subtitle">
-      {{ . }}
-    </p>
-    {{ end }}
-    
-    {{ with $text }}
-    <div class="sj-section__subtitle">
-      {{ . }}
-    </div>
-    {{ end }}
+{{/* People by group (user_groups in data/authors/*.yaml). A group with one person
+     shows a large portrait; the others are rows of small ones.
+       content.user_groups   the groups, in order
+       content.also          more groups, as small portraits under the first
+       design.show_thesis    the thesis title under the name (alumni) */}}
+{{- $page := .wcPage -}}{{- $b := .wcBlock -}}{{- $c := $b.content -}}
+{{- $people := slice -}}
+{{- range $slug, $d := site.Data.authors -}}
+  {{- if reflect.IsMap $d }}{{ if $d.slug -}}
+    {{- $p := partialCached "functions/get_author_profile" (dict "slug" $slug) $slug -}}
+    {{- $grad := $d.params.student.graduation_year | default 0 -}}
+    {{- $people = $people | append (merge $p (dict "grad" $grad "thesis" ($d.params.student.thesis_title | default ""))) -}}
+  {{- end }}{{ end -}}
+{{- end -}}
+{{- $groups := $c.user_groups | default slice -}}
+{{- $sections := slice -}}
+{{- range $groups -}}
+  {{- $g := . -}}{{- $in := slice -}}
+  {{- range $people }}{{ if in (.user_groups | default slice) $g }}{{ $in = $in | append . }}{{ end }}{{ end -}}
+  {{- if $in }}{{ $sections = $sections | append (dict "name" $g "people" (cond (eq $c.sort_by "Params.graduation_year") (sort (sort $in "title") "grad" "desc") (sort $in "title"))) }}{{ end -}}
+{{- end -}}
+{{- $small := slice -}}
+{{- range $c.also }}{{ $g := . }}{{ range sort $people "title" }}{{ if in (.user_groups | default slice) $g }}{{ $small = $small | append . }}{{ end }}{{ end }}{{ end -}}
+<section class="sec" id="{{ .wcIdentifier }}">
+  {{ partial "theme/sec-head" (dict "page" $page "content" $c "link" $c.cta) }}
+  <div class="people">
+  {{- range $sections -}}
+    {{- $lead := and (eq (len .people) 1) (eq .name "Principal Investigator") -}}
+    {{- if $lead -}}
+      {{- range .people }}{{ partial "theme/lead" (dict "p" . "page" $page "level" 3) }}{{ end -}}
+    {{- else -}}
+      {{ if gt (len $sections) 1 }}<h3 class="group-h">{{ partial "theme/tr" (dict "k" "group" "v" .name) }}</h3>{{ end }}
+      {{ partial "theme/faces" (dict "people" .people "thesis" $b.design.show_thesis) }}
+    {{- end -}}
+  {{- end -}}
+  {{- with $small }}{{ partial "theme/faces" (dict "people" . "role" true) }}{{ end -}}
   </div>
-  {{ end }}
-
-  {{/* Build profiles from data/authors */}}
-  {{ $allProfiles := slice }}
-  {{ range $slug, $_ := site.Data.authors }}
-    {{ $allProfiles = $allProfiles | append (partial "functions/get_author_profile" (dict "slug" $slug)) }}
-  {{ end }}
-
-  {{ $groups := $block.content.user_groups }}
-
-  {{ if $groups }}
-    {{ range $group := $groups }}
-      {{ $groupProfiles := slice }}
-      {{ range $allProfiles }}
-        {{ $u := .user_groups | default (slice) }}
-        {{ if gt (len (intersect $u (slice $group))) 0 }}
-          {{ $groupProfiles = $groupProfiles | append . }}
-        {{ end }}
-      {{ end }}
-      {{ $groupProfiles = sort $groupProfiles "title" }}
-
-      {{ if and $groupProfiles (gt (len $groups) 1) }}
-      <div class="col-span-full mb-4">
-        <h3 class="sj-team-group__title">
-          {{ $group | markdownify }}
-        </h3>
-      </div>
-      {{ end }}
-
-      <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full">
-        {{ range $profile := $groupProfiles }}
-          {{ $avatar := $profile.avatar }}
-          {{ $link := printf "/authors/%s/" $profile.slug }}
-          
-          <div class="group relative">
-            <div class="relative overflow-hidden sj-team-card">
-              
-              {{ if $avatar }}
-              <a href="{{ $link }}" class="sj-team-photo block relative h-64 overflow-hidden" tabindex="-1" aria-hidden="true">
-                {{ $image := $avatar.Fill "400x400 Center webp" }}
-                <img src="{{ $image.RelPermalink }}" 
-                     alt="{{ $profile.title }}" 
-                     width="{{ $image.Width }}" 
-                     height="{{ $image.Height }}" 
-                     loading="lazy"
-                     class="w-full h-full object-cover">
-              </a>
-              {{ end }}
-              
-              <div class="p-6">
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                  <a href="{{ $link }}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                    {{ $profile.title }}
-                  </a>
-                </h3>
-                
-                {{ if $show_role }}
-                <div class="text-gray-600 dark:text-gray-400 mb-3">
-                  {{ with $profile.role }}<p class="font-medium">{{ . }}</p>{{ end }}
-                  {{ if and $show_organizations $profile.affiliations }}
-                    {{ range first 1 $profile.affiliations }}
-                    <p class="text-sm mt-1">{{ .name }}</p>
-                    {{ end }}
-                  {{ end }}
-                </div>
-                {{ end }}
-                
-                {{ with $profile.bio }}
-                <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">
-                  {{ . }}
-                </p>
-                {{ end }}
-                
-                {{ if and $show_interests $profile.interests }}
-                <div class="mb-4">
-                  <div class="flex flex-wrap gap-1">
-                    {{ range first 3 $profile.interests }}
-                    <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs px-2 py-1 rounded">
-                      {{ . }}
-                    </span>
-                    {{ end }}
-                  </div>
-                </div>
-                {{ end }}
-                
-                {{ if and $show_social $profile.links }}
-                <div class="sj-team-card__links flex gap-3 pt-2 border-t border-gray-200 dark:border-gray-700">
-                  {{ range $profile.links }}
-                  {{ $l := .url | default .link }}
-                  {{ $scheme := (urls.Parse $l).Scheme }}
-                  {{ $target := "" }}
-                  {{ if not $scheme }}
-                    {{ $l = partial "functions/lang_url" (.url | default .link) }}
-                    {{ if eq (path.Ext $l) ".pdf" }}{{ $target = "target=\"_blank\" rel=\"noopener\"" }}{{ end }}
-                  {{ else if in (slice "http" "https") $scheme }}
-                    {{ $target = "target=\"_blank\" rel=\"noopener\"" }}
-                  {{ end }}
-                  
-                  <a href="{{ $l | safeURL }}" 
-                     {{ $target | safeHTMLAttr }} 
-                     aria-label="{{ .icon }}"
-                     {{ with .label }} title="{{ . }}"{{ end }}
-                     class="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition-colors">
-                    {{ partial "functions/get_icon" (dict "name" .icon "attributes" "class=\"w-5 h-5\"") }}
-                  </a>
-                  {{ end }}
-                </div>
-                {{ end }}
-              </div>
-            </div>
-          </div>
-        {{ end }}
-      </div>
-    {{ end }}
-  {{ else }}
-    {{ $allProfiles = sort $allProfiles "title" }}
-    <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {{ range $profile := $allProfiles }}
-        {{ $avatar := $profile.avatar }}
-        {{ $link := printf "/authors/%s/" $profile.slug }}
-        <div class="group relative">
-          <div class="relative overflow-hidden sj-team-card">
-            {{ if $avatar }}
-            <a href="{{ $link }}" class="sj-team-photo block relative h-64 overflow-hidden" tabindex="-1" aria-hidden="true">
-              {{ $image := $avatar.Fill "400x400 Center webp" }}
-              <img src="{{ $image.RelPermalink }}" 
-                   alt="{{ $profile.title }}" 
-                   width="{{ $image.Width }}" 
-                   height="{{ $image.Height }}" 
-                   loading="lazy"
-                   class="w-full h-full object-cover">
-              <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            </a>
-            {{ end }}
-            <div class="p-6">
-              <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-1">
-                <a href="{{ $link }}" class="hover:text-primary-600 dark:hover:text-primary-400 transition-colors">
-                  {{ $profile.title }}
-                </a>
-              </h3>
-              {{ if $show_role }}
-              <div class="text-gray-600 dark:text-gray-400 mb-3">
-                {{ with $profile.role }}<p class="font-medium">{{ . }}</p>{{ end }}
-                {{ if and $show_organizations $profile.affiliations }}
-                  {{ range first 1 $profile.affiliations }}
-                  <p class="text-sm mt-1">{{ .name }}</p>
-                  {{ end }}
-                {{ end }}
-              </div>
-              {{ end }}
-              {{ with $profile.bio }}
-              <p class="text-sm text-gray-600 dark:text-gray-400 mb-4 line-clamp-2">{{ . }}</p>
-              {{ end }}
-              {{ if and $show_interests $profile.interests }}
-              <div class="mb-4">
-                <div class="flex flex-wrap gap-1">
-                  {{ range first 3 $profile.interests }}
-                  <span class="inline-block bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs px-2 py-1 rounded">{{ . }}</span>
-                  {{ end }}
-                </div>
-              </div>
-              {{ end }}
-              {{ if and $show_social $profile.links }}
-              <div class="sj-team-card__links flex gap-3 pt-2 border-t border-gray-200 dark:border-gray-700">
-                {{ range $profile.links }}
-                {{ $l := .url | default .link }}
-                {{ $scheme := (urls.Parse $l).Scheme }}
-                {{ $target := "" }}
-                {{ if not $scheme }}
-                  {{ $l = partial "functions/lang_url" (.url | default .link) }}
-                  {{ if eq (path.Ext $l) ".pdf" }}{{ $target = "target=\"_blank\" rel=\"noopener\"" }}{{ end }}
-                {{ else if in (slice "http" "https") $scheme }}
-                  {{ $target = "target=\"_blank\" rel=\"noopener\"" }}
-                {{ end }}
-                <a href="{{ $l | safeURL }}" {{ $target | safeHTMLAttr }} aria-label="{{ .icon }}" {{ with .label }} title="{{ . }}"{{ end }} class="text-gray-500 hover:text-primary-600 dark:text-gray-400 dark:hover:text-primary-400 transition-colors">
-                  {{ partial "functions/get_icon" (dict "name" .icon "attributes" "class=\"w-5 h-5\"") }}
-                </a>
-                {{ end }}
-              </div>
-              {{ end }}
-            </div>
-          </div>
-        </div>
-      {{ end }}
-    </div>
-  {{ end }}
-  
-  {{/* Call to Action */}}
-  {{ with $block.content.cta }}
-  <p class="sj-section__more">
-    <a href="{{ .url }}" class="sj-more-link">{{ .text }}</a>
-  </p>
-  {{ end }}
-  
-</div>
+</section>

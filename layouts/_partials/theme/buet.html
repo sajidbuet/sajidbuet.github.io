@@ -1,0 +1,9 @@
+{{/* The BUET mark: BUET red on a light page, a lighter tint of it on a dark one.
+     Input: dict "size" PIXELS "alt" TEXT "theme" "dark" for the footer, which is always dark. */}}
+{{- $s := .size -}}{{- $alt := .alt | default "" -}}
+{{- if eq .theme "dark" -}}
+  {{- with resources.Get "media/partners/BUET_LOGO-dark.svg" }}<img src="{{ .RelPermalink }}" width="{{ $s }}" height="{{ $s }}" alt="{{ $alt }}" loading="lazy">{{ end -}}
+{{- else -}}
+  {{- with resources.Get "media/partners/BUET_LOGO.svg" }}<img class="on-light" src="{{ .RelPermalink }}" width="{{ $s }}" height="{{ $s }}" alt="{{ $alt }}" loading="lazy">{{ end -}}
+  {{- with resources.Get "media/partners/BUET_LOGO-dark.svg" }}<img class="on-dark" src="{{ .RelPermalink }}" width="{{ $s }}" height="{{ $s }}" alt="{{ $alt }}" loading="lazy">{{ end -}}
+{{- end -}}

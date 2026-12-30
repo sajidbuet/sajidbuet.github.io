@@ -1,0 +1,9 @@
+{{/* Author names. Input: dict "info" (theme/pub-info), "links" true on a paper's page. */}}
+{{- $links := .links -}}
+{{- range $k, $a := .info.authors -}}
+  {{- if $k }}, {{ end -}}
+  {{- if and $links $a.href -}}<a{{ if $a.me }} class="me"{{ end }} href="{{ $a.href }}">{{ $a.name }}</a>
+  {{- else if $a.me -}}<span class="me">{{ $a.name }}</span>
+  {{- else }}{{ $a.name }}{{ end -}}
+  {{- with $a.note }} <span class="a-note">({{ . }})</span>{{ end -}}
+{{- end -}}

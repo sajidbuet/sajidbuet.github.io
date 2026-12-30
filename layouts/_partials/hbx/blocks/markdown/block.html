@@ -1,0 +1,11 @@
+{{/* Text. When it opens with a level 1 heading it is the page's introduction. */}}
+{{- $page := .wcPage -}}{{- $c := .wcBlock.content -}}
+{{- $html := $c.text | $page.RenderString (dict "display" "block") -}}
+{{- if findRE `<h1` $html 1 -}}
+<section class="page intro" id="{{ .wcIdentifier }}"><div class="title">{{ $html }}</div></section>
+{{- else -}}
+<section class="sec" id="{{ .wcIdentifier }}">
+  {{ partial "theme/sec-head" (dict "page" $page "content" (dict "title" $c.title "subtitle" $c.subtitle)) }}
+  <div class="prose">{{ $html }}</div>
+</section>
+{{- end -}}

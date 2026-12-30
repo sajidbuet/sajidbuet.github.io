@@ -1,0 +1,29 @@
+{{/* A landing page is a list of sections in its front matter. Blocks with a
+     template in layouts/_partials/hbx/blocks/ draw themselves in the site's own
+     layout: each returns a complete <section>. Any other HugoBlox block goes
+     through HugoBlox's own wrapper, and the page then also loads its Tailwind
+     build (theme/needs-tailwind).
+     Two short lists that follow each other (view: compact) stand side by side. */}}
+{{- $page := . -}}
+{{- $sections := slice -}}
+{{- range partial "hbx/sections.html" . -}}
+  {{- if or (not .demo) (eq (os.Getenv "HUGO_BLOX_DEMO") "true") }}{{ $sections = $sections | append . }}{{ end -}}
+{{- end -}}
+{{- $skip := -1 -}}
+{{- range $i, $s := $sections -}}
+  {{- if ne $i $skip -}}
+    {{- $next := cond (lt (add $i 1) (len $sections)) (index $sections (add $i 1)) dict -}}
+    {{- $ctx := dict "wcPage" $page "wcBlock" $s "wcIdentifier" ($s.id | default (printf "section-%s" $s.block)) -}}
+    {{- if and (partial "theme/is-short-list" $s) (partial "theme/is-short-list" $next) -}}
+      {{- $skip = add $i 1 }}
+      <section class="sec"><div class="pair wide">
+        {{ partial "hbx/blocks/collection/block.html" (merge $ctx (dict "inner" true)) }}
+        {{ partial "hbx/blocks/collection/block.html" (dict "wcPage" $page "wcBlock" $next "wcIdentifier" $next.id "inner" true) }}
+      </div></section>
+    {{- else if fileExists (printf "layouts/_partials/hbx/blocks/%s/block.html" $s.block) }}
+      {{ partial (printf "hbx/blocks/%s/block.html" $s.block) $ctx }}
+    {{- else }}
+      {{ partial "functions/parse_block_v3" (dict "page" $page "block" $s) }}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

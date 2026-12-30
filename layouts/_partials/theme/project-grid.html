@@ -1,0 +1,8 @@
+{{/* Projects, newest first. The ones with artwork (data/project_art.yaml) lead as
+     cards; the others follow as a list. Input: dict "pages" PAGES */}}
+{{- $big := slice -}}{{- $rest := slice -}}
+{{- range .pages.ByDate.Reverse }}{{ if index site.Data.project_art .File.ContentBaseName }}{{ $big = $big | append . }}{{ else }}{{ $rest = $rest | append . }}{{ end }}{{ end -}}
+<div class="soft">
+{{ range $big }}{{ partial "views/project-card.html" (dict "item" . "level" 2 "facts" true) }}{{ end }}
+{{ with $rest }}<ul class="rows">{{ range . }}{{ partial "views/project-row.html" (dict "item" . "level" 2 "facts" true) }}{{ end }}</ul>{{ end }}
+</div>

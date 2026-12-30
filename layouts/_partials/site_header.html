@@ -1,0 +1,45 @@
+{{/* The bar at the top of every page. The menu comes from config/_default/menus*.yaml. */}}
+{{- $home := site.Home.RelPermalink -}}
+{{- $here := strings.TrimSuffix "/" .RelPermalink | default "/" -}}
+{{- $brand := partial "functions/get_branding" . -}}
+<header class="top" id="site-header"><div class="top-in">
+  {{ if .IsHome -}}
+  {{/* The front page opens with the department's mark. When the large logo in the
+       hero scrolls away, site.js puts the lab's logo here instead. */}}
+  <div class="brand">
+    <a class="home-link dept-link" href="{{ site.Params.department.url }}">{{ partial "theme/buet" (dict "size" 40) }}<span>{{ i18n "dept_name_html" | safeHTML }}</span></a>
+    <a class="home-link lab-link" href="#top" aria-label="{{ $brand.site_title }}, {{ i18n "back_to_top" }}">{{ partial "custom/logo.html" (dict "id" "nav-logo") }}</a>
+  </div>
+  {{- else -}}
+  <a class="home-link" href="{{ $home }}" aria-label="{{ $brand.site_title }}, {{ i18n "home" }}">{{ partial "custom/logo.html" (dict "id" "nav-logo") }}</a>
+  {{- end }}
+  <nav class="nav" id="nav" aria-label="{{ i18n "nav_primary" }}">
+    {{- range site.Menus.main -}}
+      {{- $url := partial "theme/menu-url" .URL -}}
+      {{- $path := strings.TrimSuffix "/" (urls.Parse $url).Path | default "/" -}}
+      {{- $isHome := and (eq (strings.TrimSuffix "/" $url) (strings.TrimSuffix "/" $home)) (not (strings.Contains .URL "#")) -}}
+      {{- $on := false -}}
+      {{- if and (not (strings.Contains .URL "#")) (not (hasPrefix $url "http")) -}}
+        {{- $on = or (eq $here $path) (and (not $isHome) (hasPrefix $here (printf "%s/" $path))) -}}
+      {{- end -}}
+      {{- if .HasChildren -}}
+        <details class="sub"><summary>{{ .Name }}</summary><div>
+          {{- range .Children }}<a href="{{ partial "theme/menu-url" .URL }}">{{ .Name }}</a>{{ end -}}
+        </div></details>
+      {{- else -}}
+        <a href="{{ $url }}"{{ if $isHome }} class="nav-home"{{ end }}{{ if $on }} aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{- end -}}
+    {{- end -}}
+    {{- with site.Params.hugoblox.header.cta }}{{ if .enable }}<a href="{{ .url | relLangURL }}">{{ .text }}</a>{{ end }}{{ end -}}
+  </nav>
+  <div class="tools">
+    {{ if and hugo.IsMultilingual (ne site.Params.hugoblox.header.language_switcher false) }}{{ partial "components/language-switch.html" . }}{{ end }}
+    {{ if site.Params.hugoblox.header.search -}}
+    <button type="button" data-search-toggle aria-label="{{ i18n "search" }}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+    {{- end }}
+    {{ if ne site.Params.hugoblox.header.theme_toggle false -}}
+    <button type="button" class="theme-toggle" accesskey="t" aria-label="{{ i18n "appearance_toggle" }}" title="{{ i18n "appearance_hint" }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button>
+    {{- end }}
+    <button type="button" id="menu" class="menu-btn" aria-controls="nav" aria-expanded="false" aria-label="{{ i18n "nav_toggle" }}" data-close="{{ i18n "nav_toggle_close" }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="m-open" d="M3 7h18M3 12h18M3 17h18"/><path class="m-close" d="M5 5l14 14M19 5 5 19"/></svg></button>
+  </div>
+</div></header>

@@ -1,152 +1,34 @@
 {{ define "main" }}
-{{/* Project detail — Phase 4.
-
-     Every section is guarded: with only title/summary/status/date present the
-     page renders cleanly with no empty headings, no empty media frame and no
-     stray "Links" or "Technologies" label. */}}
-
-{{ $links := .Params.project_links }}
-{{ $hasLinks := false }}
-{{ with $links }}{{ if or .repository .demo .live .documentation .release .package }}{{ $hasLinks = true }}{{ end }}{{ end }}
-
-{{ $img := "" }}
-{{ with .Params.image.filename }}{{ with $.Resources.GetMatch . }}{{ $img = . }}{{ end }}{{ end }}
-{{ if not $img }}{{ with .Resources.GetMatch "{thumbnail,featured,cover}.*" }}{{ $img = . }}{{ end }}{{ end }}
-
-{{/* Phase 8 item 8.20: see the note in layouts/publication/single.html. */}}
-<main id="main" tabindex="-1" data-pagefind-body class="sj-container-content sj-project">
-
-  <header class="sj-project__head">
-    {{ partial "breadcrumbs.html" . }}
-
-    <h1 class="sj-page-title">{{ .Title }}</h1>
-
-    {{ with .Params.summary }}<p class="sj-project__summary">{{ . }}</p>{{ end }}
-
-    {{ if or .Params.status .Params.project_category .Params.license }}
-      <ul class="sj-project__facts">
-        {{ with .Params.project_category }}
-          <li><span class="sj-card__cat">{{ . | humanize | title }}</span></li>
-        {{ end }}
-        {{ with .Params.status }}
-          <li><span class="sj-status sj-status--{{ . }}"><span class="sj-status__dot" aria-hidden="true"></span>{{ . | title }}</span></li>
-        {{ end }}
-        {{ with .Params.license }}
-          <li class="sj-project__license">{{ i18n "license" | default "License" }}: {{ . }}</li>
-        {{ end }}
-      </ul>
-    {{ end }}
-
-    {{ if $hasLinks }}
-      <p class="sj-project__links">
-        {{ with $links.repository }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "repository" | default "Repository" }}</a>{{ end }}
-        {{ with $links.live }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "live" | default "Live" }}</a>{{ end }}
-        {{ with $links.demo }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "demo" | default "Demo" }}</a>{{ end }}
-        {{ with $links.documentation }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "documentation" | default "Documentation" }}</a>{{ end }}
-        {{ with $links.release }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "download" | default "Download" }}</a>{{ end }}
-        {{ with $links.package }}<a class="sj-btn sj-btn--secondary" href="{{ . }}" target="_blank" rel="noopener">{{ i18n "package" | default "Package" }}</a>{{ end }}
-      </p>
-    {{ end }}
-  </header>
-
-  {{ with $img }}
-    {{ $t := . }}
-    {{ if ne .MediaType.SubType "svg" }}{{ $t = .Fit "1200x900 webp" }}{{ end }}
-    <figure class="sj-project__figure">
-      <img src="{{ $t.RelPermalink }}" {{ if ne $t.MediaType.SubType "svg" }}width="{{ $t.Width }}" height="{{ $t.Height }}"{{ end }}
-           alt="{{ $.Params.image.caption | default (printf "%s screenshot" $.Title) }}" />
-      {{ with $.Params.image.caption }}<figcaption>{{ . }}</figcaption>{{ end }}
-    </figure>
-  {{ end }}
-
-  {{ with .Content }}
-    <div class="prose dark:prose-invert sj-project__body">{{ . }}</div>
-  {{ end }}
-
-  {{ with .Params.technologies }}
-    <section class="sj-project__section">
-      <h2>{{ i18n "technologies" | default "Technologies" }}</h2>
-      <ul class="sj-tags">{{ range . }}<li class="sj-tag">{{ . }}</li>{{ end }}</ul>
-    </section>
-  {{ end }}
-
-  {{/* Additional screenshots beyond the lead image. */}}
-  {{ with .Params.screenshots }}
+{{- $page := . -}}{{- $p := .Params -}}
+{{- $links := slice -}}
+{{- with $p.project_links }}{{ $l := . }}{{ range slice (slice "live" "live") (slice "demo" "demo") (slice "release" "download") (slice "documentation" "documentation") (slice "repository" "repository") (slice "package" "package") }}{{ $k := . }}{{ with index $l (index $k 0) }}{{ $links = $links | append (dict "url" . "text" (i18n (index $k 1) | default (humanize (index $k 1)))) }}{{ end }}{{ end }}{{ end -}}
+{{- $art := partial "theme/project-art" . | strings.TrimSpace -}}
+<article class="page">
+  <div class="title">{{ partial "breadcrumbs.html" . }}
+    <h1>{{ .Title }}</h1>
+    {{ with $p.summary }}<p>{{ . }}</p>{{ end }}
+    {{ with $links }}<div class="row">{{ range $i, $l := . }}<a class="btn{{ if $i }} quiet{{ end }}" href="{{ .url }}">{{ .text }}</a>{{ end }}</div>{{ end }}
+  </div>
+  <aside class="side"><dl>
+    {{ with $p.project_category }}<div><dt>{{ i18n "category" }}</dt><dd><a href="{{ (printf "/project_category/%s/" (. | urlize)) | relLangURL }}">{{ . | humanize }}</a></dd></div>{{ end }}
+    {{ with $p.status }}<div><dt>{{ i18n "status" }}</dt><dd>{{ partial "theme/tr" (dict "k" "status" "v" . "or" (humanize .)) }}</dd></div>{{ end }}
+    {{ with $p.license }}<div><dt>{{ i18n "license" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+    {{ with .GetTerms "technologies" }}<div><dt>{{ i18n "technologies" }}</dt><dd>{{ range $i, $t := . }}{{ if $i }}, {{ end }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</dd></div>{{ end }}
+    {{ with $p.collaborators }}{{ $n := slice }}{{ range . }}{{ $a := partial "functions/get_author_profile" (dict "slug" .) }}{{ $u := partial "functions/lang_url" (printf "/authors/%s/" $a.slug) }}{{ $n = $n | append (cond $a.has_data (printf `<a href="%s">%s</a>` $u (replaceRE `(?i)^dr\.\s+` "" $a.title)) .) }}{{ end }}<div><dt>{{ i18n "collaborators" }}</dt><dd>{{ delimit $n ", " | safeHTML }}</dd></div>{{ end }}
+    {{ with $p.related_research }}{{ $n := slice }}{{ range . }}{{ $k := . }}{{ with site.GetPage (printf "/research/%s" .) }}{{ $n = $n | append (printf `<a href="%s">%s</a>` .RelPermalink (partial "theme/tr" (dict "k" "area" "v" $k))) }}{{ end }}{{ end }}{{ with $n }}<div><dt>{{ i18n "related_research" }}</dt><dd>{{ delimit . ", " | safeHTML }}</dd></div>{{ end }}{{ end }}
+  </dl></aside>
+  <div class="main" data-pagefind-body>
+    {{ with $art }}<figure class="lead-pic art-pic">{{ . | safeHTML }}{{ with $p.image.caption }}<figcaption>{{ . }}</figcaption>{{ end }}</figure>{{ end }}
+    {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
     {{ $shots := slice }}
-    {{ range . }}
-      {{ $entry := . }}
-      {{ with $.Resources.GetMatch $entry.file }}
-        {{ $shots = $shots | append (dict "r" . "cap" $entry.caption "alt" $entry.alt) }}
-      {{ end }}
-    {{ end }}
-    {{ with $shots }}
-      <section class="sj-project__section">
-        <h2>{{ i18n "screenshots" | default "Screenshots" }}</h2>
-        <div class="sj-project__shots">
-          {{ range . }}
-            {{ $r := .r }}{{ $t := $r }}
-            {{ $cap := .cap }}
-            {{ if ne $r.MediaType.SubType "svg" }}{{ $t = $r.Fit "900x900 webp" }}{{ end }}
-            <figure>
-              <img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}"
-                   alt="{{ .alt | default $cap | default "" }}" loading="lazy" />
-              {{ with $cap }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}
-            </figure>
-          {{ end }}
-        </div>
-      </section>
-    {{ end }}
-  {{ end }}
-
-  {{/* Related publications — resolved against real pages only. */}}
-  {{ with .Params.related_publications }}
+    {{ range $p.screenshots }}{{ $e := . }}{{ with $page.Resources.GetMatch .file }}{{ $shots = $shots | append (dict "r" . "cap" $e.caption "alt" $e.alt) }}{{ end }}{{ end }}
+    {{ with $shots }}<h2>{{ i18n "screenshots" | default "Screenshots" }}</h2><div class="shots">
+      {{ range . }}{{ $t := .r }}{{ if ne .r.MediaType.SubType "svg" }}{{ $t = .r.Fit "900x900 webp" }}{{ end }}
+      <figure><img src="{{ $t.RelPermalink }}" width="{{ $t.Width }}" height="{{ $t.Height }}" loading="lazy" alt="{{ or .alt .cap }}">{{ with .cap }}<figcaption>{{ . | markdownify }}</figcaption>{{ end }}</figure>{{ end }}
+    </div>{{ end }}
     {{ $pubs := slice }}
-    {{ range . }}
-      {{ $id := . }}
-      {{ with (where site.RegularPages "Section" "publication") }}
-        {{ range . }}{{ if eq (path.Base .File.Dir) $id }}{{ $pubs = $pubs | append . }}{{ end }}{{ end }}
-      {{ end }}
-    {{ end }}
-    {{ with $pubs }}
-      <section class="sj-project__section">
-        <h2>{{ i18n "related_publications" | default "Related publications" }}</h2>
-        <ul class="sj-project__related">
-          {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}
-        </ul>
-      </section>
-    {{ end }}
-  {{ end }}
-
-  {{ with .Params.related_research }}
-    {{ $areas := slice }}
-    {{ range . }}
-      {{ with site.GetPage (printf "/research/%s" .) }}{{ $areas = $areas | append . }}{{ end }}
-    {{ end }}
-    {{ with $areas }}
-      <section class="sj-project__section">
-        <h2>{{ i18n "related_research" | default "Related research" }}</h2>
-        <ul class="sj-project__related">
-          {{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Title }}</a></li>{{ end }}
-        </ul>
-      </section>
-    {{ end }}
-  {{ end }}
-
-  {{ with .Params.collaborators }}
-    {{ $people := slice }}
-    {{ range . }}
-      {{ $p := partial "functions/get_author_profile" (. | urlize) }}
-      {{ with $p.title }}{{ $people = $people | append $p }}{{ end }}
-    {{ end }}
-    {{ with $people }}
-      <section class="sj-project__section">
-        <h2>{{ i18n "collaborators" | default "Collaborators" }}</h2>
-        <ul class="sj-project__related">
-          {{ range . }}<li>{{ .title }}</li>{{ end }}
-        </ul>
-      </section>
-    {{ end }}
-  {{ end }}
-
-</main>
+    {{ range $p.related_publications }}{{ with site.GetPage (printf "/publication/%s" .) }}{{ $pubs = $pubs | append . }}{{ end }}{{ end }}
+    {{ with $pubs }}<h2>{{ i18n "related_publications" | default "Related publications" }}</h2><ol class="pubs">{{ range . }}{{ partial "theme/pub-item" (dict "page" . "year" true) }}{{ end }}</ol>{{ end }}
+  </div>
+</article>
 {{ end }}

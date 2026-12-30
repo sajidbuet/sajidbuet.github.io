@@ -1,0 +1,18 @@
+{{/* The box with a paper's figure, or its letter, and its number.
+     Input: dict "info" (from theme/pub-info), "href" for a list item, or "large" true. */}}
+{{- $i := .info -}}
+<div class="fig">
+  {{- if .large -}}
+    <div class="thumb{{ if not $i.figure }} no-pic{{ end }}">
+      {{- with $i.figure }}{{ $f := . }}{{ if ne .MediaType.SubType "svg" }}{{ if or (gt .Width 720) (gt .Height 540) }}{{ $f = .Fit "720x540 webp q82" }}{{ end }}{{ end -}}
+      <img src="{{ $f.RelPermalink }}" width="{{ $f.Width }}" height="{{ $f.Height }}" alt="{{ $i.alt }}">
+      {{- else }}{{ partial "theme/letter" $i.letter }}{{ end -}}
+    </div>
+  {{- else -}}
+    <a class="thumb{{ if not $i.figure }} no-pic{{ end }}" href="{{ .href }}" tabindex="-1" aria-hidden="true">
+      {{- with $i.figure }}{{ $f := . }}{{ if ne .MediaType.SubType "svg" }}{{ $f = .Fit "304x228 webp q80" }}{{ end -}}
+      <img src="{{ $f.RelPermalink }}" width="{{ $f.Width }}" height="{{ $f.Height }}" loading="lazy" decoding="async" alt="{{ $i.alt }}">
+      {{- else }}{{ partial "theme/letter" $i.letter }}{{ end -}}
+    </a>
+  {{- end -}}
+  <span class="ref"><b>[{{ $i.num }}]</b></span></div>
