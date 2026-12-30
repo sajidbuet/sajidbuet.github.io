@@ -407,63 +407,24 @@
   /* 9. The hexaflake patch antenna. Level 0 is a hexagon; each level replaces every
      hexagon with seven of a third the size: one in the middle, six at its corners.
      So per level: 7 times the hexagons, 7/9 of the metal, 7/3 of the edge. */
-  /* Radiation patterns of levels 0 to 2, simulated at about 1.58 GHz in the MSc thesis
-     (BUET, 2011). Directivity in tenths of a dB, read off Figs 8.2, 8.5 and 8.8 every
-     5 degrees from straight up to straight down, at phi = 0, 90, 180 and 270 degrees.
-     Between these four cuts the surface is interpolated. The thesis has no level 3. */
-  const PATTERN = [
-      ['-394 -374 -384 -195 18 32 38 42 43 42 39 33 27 20 14 7 -1 -9 -16 -24 -30 -36 -42 -48 -54 -59 -63 -64 -62 -60 -59 -61 -70 -83 -112 -364 -387', '-394 -374 -384 -195 18 32 38 42 43 42 39 33 27 20 14 7 -1 -9 -16 -24 -30 -36 -42 -48 -54 -59 -63 -64 -62 -60 -59 -61 -70 -83 -112 -364 -387', '-394 -374 -384 -195 18 31 38 42 42 40 38 32 26 20 12 5 -3 -9 -17 -24 -30 -36 -42 -47 -53 -57 -61 -62 -62 -60 -60 -63 -71 -88 -119 -189 -387', '-394 -374 -384 -195 18 31 38 42 42 40 38 32 26 20 12 5 -3 -9 -17 -24 -30 -36 -42 -47 -53 -57 -61 -62 -62 -60 -60 -63 -71 -88 -119 -189 -387'],
-      ['-132 -133 -84 -48 -25 -9 2 9 13 14 14 14 11 8 4 -1 -4 -10 -15 -20 -25 -31 -37 -43 -50 -57 -64 -72 -80 -90 -101 -114 -131 -155 -190 -262 -324', '-132 -97 -57 -28 -9 4 14 20 22 24 25 24 20 17 14 10 6 0 -5 -11 -14 -21 -26 -32 -38 -46 -53 -62 -70 -80 -93 -106 -123 -148 -183 -240 -324', '-132 -81 -45 -21 -3 8 16 21 24 24 24 22 19 16 11 6 2 -2 -7 -13 -18 -23 -28 -33 -39 -44 -52 -58 -67 -75 -86 -98 -115 -135 -167 -217 -324', '-132 -100 -58 -30 -11 3 13 18 21 22 22 22 19 16 14 10 5 1 -4 -10 -15 -20 -25 -31 -39 -47 -53 -61 -69 -78 -90 -101 -118 -138 -167 -217 -324'],
-      ['-105 -148 -119 -76 -47 -26 -13 -4 2 5 7 6 4 2 -1 -5 -10 -14 -20 -25 -31 -36 -42 -49 -56 -64 -71 -79 -88 -100 -112 -127 -147 -177 -230 -263 -243', '-105 -95 -72 -51 -34 -21 -11 -7 -2 0 0 0 -2 -4 -8 -11 -15 -19 -23 -28 -34 -39 -42 -47 -54 -60 -67 -75 -83 -91 -101 -113 -126 -142 -166 -195 -243', '-105 -63 -34 -14 1 11 17 22 24 24 24 22 19 15 11 6 2 -3 -8 -13 -19 -25 -30 -36 -41 -48 -54 -62 -69 -77 -87 -96 -110 -127 -149 -182 -243', '-105 -89 -65 -44 -28 -16 -8 -2 2 4 4 3 1 -1 -5 -9 -14 -18 -23 -28 -34 -40 -46 -53 -60 -68 -76 -86 -96 -108 -123 -140 -159 -187 -222 -246 -243']].map(l => l.map(c => c.split(' ').map(v => v / 10)));
   const flake = $('#flake');
   if (flake) {
     const panel = flake.closest('.panel'), say = $('#flake-say'), S3 = Math.sqrt(3) / 2, dirs = [[1, 0], [0.5, S3], [-0.5, S3], [-1, 0], [-0.5, -S3], [0.5, -S3]];
     const hexes = (n, x = 0, y = 0, r = 84) => n ? [[0, 0], ...dirs].flatMap(([a, b]) => hexes(n - 1, x + a * r * 2 / 3, y + b * r * 2 / 3, r / 3)) : [[x, y, r]];
     const outline = n => hexes(n).map(([x, y, r]) => 'M' + dirs.map(([a, b]) => `${(x + a * r).toFixed(2)} ${(y + b * r).toFixed(2)}`).join('L') + 'Z').join('');
     let level = -1, timers = [];
-    // The pattern as a surface: distance from the patch and colour both give the directivity, from -30 dB to the highest peak of the three
-    const image = $('#lobe'), box = $('#lobe-on'), key = $('#lobe-key'), LOW = -30, HIGH = Math.max(...PATTERN.flat(2)), drawn = [];
-    const STOPS = [[40, 90, 200], [40, 190, 210], [120, 215, 90], [255, 214, 70], [245, 70, 50]];
-    const tint = (v, light) => { const s = Math.max(0, Math.min(0.9999, (v - 0.3) / 0.7)) * 4, i = Math.floor(s); return `rgb(${STOPS[i].map((c, k) => Math.round((c + (STOPS[i + 1][k] - c) * (s - i)) * light)).join(' ')})`; };
-    const reach = (n, t, p) => {                       // t = polar angle in steps of 5 degrees, p = azimuth in quarter turns
-      const q = Math.floor(p) % 4, f = (1 - Math.cos(Math.PI * (p % 1))) / 2, at = c => { const i = Math.min(35, Math.floor(t)); return c[i] + (c[i + 1] - c[i]) * (t - i); }, a = at(PATTERN[n][q]), b = at(PATTERN[n][(q + 1) % 4]);
-      return Math.max(0, (a + (b - a) * f - LOW) / (HIGH - LOW));
-    };
-    function lobe(n) {
-      if (drawn[n]) return drawn[n];
-      const cv = document.createElement('canvas'), k = 3, R = 94, N = 64, M = 72; /* M steps from top to bottom, N around */ cv.width = cv.height = 200 * k; const g = cv.getContext('2d'); g.scale(k, k); g.lineJoin = 'round';
-      // The view of the board: turned 25 degrees, seen from 37 degrees above
-      const pts = Array.from({ length: M + 1 }, (_, t) => Array.from({ length: N }, (_, j) => { const r = reach(n, t * 36 / M, j * 4 / N), a = t * Math.PI / M, p = j * 2 * Math.PI / N, x = r * Math.sin(a) * Math.cos(p), y = r * Math.sin(a) * Math.sin(p), z = r * Math.cos(a); return [0.906 * x - 0.423 * y, 0.254 * x + 0.544 * y + 0.8 * z, -0.338 * x - 0.725 * y + 0.6 * z, r]; }));
-      const faces = [];
-      for (let t = 0; t < M; t++) for (let j = 0; j < N; j++) {
-        const q = [pts[t][j], pts[t + 1][j], pts[t + 1][(j + 1) % N], pts[t][(j + 1) % N]], u = [0, 1, 2].map(i => q[2][i] - q[0][i]), v = [0, 1, 2].map(i => q[3][i] - q[1][i]);
-        const m = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...m) || 1;
-        faces.push([q, (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4, 0.62 + 0.38 * Math.abs((-0.35 * m[0] + 0.6 * m[1] + 0.72 * m[2]) / l), (q[0][3] + q[2][3]) / 2, [t % 6 === 0 && t && [0, 3], (t + 1) % 6 === 0 && t + 1 < M && [1, 2], j % 4 === 0 && [0, 1], (j + 1) % 4 === 0 && [3, 2]]]);
-      }
-      faces.sort((a, b) => a[1] - b[1]);
-      for (const [q, , light, r, lines] of faces) { g.beginPath(); q.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](100 + R * x, 100 - R * y)); g.closePath(); g.fillStyle = g.strokeStyle = tint(r, light); g.lineWidth = 0.6; g.fill(); g.stroke();
-        g.strokeStyle = 'rgb(5 22 45 / 0.55)'; g.lineWidth = 0.5; g.beginPath(); for (const e of lines) if (e) { g.moveTo(100 + R * q[e[0]][0], 100 - R * q[e[0]][1]); g.lineTo(100 + R * q[e[1]][0], 100 - R * q[e[1]][1]); } g.stroke(); }
-      return drawn[n] = cv.toDataURL();
-    }
-    const overlay = () => {
-      const on = box.checked && level < 3; if (on) image.setAttribute('href', lobe(level));
-      image.classList.toggle('off', !on); key.classList.toggle('off', !on);
-      $('#lobe-note').textContent = level === 3 && box.checked ? 'Simulated for levels 0 to 2 only' : '';
-    };
-    box.addEventListener('change', () => { stop(); overlay(); });
     const set = n => {
       if (n === level) return; level = n;
       const old = [...flake.children], p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', outline(n)); flake.append(p);
       if (still) old.forEach(o => o.remove()); else { p.animate([{ opacity: 0 }, { opacity: 1 }], 350); old.forEach(o => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.then(() => o.remove(), () => {}); }); }
       $(`[name=level][value="${n}"]`, panel).checked = true;
       say.textContent = n ? `${7 ** n} hexagons, ${Math.round(100 * (7 / 9) ** n)}% of the metal, ${((7 / 3) ** n).toFixed(1)} times the edge.` + (n === 2 ? ' Our paper simulates this one: bands near 0.52, 0.80 and 1.8 GHz.' : '') : 'One solid hexagon, the starting shape.';
-      overlay();
     };
     const stop = () => { timers.forEach(clearTimeout); timers = []; };
     panel.addEventListener('change', e => { if (e.target.name === 'level') { stop(); set(+e.target.value); } });
     $('.patch svg', panel).addEventListener('click', () => { stop(); set((level + 1) % 4); });
     set(2);
     watch(panel, () => { stop(); if (!still) { set(0); timers = [setTimeout(set, 1300, 1), setTimeout(set, 2600, 2)]; } }, () => { stop(); set(2); });
-    window.hexaflake = hexes; window.lobes = { PATTERN, reach, lobe };
+    window.hexaflake = hexes;
   }
 }

@@ -64,7 +64,7 @@ groups:
         line: array
         name: Antennas
         title: Steering beams and shaping antennas
-        text: 'Delaying each antenna in turn tilts the beam: point at it or use the slider. The hexaflake patch antenna and its radiation pattern, simulated near 1.58 GHz, are from Prof. Choudhury’s MSc thesis. Each level swaps every hexagon for seven smaller ones.'
+        text: 'Delaying each antenna in turn tilts the beam: point at it or use the slider. The hexaflake patch antenna is from Prof. Choudhury’s MSc thesis: each level swaps every hexagon for seven smaller ones.'
         papers:
           - { id: c-009, before: a, name: hexaflake fractal patch }
           - { id: j-004, before: a, name: hexagonal patch }
