@@ -1,9 +1,11 @@
 ---
 title: Dr. Sajid Muhaimin Choudhury
 description: "Professor in the Department of EEE, BUET. PhD from Purdue University. Research in photonic quantum computing, metasurface flat optics, phase-change photonic devices and embedded systems design."
-# Former duplicate author pages created by un-normalised spellings of the
+url: /me/
+# /authors/me/ is the former address of this page. The other two: former duplicate author pages created by un-normalised spellings of the
 # owner's name (papers j-002/j-003, grants g-02/g-03). All now list `me`.
 aliases:
+  - /authors/me/
   - /authors/sm-choudhury/
   - /authors/sajid-muhaimin-choudhury/
 ---

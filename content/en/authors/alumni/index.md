@@ -1,5 +1,8 @@
 ---
 title: Alumni
+url: /team/alumni/
+aliases:
+  - /authors/alumni/
 date: 2022-10-24
 
 type: landing

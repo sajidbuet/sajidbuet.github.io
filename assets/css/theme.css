@@ -575,6 +575,7 @@ figcaption, .prose figcaption { margin-top: 0.6rem; font: 400 1rem/1.4 var(--san
 .theses a { display: contents; } .theses img, .theses .no-face { grid-row: 1 / span 4; width: 5.5rem; } .theses b { margin: 0; line-height: 1.25; } .theses span:not(.no-face) { grid-column: 2; margin-top: 0.2rem; }
 .pi h3 a { color: var(--ink); text-decoration-color: transparent; } .pi h3 a:hover { color: var(--blue); text-decoration-color: currentColor; }
 .links { font: 400 1.0625rem/1.5 var(--sans); }
+.with-ico { display: inline-flex; align-items: center; gap: 0.55em; } .ico { flex: none; width: 1.15em; height: 1.15em; } .ico:not([fill]) { fill: currentColor; } .links.icons { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; }
 .who ul li { padding: 0.15rem 0; overflow-wrap: anywhere; }
 .person .main > .prose + h2 { margin-top: 2.75rem; }
 .sec .year > h3 { font: 400 1.5rem/1.2 var(--display); font-variant-numeric: lining-nums; } .sec .year { grid-template-columns: 9rem minmax(0, 1fr); } .sec .year .list { border-top: 0; } .sec .year .list li:first-child { padding-top: 0.2rem; }

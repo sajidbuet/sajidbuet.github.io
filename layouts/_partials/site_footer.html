@@ -19,8 +19,8 @@
     {{ with $c.prospective }}<h3>{{ .title }}</h3><p>{{ .text }}</p>{{ end }}
   </div>
   <div><h3>{{ i18n "profiles" }}</h3><ul>
-    {{- range $profile.links }}{{ $n := partial "theme/link-name" . }}{{ if and (hasPrefix .url "http") $n }}<li><a href="{{ .url }}">{{ $n }}</a></li>{{ end }}{{ end -}}
-    <li><a href="{{ "cv.pdf" | relURL }}">{{ i18n "cv_pdf" }}</a></li></ul></div>
+    {{- range $profile.links }}{{ $n := partial "theme/link-name" . }}{{ if and (hasPrefix .url "http") $n }}<li><a class="with-ico" href="{{ .url }}">{{ partial "theme/link-icon" . }}<span>{{ $n }}</span></a></li>{{ end }}{{ end -}}
+    <li><a class="with-ico" href="{{ "cv.pdf" | relURL }}">{{ partial "theme/link-icon" (dict "icon" "brands/cv") }}<span>{{ i18n "cv_pdf" }}</span></a></li></ul></div>
   <nav aria-label="{{ i18n "footer_links" }}"><h3>{{ i18n "for_visitors" }}</h3><ul>
     {{- range slice (slice "/resources/academic/lor/" "link_lor") (slice "/resources/academic/scientific-typing/" "link_symbols") (slice "/resources/blog/" "link_blog") (slice "/publication/" "link_publications") (slice "/teaching/" "link_courses") (slice "/resources/" "link_resources") (slice "/news/" "link_news") }}
     <li><a href="{{ partial "functions/lang_url" (index . 0) }}">{{ i18n (index . 1) }}</a></li>

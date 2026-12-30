@@ -42,7 +42,7 @@ main:
   - name: Teaching
     url: '/teaching/'
     weight: 50
-  - name: Team
+  - name: Team   # opens /team/, the address set in content/en/authors/_index.md
     url: '/authors/'
     weight: 60
   - name: Resources

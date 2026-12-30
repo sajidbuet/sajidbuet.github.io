@@ -8,10 +8,13 @@ description: "The people of SAJID Lab at BUET EEE — the principal investigator
 # Phase 5: /people/ was a byte-for-byte duplicate of this page apart from one
 # subtitle line. It is removed and preserved as an alias so existing links and
 # any search indexing keep resolving here, which is the canonical Team page.
-# The `authors` taxonomy is deliberately NOT renamed to `team` (IA §16) —
-# renaming the taxonomy key would churn every author URL for a cosmetic gain.
+# The taxonomy is still called `authors`; only the address of this page is
+# /team/. Links in menus and content keep pointing to /authors/: the templates
+# look the page up and write its real address. /authors/ redirects here.
+url: /team/
 aliases:
   - /people/
+  - /authors/
 
 # View.
 #   1 = List

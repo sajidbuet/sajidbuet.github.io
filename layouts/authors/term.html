@@ -31,7 +31,7 @@
   <aside class="side"><div class="who">
     {{- with $avatar }}{{ $i := .Fill "480x480 Center webp q82" }}<img src="{{ $i.RelPermalink }}" width="480" height="480" alt="{{ i18n "portrait_of" (dict "Name" $name) }}">{{ end -}}
     {{ if or $a.links $a.interests }}<div>
-    {{ with $a.links }}<ul>{{ range . }}<li><a href="{{ partial "theme/href" .url }}">{{ if hasPrefix .url "mailto:" }}{{ strings.TrimPrefix "mailto:" .url }}{{ else }}{{ partial "theme/link-name" . }}{{ end }}</a></li>{{ end }}</ul>{{ end }}
+    {{ with $a.links }}<ul>{{ range . }}<li><a class="with-ico" href="{{ partial "theme/href" .url }}">{{ partial "theme/link-icon" . }}<span>{{ if hasPrefix .url "mailto:" }}{{ strings.TrimPrefix "mailto:" .url }}{{ else }}{{ partial "theme/link-name" . }}{{ end }}</span></a></li>{{ end }}</ul>{{ end }}
     </div>{{ end }}</div>
     {{ with or $a.interests .Params.interests }}<dl><div><dt>{{ i18n "interests" }}</dt><dd>{{ range $i, $x := . }}{{ if $i }}, {{ end }}{{ . | strings.TrimSpace }}{{ end }}</dd></div>{{ with $a.languages }}<div><dt>{{ i18n "languages" }}</dt><dd>{{ range $i, $x := . }}{{ if $i }}, {{ end }}{{ .name | default . }}{{ end }}</dd></div>{{ end }}</dl>{{ end }}
   </aside>

@@ -21,6 +21,8 @@
       {{- $on := false -}}
       {{- if and (not (strings.Contains .URL "#")) (not (hasPrefix $url "http")) -}}
         {{- $on = or (eq $here $path) (and (not $isHome) (hasPrefix $here (printf "%s/" $path))) -}}
+        {{- /* a page below this one in the site, whatever its address: /me/ belongs to /team/ */ -}}
+        {{- if not $isHome }}{{ range $.Ancestors }}{{ if and (not .IsHome) (eq (strings.TrimSuffix "/" .RelPermalink) $path) }}{{ $on = true }}{{ end }}{{ end }}{{ end -}}
       {{- end -}}
       {{- if .HasChildren -}}
         <details class="sub"><summary>{{ .Name }}</summary><div>

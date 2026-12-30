@@ -1,0 +1,4 @@
+{{/* The icon of a profile link (`icon` in data/authors), drawn beside its name.
+     The name says where the link goes, so the icon is hidden from screen readers.
+     The CV gets a document: its own icon is the letters CV, which the name repeats. */}}
+{{- with .icon }}{{ partial "functions/get_icon" (dict "name" (cond (eq . "brands/cv") "hero/document-text" .) "attributes" `class="ico" aria-hidden="true" focusable="false"`) }}{{ end -}}
