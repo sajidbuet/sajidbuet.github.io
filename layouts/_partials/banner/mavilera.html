@@ -1,6 +1,7 @@
-{{/* The design editor in five steps, after the animated logo. One picture for a
+{{/* The design editor in five steps. The animated logo stands to its left on a wide
+     screen and opens the scene on a narrow one (css/home.css). One picture for a
      light page and one for a dark page; only the one shown is fetched. */}}
-{{- $src := cond .first "src" "data-src" -}}
+{{- $src := cond .first "src" "data-src" -}}{{- $set := cond .first "srcset" "data-srcset" -}}
 {{- $pic := `<div class="edit" role="img" aria-label="The datapath of a RISC-V processor in the MAVILERA design editor: a multiplexer is added and wired in five steps">` -}}
 {{- range seq 0 5 -}}{{- $k := . -}}
   {{- $pic = print $pic "<div>" -}}
@@ -8,6 +9,6 @@
   {{- $pic = print $pic "</div>" -}}
 {{- end -}}
 {{- $pic = print $pic `</div><p class="step"><b></b> <span></span> <i></i></p><div class="intro">` -}}
-{{- range slice "light" "dark" }}{{ $pic = print $pic (printf `<img class="plays on-%s" loading="lazy" %s="%s" width="1614" height="588" alt="MAVILERA logo, animated">` . $src (partial "banner/pic-url" (printf "mavilera-animated-%s.svg" .))) }}{{ end -}}
+{{- range slice "light" "dark" }}{{ $pic = print $pic (printf `<picture class="on-%s"><source media="(prefers-reduced-motion: reduce)" %s="%s"><img class="plays" loading="lazy" %s="%s" width="1614" height="588" alt="MAVILERA logo, animated"></picture>` . $set (partial "banner/pic-url" (printf "mavilera-still-%s.svg" .)) $src (partial "banner/pic-url" (printf "mavilera-animated-%s.svg" .))) }}{{ end -}}
 {{- $pic = print $pic `</div>` -}}
 {{- partial "banner/frame" (merge . (dict "cls" "editor" "pic" ($pic | safeHTML) "side" "")) -}}

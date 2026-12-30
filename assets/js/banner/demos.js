@@ -258,15 +258,16 @@
     window.qcDemo = { counts: () => n };
   }
 
-  /* 6. MAVILERA: its animated logo, then the design editor of its front page. States,
+  /* 6. MAVILERA: its animated logo and the design editor of its front page. On a wide
+     screen they stand side by side, so the editor starts sooner. States,
      words and timing are the author's (MAVILERA, Apache License 2.0): in each step a
      wire grows to its port, or the part slides in, and then the edited drawing shows. */
   const mav = $('#p-mavilera');
   if (mav) {
     const STEPS = [["Start","The path for jalr is missing: the target adder has no input.","2 errors",{}],["Step 1 of 5","Add a multiplexer in front of the adder.","5 errors · 1 warning",{"add":"M86,62L110,74V118L86,130Z"}],["Step 2 of 5","Wire the PC to input 0.","4 errors · 1 warning",{"wire":"M82,0V54H80V86H86"}],["Step 3 of 5","Wire the register value to input 1.","3 errors · 1 warning",{"wire":"M66,106H86"}],["Step 4 of 5","Wire the output to the adder.","2 errors",{"wire":"M110,96H132"}],["Step 5 of 5","Connect the select signal. The checks find no problems.","No problems",{"wire":"M98,144V124"}]];
-    const INTRO = 2700, STEP = 1900, NS = 'http://www.w3.org/2000/svg', box = $('.edit', mav), pics = [...box.children], bar = $('.step', mav);
+    const wide = matchMedia('(min-width: 60.01rem)'), STEP = 1900, NS = 'http://www.w3.org/2000/svg', box = $('.edit', mav), pics = [...box.children], bar = $('.step', mav);
     const make = (n, a, to) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
-    let t0 = 0, at = -1;
+    let t0 = 0, at = -1, intro = 0;
     const show = (k, pic) => { pics.forEach((e, i) => e.classList.toggle('on', i === pic)); const [w, say, checks] = STEPS[k]; $('b', bar).textContent = w; $('span', bar).textContent = say; $('i', bar).textContent = STEPS[pic][2]; $('i', bar).classList.toggle('ok', pic === 5); };
     const clear = () => $('svg', box)?.remove();
     function frame(t) {
@@ -279,8 +280,8 @@
       if (d.wire) { const l = path.getTotalLength(), q = path.getPointAtLength(l * e); path.style.strokeDasharray = `${l * e} ${l}`; s.lastChild.setAttribute('cx', q.x); s.lastChild.setAttribute('cy', q.y); }
       else path.setAttribute('transform', `translate(${(1 - e) * 330} ${(1 - e) * -20})`);
     }
-    const run = loop(now => { t0 ||= now; const t = now - t0 - INTRO; frame(t); if (t > 6 * STEP) run.off(); });
-    const start = skip => { run.off(); at = -1; t0 = skip ? performance.now() - INTRO : 0; run.on(); };
+    const run = loop(now => { t0 ||= now; const t = now - t0 - intro; frame(t); if (t > 6 * STEP) run.off(); });
+    const start = skip => { run.off(); at = -1; t0 = 0; intro = skip ? 0 : wide.matches ? 800 : 2700; run.on(); };
     show(5, 5);
     $('.pic', mav).addEventListener('click', () => { if (!still) start(true); });
     watch(mav, () => { if (!still) start(false); }, () => { run.off(); clear(); at = -1; show(5, 5); mav.classList.remove('opening'); });

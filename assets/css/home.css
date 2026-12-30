@@ -123,6 +123,11 @@
 .step b, .step i { flex: none; } .step i { margin-left: auto; font-style: normal; color: var(--ed-bad, #ac1f24); text-align: right; } .step i.ok { color: var(--ed-ok, #1c6b3a); }
 .intro { position: absolute; inset: 0; display: grid; place-items: center; background: var(--ed, #dbe8f6); opacity: 0; pointer-events: none; transition: opacity 0.35s; }
 .intro img { max-width: 78%; max-height: 80cqh; width: auto; } .opening .intro { opacity: 1; transition: none; }
+@media (min-width: 60.01rem) {   /* the logo stays, on the left; the circuit is on the right */
+  .editor { grid-template-columns: 30% 64%; justify-content: center; column-gap: 3%; }
+  .editor .intro { position: static; grid-area: 1 / 1; opacity: 1; background: none; pointer-events: auto; } .editor .intro img { width: 100%; max-width: none; max-height: none; height: auto; }
+  .editor .edit { grid-area: 1 / 2; width: min(100%, 179cqh - 5.5rem); } .editor .step { grid-area: 2 / 1 / auto / -1; width: 100cqw; justify-self: center; }
+}
 .auto .picker #t-mavilera[aria-selected="true"]::after { animation-duration: 15s; }
 #board-say { color: var(--on-pic); font: 400 1.0625rem/1.35 var(--sans); }
 .board { width: min(100%, 95cqh); height: auto; font-family: "Segoe UI", Arial, sans-serif; }
