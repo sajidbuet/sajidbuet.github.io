@@ -373,6 +373,16 @@
   translation: "প্রোফাইল"
 - id: email
   translation: "ইমেইল"
+- id: site_linkedin
+  translation: "লিংকডইন"
+- id: site_google_scholar
+  translation: "গুগল স্কলার"
+- id: site_github
+  translation: "গিটহাব"
+- id: site_orcid
+  translation: "অরকিড"
+- id: site_researchgate
+  translation: "রিসার্চগেট"
 - id: cv_pdf
   translation: "সিভি (PDF)"
 - id: for_visitors
@@ -392,7 +402,9 @@
 - id: link_news
   translation: "সংবাদ আর্কাইভ"
 - id: group_of
-  translation: "গবেষণা দলের ওয়েবসাইট:"
+  translation: "<a class=\"whole\" href=\"{{ .URL }}\">{{ .Name }}র গবেষণা দলের ওয়েবসাইট</a>"
+- id: full_stop
+  translation: "।"
 - id: built_with
   translation: "<a href=\"https://hugoblox.com\">HugoBlox</a> দিয়ে তৈরি।"
 - id: search_failed

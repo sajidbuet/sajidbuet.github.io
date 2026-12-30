@@ -26,6 +26,6 @@
     <li><a href="{{ partial "functions/lang_url" (index . 0) }}">{{ i18n (index . 1) }}</a></li>
     {{- end }}</ul></nav>
   <div class="base">{{ partial "theme/buet" (dict "size" 48 "alt" "BUET" "theme" "dark") }}
-    <span>{{ i18n "group_of" }} <a href="{{ partial "functions/lang_url" "/authors/me/" }}">{{ $name }}</a></span>
-    <span class="end">© {{ partial "theme/num" now.Year }} {{ $name }}. {{ i18n "built_with" | safeHTML }}</span></div>
+    <span>{{ i18n "group_of" (dict "Name" $name "URL" (partial "functions/lang_url" "/authors/me/")) | safeHTML }}</span>
+    <span class="end">© {{ partial "theme/num" now.Year }} {{ $name }}{{ i18n "full_stop" }} {{ i18n "built_with" | safeHTML }}</span></div>
 </div></footer>

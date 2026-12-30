@@ -435,6 +435,16 @@
   translation: "Profiles"
 - id: email
   translation: "Email"
+- id: site_linkedin
+  translation: "LinkedIn"
+- id: site_google_scholar
+  translation: "Google Scholar"
+- id: site_github
+  translation: "GitHub"
+- id: site_orcid
+  translation: "ORCID"
+- id: site_researchgate
+  translation: "ResearchGate"
 - id: cv_pdf
   translation: "CV (PDF)"
 - id: for_visitors
@@ -454,7 +464,9 @@
 - id: link_news
   translation: "News archive"
 - id: group_of
-  translation: "Research group website of"
+  translation: "Research group website of <a href=\"{{ .URL }}\">{{ .Name }}</a>"
+- id: full_stop
+  translation: "."
 - id: built_with
   translation: "Built with <a href=\"https://hugoblox.com\">HugoBlox</a>."
 - id: search_failed

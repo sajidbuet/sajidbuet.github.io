@@ -281,30 +281,21 @@ sections:
       spacing:
         padding: ["4rem", 0, "4rem", 0]
 
+  # The same details as in content/en/_index.md: keep the two in step.
   - block: contact-info
     id: contact
     content:
       title: যোগাযোগ
-      subtitle: গবেষণা সহযোগিতা, একাডেমিক যোগাযোগ ও শিক্ষার্থী তত্ত্বাবধান বিষয়ে যোগাযোগ করুন
+      subtitle: গবেষণা সহযোগিতা, একাডেমিক বিষয় ও শিক্ষার্থী তত্ত্বাবধানের জন্য যোগাযোগ করুন।
       visit_title: অফিসে আসুন
       connect_title: অনলাইনে সংযুক্ত থাকুন
       address:
         lines:
-          - ড. সাজিদ মুহাইমিন চৌধুরী
-          - অধ্যাপক
-          - তড়িৎ ও ইলেকট্রনিক প্রকৌশল বিভাগ (EEE)
-          - বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)
           - ইইই ২২২, ইসিই ভবন
-          - বুয়েট, ঢাকেশ্বরী রোড
+          - তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ
+          - বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)
           - ঢাকা ১২০৫, বাংলাদেশ
-      directions:
-        - পালাশী দিক দিয়ে ইসিই ভবনে প্রবেশ করুন
-        - সিঁড়ি দিয়ে ২য় তলায় উঠুন
-        - অফিস: কক্ষ ২২২
-      office_hours:
-        - "শনিবার: সকাল ৯:০০টা - বিকাল ৪:০০টা"
       email: sajid@eee.buet.ac.bd
-      phone: "+88-02-55666000 / Ext 6452"
       social:
         - icon: brands/linkedin
           url: https://linkedin.com/in/sajidmc
@@ -312,13 +303,6 @@ sections:
           url: https://scholar.google.com/citations?user=Fu8Hkb4AAAAJ&hl=en
         - icon: academicons/orcid
           url: https://orcid.org/0000-0002-0216-7125
-      prospective:
-        title: সম্ভাব্য শিক্ষার্থী ও গবেষণা-সহযোগীদের জন্য
-        text: গবেষণা, তত্ত্বাবধান, যৌথ প্রকল্প বা একাডেমিক সহযোগিতা বিষয়ে আগ্রহী শিক্ষার্থী, গবেষক ও সহকর্মীদের যোগাযোগের জন্য স্বাগত জানানো হচ্ছে।
-        button:
-          text: ইমেইল করুন
-          url: mailto:sajid@eee.buet.ac.bd
-      map_url: https://maps.google.com/?q=EEE+222+ECE+Building+BUET+Dhakeshwari+Road+Dhaka+1205+Bangladesh
       show_form: false
     design:
       css_class: "bg-gradient-to-b from-gray-50 to-white dark:from-gray-900 dark:to-gray-800"

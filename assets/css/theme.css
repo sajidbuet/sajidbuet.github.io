@@ -583,7 +583,7 @@ figcaption, .prose figcaption { margin-top: 0.6rem; font: 400 1rem/1.4 var(--san
 
 /* Footer */
 .foot h2 + p { max-width: 26rem; } .foot * + h3 { margin-top: 1.5rem; } .foot > div > *, .foot nav { min-width: 0; }
-.foot .base .end { margin-left: auto; }
+.foot .base .end { margin-left: auto; } .foot .base .whole { font-weight: inherit; } /* the Bangla font has no bold */
 
 /* Search ------------------------------------------------------------------ */
 .search { width: min(46rem, calc(100vw - 2rem)); max-height: min(44rem, 84dvh); margin: 8dvh auto auto; padding: 1.25rem; background: var(--ground); color: var(--ink); border: 1px solid var(--ink-2); overflow: auto; overscroll-behavior: contain; }

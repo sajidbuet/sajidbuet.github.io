@@ -2,6 +2,6 @@
 {{- $n := .label | default "" -}}
 {{- if not $n -}}
   {{- $icon := path.Base (.icon | default "") -}}
-  {{- $n = index (dict "envelope" (i18n "email") "linkedin" "LinkedIn" "google-scholar" "Google Scholar" "github" "GitHub" "orcid" "ORCID" "researchgate" "ResearchGate" "cv" (i18n "cv_pdf") "scopus" "Scopus" "x" "X" "youtube" "YouTube") $icon | default (humanize $icon) -}}
+  {{- $n = index (dict "envelope" (i18n "email") "linkedin" (i18n "site_linkedin") "google-scholar" (i18n "site_google_scholar") "github" (i18n "site_github") "orcid" (i18n "site_orcid") "researchgate" (i18n "site_researchgate") "cv" (i18n "cv_pdf") "scopus" "Scopus" "x" "X" "youtube" "YouTube") $icon | default (humanize $icon) -}}
 {{- end -}}
 {{- return $n -}}
