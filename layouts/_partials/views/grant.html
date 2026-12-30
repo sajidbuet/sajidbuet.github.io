@@ -2,6 +2,6 @@
 {{- $g := .item -}}{{- $p := $g.Params -}}{{- $h := printf "h%d" (.level | default 3) -}}
 <li class="grant"><span>{{ partial "theme/period" (dict "start" $p.start_date "end" $p.end_date) }}</span><div>
   {{ printf "<%s>" $h | safeHTML }}<a href="{{ $p.external_link | default $g.RelPermalink }}">{{ $g.Title }}</a>{{ printf "</%s>" $h | safeHTML }}
-  <span>{{ with $p.grant_name }}{{ . }}{{ end }}{{ with $p.funding_agency }}{{ if $p.grant_name }}, {{ end }}{{ with $p.funding_agency_url }}<a href="{{ . }}">{{ $p.funding_agency }}</a>{{ else }}{{ . }}{{ end }}{{ end }}. {{ with $p.grant_position }}{{ . }}.{{ end }}</span>
-  {{ if $.full }}<span>{{ with $p.start_date }}{{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.end_date }} {{ i18n "to" }} {{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.funding_award_amount }}. {{ i18n "award" }}: {{ . }}{{ end }}</span>{{ end }}
+  <span>{{ with $p.grant_name }}{{ . }}{{ end }}{{ with $p.funding_agency }}{{ if $p.grant_name }}, {{ end }}{{ with $p.funding_agency_url }}<a href="{{ . }}">{{ $p.funding_agency }}</a>{{ else }}{{ . }}{{ end }}{{ end }}{{ i18n "full_stop" }} {{ with $p.grant_position }}{{ . }}{{ i18n "full_stop" }}{{ end }}</span>
+  {{ if $.full }}<span>{{ with $p.start_date }}{{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.end_date }} {{ i18n "to" }} {{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.funding_award_amount }}{{ i18n "full_stop" }} {{ i18n "award" }}: {{ . }}{{ end }}</span>{{ end }}
 </div></li>

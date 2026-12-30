@@ -1,10 +1,11 @@
 {{ define "main" }}
 {{- $p := .Params -}}
-{{- $who := slice }}{{ range $p.authors }}{{ $a := partial "functions/get_author_profile" (dict "slug" (strings.TrimSpace .)) }}{{ $who = $who | append (cond $a.has_data (printf `<a href="%s">%s</a>` (partial "functions/lang_url" (printf "/authors/%s/" $a.slug)) $a.title) .) }}{{ end -}}
+{{- $who := slice }}{{ range $p.authors }}{{ $a := partial "functions/get_author_profile" (dict "slug" (strings.TrimSpace .)) }}{{ $own := index (index site.Data.authors site.Language.Lang | default dict) $a.slug | default dict }}{{ $who = $who | append (cond $a.has_data (printf `<a href="%s">%s</a>` (partial "functions/lang_url" (printf "/authors/%s/" $a.slug)) (or $own.name.display $a.title)) .) }}{{ end -}}
 <article class="page plain" data-pagefind-body>
   <div class="title">{{ partial "breadcrumbs.html" . }}<h1>{{ .Title }}</h1>
     {{ with $p.grant_name }}<p>{{ . }}{{ with $p.funding_agency }}, {{ . }}{{ end }}</p>{{ end }}</div>
   <div class="main"><dl class="facts">
+    {{ with $p.title_en }}<div><dt>{{ i18n "english_title" }}</dt><dd lang="en">{{ . }}</dd></div>{{ end }}
     {{ with $p.grant_position }}<div><dt>{{ i18n "role" }}</dt><dd>{{ . }}</dd></div>{{ end }}
     {{ with $who }}<div><dt>{{ i18n "investigators" }}</dt><dd>{{ delimit . ", " | safeHTML }}</dd></div>{{ end }}
     {{ if or $p.start_date $p.end_date }}<div><dt>{{ i18n "period" }}</dt><dd>{{ with $p.start_date }}{{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}{{ with $p.end_date }} {{ i18n "to" }} {{ partial "theme/date" (dict "d" . "f" "month") }}{{ end }}</dd></div>{{ end }}

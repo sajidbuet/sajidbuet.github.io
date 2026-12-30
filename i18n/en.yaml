@@ -386,6 +386,8 @@
 - id: opens_new_tab
   translation: "opens in a new tab"
 
+- id: english_title
+  translation: "Title in English"
 - id: funding_agency
   translation: "Agency"
 

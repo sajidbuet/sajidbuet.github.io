@@ -661,6 +661,8 @@
   translation: "নথি"
 - id: download
   translation: "ডাউনলোড"
+- id: english_title
+  translation: "ইংরেজি শিরোনাম"
 - id: funding_agency
   translation: "অর্থায়নকারী সংস্থা"
 - id: role

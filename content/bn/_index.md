@@ -95,7 +95,7 @@ sections:
             url: /bn/research/photonics
 
         - name: অ্যান্টেনা ও তড়িৎচৌম্বকীয় সিস্টেম
-          description: উন্নত অ্যান্টেনা সিস্টেম এবং প্রকৌশলকৃত তড়িৎচৌম্বকীয় গঠন উন্নয়ন, যার মধ্যে ফ্র্যাক্টাল অ্যান্টেনা ও রিকনফিগারেবল মেটাসারফেস অন্তর্ভুক্ত।
+          description: উন্নত অ্যান্টেনা সিস্টেম এবং প্রকৌশলকৃত তড়িৎচৌম্বকীয় গঠন উন্নয়ন, যার মধ্যে ফ্র‍্যাক্টাল অ্যান্টেনা ও রিকনফিগারেবল মেটাসারফেস অন্তর্ভুক্ত।
           icon: hero/antenna
           gradient: from-green-400 to-emerald-600
           status: active
@@ -268,7 +268,7 @@ sections:
           image: partners/BRAC_University.svg
           url: https://www.bracu.ac.bd
           external: true
-          description: ব্র্যাক বিশ্ববিদ্যালয়
+          description: ব্র‍্যাক বিশ্ববিদ্যালয়
         - name: United International University
           image: partners/UIU.svg
           url: https://www.uiu.ac.bd

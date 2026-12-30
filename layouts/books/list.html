@@ -17,7 +17,7 @@
 <section class="opened" id="about-{{ $id }}" aria-labelledby="{{ $id }}-name" hidden>
   <div><div><h2 id="{{ $id }}-name">{{ $p.book_title | default .Title }}</h2>{{ with $p.subtitle }}<p class="sub">{{ . }}</p>{{ end }}</div>
     {{ with $p.summary }}<p>{{ . }}</p>{{ end }}
-    {{ with $p.availability }}<p>{{ replace . " · " ". " }}.</p>{{ end }}
+    {{ with $p.availability }}<p>{{ replace . " · " (printf "%s " (i18n "full_stop")) }}{{ i18n "full_stop" }}</p>{{ end }}
     {{ if or $p.book_links .Content }}<div class="row">
       {{- with $p.book_links.read }}<a class="btn" href="{{ . }}">{{ i18n "read_online" }}</a>{{ end -}}
       {{- if .Content }}<a class="btn{{ if $p.book_links.read }} quiet{{ end }}" href="{{ .RelPermalink }}">{{ $p.page_label | default (i18n "book_full") }}</a>{{ end -}}

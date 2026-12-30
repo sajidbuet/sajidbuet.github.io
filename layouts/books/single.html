@@ -8,7 +8,7 @@
   <div class="main">
     {{ with .Content }}<h2>{{ i18n "about_book" }}</h2><div class="prose">{{ . }}</div>{{ end }}
     {{ with .Params.chapters }}<h2>{{ i18n "chapters" }}</h2>
-    <ol class="chapters">{{ range $i, $t := . }}<li><i aria-hidden="true">{{ add $i 1 }}</i>{{ with $.Params.chapter_url }}<a href="{{ printf . (add $i 1) }}">{{ $t }}</a>{{ else }}<span>{{ $t }}</span>{{ end }}</li>{{ end }}</ol>{{ end }}
+    <ol class="chapters">{{ range $i, $t := . }}<li><i aria-hidden="true">{{ partial "theme/num" (add $i 1) }}</i>{{ with $.Params.chapter_url }}<a href="{{ printf . (add $i 1) }}">{{ $t }}</a>{{ else }}<span>{{ $t }}</span>{{ end }}</li>{{ end }}</ol>{{ end }}
     {{ with .Params.citation }}<h2 id="cite">{{ i18n "cite_book" }}</h2>
     <div class="cite"><p id="citation">{{ . | markdownify }}</p><div class="row"><button type="button" class="btn quiet" data-copy="citation">{{ i18n "copy_citation" }}</button>
       {{- with $.Params.publication_page }}{{ with site.GetPage . }}<a class="btn quiet" href="{{ .RelPermalink }}#bibtex">{{ i18n "bibtex_record" }}</a>{{ end }}{{ end }}</div></div>{{ end }}

@@ -4,7 +4,7 @@
 <section class="book"{{ with .id }} id="{{ . }}"{{ end }}><div class="book-in">
 <div class="book-text">
   <div>{{ if $detail }}{{ partial "breadcrumbs.html" $b }}{{ end }}{{ printf "<%s>" $h | safeHTML }}{{ if not $detail }}<a href="{{ $b.RelPermalink }}">{{ end }}{{ $p.book_title | default $b.Title }}{{ if not $detail }}</a>{{ end }}{{ printf "</%s>" $h | safeHTML }}{{ with $p.subtitle }}<p class="sub">{{ . }}</p>{{ end }}</div>
-  {{ $names := slice }}{{ range $p.authors }}{{ $a := partial "functions/get_author_profile" (dict "slug" .) }}{{ $names = $names | append (replaceRE `^(Dr|Prof)\. ` "" $a.title) }}{{ end }}
+  {{ $names := slice }}{{ range $p.authors }}{{ $a := partial "functions/get_author_profile" (dict "slug" .) }}{{ $own := index (index site.Data.authors site.Language.Lang | default dict) $a.slug | default dict }}{{ $names = $names | append (replaceRE `^(Dr|Prof|ড)\. ` "" (or $own.name.display $a.title)) }}{{ end }}
   {{ if $detail }}{{ with $names }}<p>{{ delimit . ", " }}</p>{{ end }}{{ end }}
   {{ with $p.summary }}<p>{{ . }}</p>{{ end }}
   {{ with $p.highlights }}<ul>{{ range . }}<li>{{ . }}</li>{{ end }}</ul>{{ end }}
@@ -14,7 +14,7 @@
     {{- with $p.book_links.sample }}<a class="btn quiet" href="{{ . }}">{{ i18n "sample_chapter" }}</a>{{ end -}}
     {{- if $detail }}{{ with $p.book_links.website }}<a class="btn quiet" href="{{ . }}">{{ i18n "book_website" }}</a>{{ end }}{{ else }}<a class="btn quiet" href="{{ $b.RelPermalink }}">{{ i18n "about_book" }}</a>{{ end -}}
   </div>
-  {{ with $p.availability }}<p>{{ replace . " · " ". " }}.</p>{{ end }}
+  {{ with $p.availability }}<p>{{ replace . " · " (printf "%s " (i18n "full_stop")) }}{{ i18n "full_stop" }}</p>{{ end }}
 </div>
 {{ with $b.Resources.GetMatch ($p.cover | default "cover.*") }}
   {{ $s := .Resize "480x webp q82" }}{{ $l := .Resize "860x webp q82" }}
