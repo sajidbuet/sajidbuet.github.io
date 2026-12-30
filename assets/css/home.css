@@ -226,3 +226,7 @@
 @media (max-width: 44rem) { .duo-pic { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); } .patch { display: contents; } .patch svg { max-height: none; height: 100%; padding: 0.5rem 0.75rem; } .patch text { display: none; } .patch-ctl { grid-column: 1 / -1; width: auto; padding: 0.5rem 1.25rem 0.6rem; border-top: 1px solid #1d3a5e; } .patch-ctl p { min-height: 2.6em; font: 400 0.9375rem/1.3 var(--sans); } .patch-ctl b { font: 400 1rem/1.3 var(--sans); } }
 /* Bengali letters are smaller at the same size, and the words by the lamps are longer */
 :lang(bn) .patch text { font-size: 18px; } :lang(bn) .adder text { font-size: 20px; } :lang(bn) .adder text:nth-last-of-type(-n+2) { text-anchor: end; transform: translateX(42px); }
+/* The Bengali header names the department and the university in full, on two lines */
+:lang(bn) .dept-link { line-height: 1.3; }
+@media (max-width: 44rem) { :lang(bn) .dept-link { max-width: 9.25rem; font-size: 0.9375rem; gap: 0.5rem; } }   /* as wide as the logo that takes its place */
+@media (max-width: 23rem) { :lang(bn) .dept-link { max-width: 7.75rem; font-size: 0.8125rem; gap: 0.35rem; } :lang(bn) .dept-link img { width: 1.75rem; } }

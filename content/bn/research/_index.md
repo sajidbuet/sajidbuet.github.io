@@ -96,7 +96,7 @@ sections:
     content:
       title: সহযোগী প্রতিষ্ঠান
       logos:
-        - name: বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)
+        - name: বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়
           image: partners/BUET_LOGO.svg
           url: https://eee.buet.ac.bd
         - name: পার্ডু বিশ্ববিদ্যালয়

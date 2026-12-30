@@ -342,7 +342,7 @@
 # Meta descriptions (layouts/_partials/functions/page_description.html).
 
 - id: desc_lab
-  translation: "সাজিদ ল্যাব, তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ, বুয়েট"
+  translation: "সাজিদ ল্যাব, তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ, বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়"
 
 - id: desc_authors
   translation: "লেখক:"
@@ -358,7 +358,7 @@
 
 # Redesign 2027: page furniture of the new templates
 - id: dept_name_html
-  translation: "<span class=\"inst-long\">তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ, </span>বুয়েট"
+  translation: "<span class=\"inst-long\">তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ<br></span>বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়"
 - id: appearance_hint
   translation: "হালকা বা গাঢ়"
 - id: contact

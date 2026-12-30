@@ -9,7 +9,7 @@ end_date: '2022-01-01'
 grant_name: 'মৌলিক গবেষণা অনুদান'
 grant_position: 'প্রধান গবেষক'
 funding_award_amount: '১,০০,০০০ টাকা'
-funding_agency: 'সেন্টার ফর অ্যাডভান্সড স্টাডি অ্যান্ড রিসার্চ (CASR), বুয়েট'
+funding_agency: 'সেন্টার ফর অ্যাডভান্সড স্টাডি অ্যান্ড রিসার্চ (CASR), বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়'
 funding_agency_address: 'ঢাকা, বাংলাদেশ'
 funding_agency_url: 'https://casrproposal.buet.ac.bd'
 type: grant

@@ -258,7 +258,7 @@ sections:
           image: partners/BUET_LOGO.svg
           url: https://eee.buet.ac.bd
           external: true
-          description: বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)
+          description: বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়
         - name: Purdue University
           image: partners/Purdue_University.svg
           url: https://www.purdue.edu
@@ -293,7 +293,7 @@ sections:
         lines:
           - কক্ষ ২২২, ইসিই ভবন
           - তড়িৎ ও ইলেকট্রনিক কৌশল বিভাগ
-          - বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয় (বুয়েট)
+          - বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়
           - ঢাকা ১২০৫, বাংলাদেশ
       email: sajid@eee.buet.ac.bd
       social:

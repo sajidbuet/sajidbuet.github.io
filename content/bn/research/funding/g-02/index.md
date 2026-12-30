@@ -9,7 +9,7 @@ end_date: '2024-01-01'
 grant_name: 'মৌলিক গবেষণা অনুদান'
 grant_position: 'প্রধান গবেষক'
 funding_award_amount: '৭,০০,০০০ টাকা'
-funding_agency: 'রিসার্চ অ্যান্ড ইনোভেশন সেন্টার ফর সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (RISE), বুয়েট'
+funding_agency: 'রিসার্চ অ্যান্ড ইনোভেশন সেন্টার ফর সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং (RISE), বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়'
 funding_agency_address: 'ঢাকা, বাংলাদেশ'
 funding_agency_url: 'https://rise.buet.ac.bd'
 type: grant

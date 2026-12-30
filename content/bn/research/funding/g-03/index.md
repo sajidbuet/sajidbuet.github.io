@@ -9,7 +9,7 @@ end_date: '2025-10-01'
 grant_name: 'অভ্যন্তরীণ গবেষণা অনুদান'
 grant_position: 'প্রধান গবেষক'
 funding_award_amount: '১৪,০০,০০০ টাকা'
-funding_agency: 'বুয়েট'
+funding_agency: 'বাংলাদেশ প্রকৌশল বিশ্ববিদ্যালয়'
 funding_agency_address: 'ঢাকা, বাংলাদেশ'
 funding_agency_url: 'https://www.buet.ac.bd'
 type: grant
