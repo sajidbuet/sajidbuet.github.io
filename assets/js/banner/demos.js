@@ -84,7 +84,10 @@
      a (1/cm) and n of silicon at 300 K: Green, tabulated by PVEducation. Photon
      numbers follow a 5778 K black body between 400 and 1100 nm. Every absorbed photon
      frees one electron, so the current in the wire is proportional to the share absorbed.
-     The silicon is drawn taller as it gets thicker, on a logarithmic scale. */
+     The silicon is drawn taller as it gets thicker, on a logarithmic scale.
+     A photon is drawn as a wave packet, a wave inside an envelope that rises and falls.
+     Ripples are in proportion to the wavelength. In silicon the packet is slower and
+     shorter by SLOW; the true factor is n, 3.5 to 5.6, too small to see here. */
   const sun = $('#p-solar');
   if (sun) {
     const cv = $('canvas', sun), g = cv.getContext('2d'), thick = $('#thick'), out = $('#caught'), tOut = $('#thick-out');
@@ -93,13 +96,15 @@
     const absorb = (k, um, tex) => { const [, a, n] = SI[k], d = um * 1e-4; return tex ? a / (a + 1 / (4 * n * n * d)) : 1 - Math.exp(-2 * a * d); };
     const share = (um, tex) => SI.reduce((s, _, k) => s + light[k] * absorb(k, um, tex), 0) / total;
     const RGB = ['142 92 255', '84 120 255', '60 214 230', '120 235 90', '255 196 64', '255 104 60', '244 60 56', '214 48 56', '190 44 56', '172 42 56', '156 40 54', '142 38 52', '130 36 50', '120 34 48', '112 32 46'];
-    let um = 2, tex = false, W = 0, H, x0, x1, y0, y1, dx, dy, fingers = [], teeth, ph = [], hits = [], free = [], flow = 0, drawnUm = um, shown = SI.map((_, k) => absorb(k, um, tex)), last = 0, due = 0;
+    const GLOW = RGB.map((c, k) => `rgb(${c.split(' ').map(v => Math.round(+v + (255 - v) * (k < 7 ? 0.2 : 0.4))).join(' ')})`);      // a little lighter, to show on the dark silicon
+    const SLOW = 1.5, LONG = 68, FADE = 200;            // packet length in air and the distance over which escaped light fades, in px
+    let um = 2, tex = false, size1 = 1, W = 0, H, x0, x1, y0, y1, dx, dy, fingers = [], teeth, ph = [], hits = [], free = [], flow = 0, drawnUm = um, shown = SI.map((_, k) => absorb(k, um, tex)), last = 0, due = 0;
     const pick = () => { let r = Math.random() * total, k = 0; while (k < 14 && (r -= light[k]) > 0) k++; return k; };
     const scatter = () => { const c = Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI; return [Math.sqrt(1 - c * c) * Math.cos(a), Math.max(c, 0.04)]; };
-    const spawn = x => { for (const f of fingers) if (Math.abs(x - f) < 5) x = f + (x < f ? -5 : 5); ph.push({ k: pick(), x, y: -Math.random() * 40, dx: 0, dy: 1, left: Infinity, trail: [] }); };
+    const spawn = x => { for (const f of fingers) if (Math.abs(x - f) < 5) x = f + (x < f ? -5 : 5); ph.push({ k: pick(), x, y: -Math.random() * 40, dx: 0, dy: 1, left: Infinity, t: 0, out: 0, trail: [] }); const p = ph[ph.length - 1]; p.trail.push([x, p.y - LONG, -LONG], [x, p.y, 0]); };
     function size() {
       W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
-      x0 = Math.max(34, W * 0.06); x1 = W * 0.5; dx = W * 0.045; dy = H * 0.085; y1 = H * 0.86; ph = []; hits = []; free = [];
+      x0 = Math.max(34, W * 0.06); x1 = W * 0.5; dx = W * 0.045; dy = H * 0.085; y1 = H * 0.86; ph = []; hits = []; free = []; size1 = W < 560 ? 0.72 : 1;
       const pitch = (x1 - x0) / 5; fingers = [0, 1, 2, 3, 4].map(i => x0 + (i + 0.5) * pitch); teeth = 5 * (pitch > 50 ? 4 : 2);
       y0 = surface(); drawnUm = um;
     }
@@ -107,21 +112,21 @@
     // A new thickness moves the surface; light already inside keeps its place in the silicon
     function regrow() {
       const old = y1 - y0, now = y1 - surface(), f = now / old; y0 = y1 - now;
-      for (const p of ph) { p.trail = []; if (p.left < Infinity) { p.y = y1 - (y1 - p.y) * f; p.left *= f * drawnUm / um; } else p.y = Math.min(p.y, y0 - 1); }
+      for (const p of ph) { for (const q of p.trail) q[1] = q[1] > y1 - old - 0.01 && p.left < Infinity ? y1 - (y1 - q[1]) * f : Math.min(q[1], y0 - 1); if (p.left < Infinity) { p.y = y1 - (y1 - p.y) * f; p.left *= f * drawnUm / um; } else p.y = Math.min(p.y, y0 - 1); }
       for (const e of [...hits, ...free]) e.y = y1 - (y1 - e.y) * f;
       drawnUm = um;
     }
-    // One photon moves s pixels. The silicon is y1 - y0 pixels high.
+    // The front of one photon moves on by s, in pixels of air. The silicon is y1 - y0 pixels high.
     function move(p, s) {
       while (s > 0 && !p.gone) {
-        const inside = p.left < Infinity, edge = p.dy > 0 ? (inside ? y1 : y0) : (inside ? y0 : -30);
+        const inside = p.left < Infinity, edge = p.dy > 0 ? (inside ? y1 : y0) : (inside ? y0 : -LONG - 10), slow = inside ? SLOW : 1;
         // travel is measured in the plane of the picture; the free path is counted along the ray in depth
-        const toEdge = Math.abs((edge - p.y) / p.dy), go = Math.min(s, toEdge, p.left);
-        p.x += p.dx * go; p.y += p.dy * go; s -= go; if (inside) p.left -= go;
-        if (p.x < x0 + 4) { p.x = 2 * (x0 + 4) - p.x; p.dx = Math.abs(p.dx); } if (p.x > x1 - 4) { p.x = 2 * (x1 - 4) - p.x; p.dx = -Math.abs(p.dx); }
-        p.trail.push([p.x, p.y]); if (p.trail.length > 9) p.trail.shift();
+        const toEdge = Math.abs((edge - p.y) / p.dy), go = Math.min(s / slow, toEdge, p.left);
+        p.x += p.dx * go; p.y += p.dy * go; s -= go * slow; p.t += go * slow; if (inside) p.left -= go; else if (p.dy < 0 && (p.out += go) > FADE) p.gone = true;
+        if (inside && p.x < x0 + 4) { p.x = 2 * (x0 + 4) - p.x; p.dx = Math.abs(p.dx); } if (inside && p.x > x1 - 4) { p.x = 2 * (x1 - 4) - p.x; p.dx = -Math.abs(p.dx); }
+        p.trail.push([p.x, p.y, p.t]); while (p.trail.length > 2 && p.trail[1][2] < p.t - LONG) p.trail.shift();
         if (inside && p.left <= 1e-6) { p.gone = true; hits.push({ x: p.x, y: p.y, k: p.k, t: 1 }); free.push({ x: p.x, y: p.y }); }
-        else if (go === toEdge) {
+        else if (go === toEdge && !p.gone) {
           if (!inside && p.dy > 0) { p.left = -Math.log(Math.random()) / (SI[p.k][1] * um * 1e-4) * (y1 - y0); if (tex) [p.dx, p.dy] = scatter(); }
           else if (!inside) p.gone = true;
           else if (p.dy > 0) p.dy = -p.dy;
@@ -131,12 +136,23 @@
       }
     }
     function advance(dt) {
-      for (due += dt * 26; due > 1; due--) if (ph.length < 130) spawn(x0 + 8 + Math.random() * (x1 - x0 - 16));
+      for (due += dt * 15; due > 1; due--) if (ph.length < 60) spawn(x0 + 8 + Math.random() * (x1 - x0 - 16));
       for (const p of ph) move(p, dt * 330);
       ph = ph.filter(p => !p.gone); for (const h of hits) h.t -= dt * 2.2; hits = hits.filter(h => h.t > 0);
       for (const e of free) { const f = fingers.reduce((a, b) => Math.abs(b - e.x) < Math.abs(a - e.x) ? b : a), s = Math.min(1, dt * 130 / Math.max(e.y - y0, 1)); e.x += (f - e.x) * s; e.y -= dt * 130; }
       free = free.filter(e => e.y > y0 - 2); flow += dt * 110 * share(um, tex);
       SI.forEach((_, k) => { shown[k] += (absorb(k, um, tex) - shown[k]) * Math.min(1, dt * 7); });
+    }
+    // The packet lies along the path its front has taken, so it bends where the light turned
+    function packet(p) {
+      const long = LONG * size1, wave = SI[p.k][0] * 0.02 * size1; let i = p.trail.length - 1; g.beginPath();
+      for (let d = 0; d <= long; d += 1.2) {
+        while (i > 1 && p.trail[i - 1][2] > p.t - d) i--;
+        const [ax, ay, at] = p.trail[i - 1], [bx, by, bt] = p.trail[i], f = bt > at ? (p.t - d - at) / (bt - at) : 1, l = Math.hypot(bx - ax, by - ay) || 1;
+        const a = 9.5 * size1 * Math.sin(Math.PI * d / long) ** 1.6 * Math.sin(2 * Math.PI * (d - long / 2) / wave + Math.PI / 2), x = ax + (bx - ax) * f - (by - ay) / l * a, y = ay + (by - ay) * f + (bx - ax) / l * a;
+        d ? g.lineTo(x, y) : g.moveTo(x, y);
+      }
+      g.globalAlpha = Math.max(0, 1 - p.out / FADE); g.lineWidth = 4; g.strokeStyle = 'rgb(5 22 45 / 0.45)'; g.stroke(); g.lineWidth = 2; g.strokeStyle = GLOW[p.k]; g.stroke(); g.globalAlpha = 1;
     }
     function draw() {
       if (!W) return;
@@ -164,8 +180,7 @@
       // Metal lines on the upper face: five fingers and the bar that joins them
       const up = tex ? 13 : 3; for (const f of fingers) { face('#c3cedb', top(f - 2.5, 0, up), top(f - 2.5, 1, up), top(f + 2.5, 1, up), top(f + 2.5, 0, up)); }
       face('#eef2f7', top(x0 + 3, 0.4, up), top(x0 + 3, 0.62, up), top(x1 - 3, 0.62, up), top(x1 - 3, 0.4, up));
-      g.lineCap = 'round'; g.lineWidth = 2.5;
-      for (const p of ph) for (let i = 1; i < p.trail.length; i++) { g.strokeStyle = `rgb(${RGB[p.k]} / ${(i / p.trail.length).toFixed(2)})`; g.beginPath(); g.moveTo(...p.trail[i - 1]); g.lineTo(...p.trail[i]); g.stroke(); }
+      g.lineCap = g.lineJoin = 'round'; for (const p of ph) packet(p);
       for (const h of hits) { g.fillStyle = `rgb(255 220 120 / ${h.t.toFixed(2)})`; g.beginPath(); g.arc(h.x, h.y, 2 + 5 * h.t, 0, 7); g.fill(); }
       const dot = (x, y) => { g.fillStyle = '#ffe9a8'; g.beginPath(); g.arc(x, y, 2.6, 0, 7); g.fill(); };
       for (const e of free) dot(e.x, e.y);
@@ -193,11 +208,11 @@
     const set = () => { um = 10 ** +thick.value; if (W) regrow(); tOut.textContent = `${um < 10 ? um.toFixed(1) : Math.round(um)} \u00b5m`; thick.setAttribute('aria-valuetext', tOut.textContent.replace('\u00b5m', 'micrometres')); out.textContent = Math.round(100 * share(um, tex)) + '%'; settle(); };
     thick.addEventListener('input', set);
     sun.addEventListener('change', e => { if (e.target.name === 'face') { tex = e.target.value === 'textured'; set(); } });
-    cv.addEventListener('pointerdown', e => { const x = e.clientX - cv.getBoundingClientRect().left; if (x < x1 + dx) for (let i = 0; i < 16; i++) spawn(Math.max(x0 + 8, Math.min(x1 - 8, x + (Math.random() - 0.5) * 50))); });
+    cv.addEventListener('pointerdown', e => { const x = e.clientX - cv.getBoundingClientRect().left; if (x < x1 + dx) for (let i = 0; i < 8; i++) spawn(Math.max(x0 + 8, Math.min(x1 - 8, x + (Math.random() - 0.5) * 50))); });
     set(); new ResizeObserver(() => { if (!sun.hidden) { size(); set(); draw(); } }).observe(cv);
     watch(sun, () => { size(); set(); draw(); if (!still) run.on(); }, () => { run.off(); last = 0; });
     // For checking the drawn photons against the formula
-    window.solarModel = { absorb, share, trial: (k, d, t, n) => { const keep = [um, tex]; um = d; tex = t; let hit = 0; for (let i = 0; i < n; i++) { const p = { k, x: (x0 + x1) / 2, y: y0 - 1, dx: 0, dy: 1, left: Infinity, trail: [] }, h = hits.length; move(p, 1e7); hit += hits.length - h; } [um, tex] = keep; hits = []; free = []; return hit / n; } };
+    window.solarModel = { absorb, share, trial: (k, d, t, n) => { const keep = [um, tex]; um = d; tex = t; let hit = 0; for (let i = 0; i < n; i++) { const p = { k, x: (x0 + x1) / 2, y: y0 - 1, dx: 0, dy: 1, left: Infinity, t: 0, out: 0, trail: [] }, h = hits.length; move(p, 1e7); hit += hits.length - h; } [um, tex] = keep; hits = []; free = []; return hit / n; } };
   }
 
   /* 3. Phased array: isotropic elements half a wavelength apart, each delayed so
