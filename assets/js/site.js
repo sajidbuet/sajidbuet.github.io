@@ -145,6 +145,7 @@ if (box) {
   document.addEventListener('click', e => { const t = e.target.closest('[data-search-toggle]'); if (t) { e.preventDefault(); open(t.dataset.searchQuery); } });
   addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
   let wait = 0; q.addEventListener('input', () => { clearTimeout(wait); wait = setTimeout(run, 150); });
+  q.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); box.close(); } });   // otherwise the first press only empties the field
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('#search-list a')) box.close(); });
   box.addEventListener('keydown', e => {
     const links = $$('a', out), k = links.indexOf(document.activeElement);

@@ -399,6 +399,8 @@ main > .book:last-child { margin-bottom: var(--band); }
 .prose blockquote > * + * { margin-top: 0.75rem; }
 .prose [style*="color:red"], .prose [style*="color: red"], .prose [color="red"] { color: var(--red) !important; }
 :root.dark .prose img { background: #fff; }   /* logos and drawings made for white paper */
+.prose td img[src*="_white."], :root.dark .prose td img[src*="_white."] { background: #16324f; }
+.prose :is(table, td, th)[style*="border"] { border-color: var(--rule) !important; }
 .prose hr { border: 0; border-top: 1px solid var(--rule); margin: 2.5rem 0; }
 .prose dt { font-weight: 600; } .prose dd { margin: 0 0 0.75rem 1.2rem; }
 .prose iframe { display: block; width: 100%; max-width: 100%; border: 1px solid var(--rule); background: #fff; }

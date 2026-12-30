@@ -641,6 +641,10 @@
   translation:
     one: "{{ .N }} project"
     other: "{{ .N }} projects"
+- id: n_publications
+  translation:
+    one: "{{ .N }} publication"
+    other: "{{ .N }} publications"
 - id: n_pages
   translation:
     one: "{{ .N }} page"

@@ -8,7 +8,7 @@
 {{- $title := .Title -}}
 {{- $count := "" -}}
 {{- if eq .Kind "term" -}}
-  {{- $side = "" -}}{{- $count = i18n "n_pages" (dict "count" (len .Pages) "N" (partial "theme/num" (len .Pages))) -}}
+  {{- $side = "" -}}{{- $count = i18n (cond (eq (len (where .Pages "Section" "publication")) (len .Pages)) "n_publications" "n_pages") (dict "count" (len .Pages) "N" (partial "theme/num" (len .Pages))) -}}
   {{- $title = cond (eq .Data.Plural "publication_types") (partial "theme/tr" (dict "k" "pub" "v" .Data.Term)) (partial "theme/tr" (dict "k" "area" "v" .Data.Term "or" .Title)) -}}
 {{- end -}}
 <div class="page{{ if not $side }} plain{{ end }}">
