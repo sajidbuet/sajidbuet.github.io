@@ -48,7 +48,7 @@ function along(pts,s){                                    /* the point at the di
 }
 const WIRE=[[0,587],[62,587],[105,630],[318,630],[358,590],[358,515],[327,479]];
 function frontType(){
- return t(31,75,'Quantum Computing',43,C,900,'start',-1.2)+t(32,117,'An Electrical Engineering Approach',26,M,700,'start',-.45)+t(33,680,'Sajid Muhaimin Choudhury',23,C,700,'start',-.35)
+ return t(31,75,'Quantum Computing',43,C,900,'start',-1.2)+t(32,117,'An Electrical Engineering Approach',26,M,700,'start',-.45)+t(33,143,'FIRST EDITION',13,G,700,'start',2)+t(33,680,'Sajid Muhaimin Choudhury',23,C,700,'start',-.35)
 }
 let DEG=90,NAME='π/2',STREAM=null;                        /* the phase and its name; many photons: {q, heat} */
 function single(time,outcome){
@@ -117,7 +117,7 @@ function single(time,outcome){
  dial+=p('M39 0 A39 39 0 '+(degree>180?1:0)+' 0 '+[f(39*cos(Math.min(degree,359.9)*PI/180)),f(-39*sin(Math.min(degree,359.9)*PI/180))],G,2.5)+rot(-degree,ln(0,0,41,0,G,2.6)+p('M35 -4L44 0L35 4Z',G,1,G))+dot(0,0,4,G);
  dial+=cent(0,30,degree<1?'0':degree<DEG?Math.round(degree)+'°':NAME,19,C,700);
  a+=rot(-27,dial);
- return at(244,401,rot(27,a))+pulse('M0 587H62L105 630H318L358 590V515L327 479',524,(time-1.56)/.78)+(time>1.56&&time<2.38?(([X,Y])=>halo(X,Y,44,'au',.95)+halo(X,Y,16,'hot',1))(along(WIRE,524*clamp(1.05*(time-1.56)/.78))):'')
+ return at(244,401,rot(27,a))+pulse('M-8 587H62L105 630H318L358 590V515L327 479',532,(time-1.56)/.78)+(time>1.56&&time<2.38?(([X,Y])=>halo(X,Y,44,'au',.95)+halo(X,Y,16,'hot',1))(along(WIRE,524*clamp(1.05*(time-1.56)/.78))):'')
 }
 function mark(){
  return [-1,1].map(i=>p('M0 -18 C0 -9 '+i*15+' -11 '+i*15+' 0 S0 10 0 18',i<0?M:G,3)).join('')+ln(-6,0,6,0,G,2)+dot(0,18,3,C)+dot(0,-18,3,C)
@@ -176,8 +176,9 @@ return { END, next, p1, name, many, wrap(time, outcome, deg, name, stream) {
  DEG = deg; NAME = name; STREAM = stream || null;
  const fold='<defs><linearGradient id="cf-fold"><stop stop-color="'+P['04191b']+'"/><stop offset=".17" stop-color="'+P['0c403b']+'"/><stop offset=".8" stop-color="'+P['083732']+'"/><stop offset="1" stop-color="'+P['031c1c']+'"/></linearGradient></defs>';
  return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1092 730">'+defs()+fold+box(516,0,60,730,'url(#cf-fold)')+back(time,outcome)+at(576,0,box(0,0,516,730,'url(#cf-field)')+frontType()+single(time,outcome))+'</svg>').replaceAll('cf-','cw-');
-}, frame(time, outcome, deg, name, stream) {
+}, /* the front as printed on the hardcover: 7.197 x 10.236 in, the drawing 8 units away from the hinge */
+frame(time, outcome, deg, name, stream) {
  DEG = deg; NAME = name; STREAM = stream || null;
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 516 730" preserveAspectRatio="none">'+defs()+box(0,0,516,730,'url(#cf-field)')+frontType()+single(time,outcome)+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 0 513.24 730" preserveAspectRatio="none">'+defs()+box(-8,0,20,730,P['052927'])+box(0,0,516,730,'url(#cf-field)')+frontType()+single(time,outcome)+'</svg>';
 } };
 }());

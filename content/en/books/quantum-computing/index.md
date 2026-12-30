@@ -34,7 +34,7 @@ aliases:
   - /teaching/notes/quantum-computing/
 
 # How it stands on the shelf of the Books page (see digital-electronics).
-shelf: { spine: spine-quantum.webp, ratio: 0.7068, depth: 0.1163 }
+shelf: { spine: spine-quantum.webp, ratio: 0.7031, depth: 0.1829 }
 
 # When it is out, add the other book_links, facts, chapters and citation as in
 # digital-electronics/index.md, and the text about the book below this block.

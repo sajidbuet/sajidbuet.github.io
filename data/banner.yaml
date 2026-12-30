@@ -101,8 +101,8 @@ groups:
         ground: indigo
         soon: true
         book:
-          ratio: 0.7068
-          depth: 0.1163
+          ratio: 0.7031
+          depth: 0.1829
           spine: spine-quantum.webp
           drawn: qc-cover               # the cover is drawn by js/banner/qc-cover.js
           alt: 'Cover of Quantum Computing: An Electrical Engineering Approach, animated: a photon crosses a chip by two paths and one of two detectors clicks'
