@@ -1,0 +1,143 @@
+# The strip of figures, books and software on the front page.
+#
+# The strip and its panels are built from this list, in this order. To add one,
+# add an item. To hide one, set `hide: true`.
+#
+#   id      short name, unique; the interactive figures are found by it
+#   kind    which template draws it (layouts/_partials/banner/<kind>.html)
+#           lens, edge, solar, array   the interactive figures
+#           book                       a book that turns; see the two below
+#           mavilera, similera         the software tours
+#           picture                    one image: set `image` and `ground`
+#   icon    an image in assets/media/banner/, or `line: <name>` for a drawn icon
+#   name    the label in the strip
+#   title, text   the caption under the figure
+#   papers  folders in content/<language>/publication/; the caption links to them
+#   links   buttons beside the caption; the first one is filled
+#
+# Any text can be one string for all languages, or one per language:
+#   name: { en: Flat lens, bn: ... }
+# Until Bengali texts are given, the Bengali front page shows the English ones.
+#
+# To add a book: put its cover and spine in assets/media/banner/ and copy the
+# `books` item. `ratio` is the cover's width / height and `depth` is the spine's
+# width / the cover's width. Leave out `bench` and list `points` to show text
+# beside the book instead of a demonstration. `soon: true` adds "Coming soon".
+
+groups:
+  - name: Try our research
+    items:
+      - id: lens
+        kind: lens
+        line: lens
+        name: Flat lens
+        text: 'Light passing through a flat lens and meeting at <output for="focal">120 µm</output>. Drag to move the focus. This is an ideal lens computed in your browser, with the 1.55 µm wavelength drawn 2.5 times longer.'
+        papers:
+          - { id: j-028, before: a, name: tunable metalens }
+          - { id: j-022, before: a, name: 2 µm metalens }
+          - { id: c-018, before: a, name: two-wavelength metalens }
+          - { id: j-019, before: a, name: switchable metasurface }
+
+      - id: edge
+        kind: edge
+        line: edge
+        name: One-way light
+        title: Light that goes round corners
+        text: At the edge of a topological structure, light runs one way and passes obstacles instead of bouncing back. Drag to cut pieces out. This is a textbook lattice model, not one of our devices.
+        papers:
+          - { id: j-021, before: a, name: topological demultiplexer }
+          - { id: c-027, name: fluorescence endoscopy }
+          - { id: x-01, name: cancer cell detection }
+
+      - id: solar
+        kind: solar
+        line: solar
+        name: Solar cell
+        title: Keeping sunlight inside thin silicon
+        text: Thin silicon stops blue light but lets red and infrared escape. A textured surface sends light sideways, so more is absorbed. An ideal model with measured silicon data.
+        papers:
+          - { id: j-024, name: thin-film cells with nanostructures }
+          - { id: c-019, name: silver nanostructures for thin silicon }
+
+      - id: array
+        kind: array
+        line: array
+        name: Antennas
+        title: Steering beams and shaping antennas
+        text: 'Delaying each antenna in turn tilts the beam: point at it or use the slider. The hexaflake patch antenna is from Prof. Choudhury’s MSc thesis: each level swaps every hexagon for seven smaller ones.'
+        papers:
+          - { id: c-009, before: a, name: hexaflake fractal patch }
+          - { id: j-004, before: a, name: hexagonal patch }
+          - { id: j-002, before: a, name: dual-band patch }
+          - { id: j-003, name: phased arrays }
+
+  - name: Read and use
+    items:
+      - id: books
+        kind: book
+        icon: icon-book.svg
+        name: Digital Electronics
+        title: 'Digital Electronics: From Logic to Architecture'
+        text: From how voltages become bits to a small computer traced one clock cycle at a time. The digital edition is free.
+        ground: book-ground
+        book:
+          ratio: 0.703
+          depth: 0.205
+          spine: spine-digital.webp
+          cover: book.webp
+          motion: book-animated.svg     # plays when the book is opened or clicked
+          alt: 'Cover of Digital Electronics: From Logic to Architecture'
+        bench: adder
+        links:
+          - { text: Read online, url: 'https://sajidlab.org/DE-FLA/read/' }
+          - { text: About the book, url: /books/digital-electronics/ }
+
+      - id: quantum
+        kind: book
+        icon: icon-quantum.svg
+        name: Quantum Computing
+        title: 'Quantum Computing: An Electrical Engineering Approach'
+        text: Teaches quantum computing to electrical engineers. It assumes phasors, signals and circuits, and no quantum mechanics. Coming soon.
+        ground: indigo
+        soon: true
+        book:
+          ratio: 0.7068
+          depth: 0.1163
+          spine: spine-quantum.webp
+          drawn: qc-cover               # the cover is drawn by js/banner/qc-cover.js
+          alt: 'Cover of Quantum Computing: An Electrical Engineering Approach, animated: a photon crosses a chip by two paths and one of two detectors clicks'
+        bench: photon
+
+      - id: mavilera
+        kind: mavilera
+        icon: icon-mavilera.svg
+        name: MAVILERA
+        title: MAVILERA
+        text: Watch processors run programs in your browser, or edit their design. Here a multiplexer is added so that the jalr instruction works.
+        links:
+          - { text: Open MAVILERA, url: 'https://sajidlab.org/mavilera/' }
+          - { text: Try the RISC-V lab, url: 'https://sajidlab.org/mavilera/riscv/' }
+
+      - id: similera
+        kind: similera
+        icon: icon-similera.svg
+        name: SIMILERA
+        title: SIMILERA
+        text: Write SystemVerilog, simulate it and load it onto a Nexys A7 board, from one offline Windows installer. The board here is animated, not simulated.
+        links:
+          - { text: Open SIMILERA, url: 'https://sajidlab.org/similera/' }
+          - { text: About the project, url: /projects/similera/ }
+
+      - id: omrflow
+        hide: true                      # left out of the strip for now
+        kind: picture
+        icon: icon-omrflow.svg
+        name: OMRFlow
+        title: OMRFlow
+        text: Design answer sheets, process scans and review uncertain marks on your own computer. Alpha release, for evaluation.
+        ground: crimson
+        image: shot-omrflow.webp
+        alt: 'OMRFlow at the Scan stage: an answer sheet with its recognised roll number and answers'
+        links:
+          - { text: Open OMRFlow page, url: 'https://sajidlab.org/OMRFlow/' }
+          - { text: About the project, url: /projects/omrflow/ }

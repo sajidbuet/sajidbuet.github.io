@@ -1,0 +1,5 @@
+# Artwork for project cards, in assets/media/banner/: one file for a light page and
+# one for a dark page. A project that is not listed shows the featured image in its
+# own folder, or no picture.
+mavilera: { light: mavilera-still-light.svg, dark: mavilera-still-dark.svg, alt: MAVILERA logo }
+similera: { light: similera-still-light.svg, dark: similera-still-dark.svg, alt: SIMILERA logo }

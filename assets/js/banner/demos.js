@@ -1,0 +1,351 @@
+/* Interactive hero figures. Each one listens for "show" and "hide" on its panel,
+   so nothing runs while it is out of sight. */
+{
+  const $ = (s, r = document) => r.querySelector(s);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DPR = Math.min(devicePixelRatio || 1, 2);
+  const loop = fn => { let id = 0; const f = t => { id = requestAnimationFrame(f); fn(t); }; return { on() { if (!id) id = requestAnimationFrame(f); }, off() { cancelAnimationFrame(id); id = 0; } }; };
+  const watch = (panel, on, off) => { panel.addEventListener('show', on); panel.addEventListener('hide', off); };
+
+  /* 1. Light at the edge of a topological lattice.
+     Qi-Wu-Zhang model, two amplitudes per site, open boundary, mass m = -1
+     (Chern number of magnitude 1). A steady source on the edge at energy E
+     inside the gap, with weak loss: i dpsi/dt = (H - i g) psi + s exp(-iEt). */
+  const edge = $('#p-edge');
+  if (edge) {
+    const cv = $('canvas', edge), g = cv.getContext('2d');
+    const NX = 46, NY = 25, N = NX * NY, M = -1, E = 0.45, LOSS = 0.006, DT = 0.3;
+    const src = 3 * NX + 0;                    // on the left edge, near the top
+    let solid = new Uint8Array(N).fill(1), t = 0, W, H, cell, ox, oy;
+    let y = new Float64Array(4 * N);           // Re a, Im a, Re b, Im b per site
+    const k = [0, 1, 2, 3].map(() => new Float64Array(4 * N)), tmp = new Float64Array(4 * N);
+
+    // d = -i H p - g p - i s.  Hopping +x: (sz + i sx)/2, hopping +y: (sz + i sy)/2.
+    function deriv(p, time, d) {
+      for (let j = 0, n = 0; j < NY; j++) for (let i = 0; i < NX; i++, n++) {
+        const q = 4 * n;
+        if (!solid[n]) { d[q] = d[q + 1] = d[q + 2] = d[q + 3] = 0; continue; }
+        let ar = M * p[q], ai = M * p[q + 1], br = -M * p[q + 2], bi = -M * p[q + 3], o;
+        if (i > 0 && solid[n - 1]) { o = q - 4; ar += (p[o] - p[o + 3]) / 2; ai += (p[o + 1] + p[o + 2]) / 2; br += (-p[o + 2] - p[o + 1]) / 2; bi += (-p[o + 3] + p[o]) / 2; }
+        if (i < NX - 1 && solid[n + 1]) { o = q + 4; ar += (p[o] + p[o + 3]) / 2; ai += (p[o + 1] - p[o + 2]) / 2; br += (-p[o + 2] + p[o + 1]) / 2; bi += (-p[o + 3] - p[o]) / 2; }
+        if (j > 0 && solid[n - NX]) { o = q - 4 * NX; ar += (p[o] + p[o + 2]) / 2; ai += (p[o + 1] + p[o + 3]) / 2; br += (-p[o + 2] - p[o]) / 2; bi += (-p[o + 3] - p[o + 1]) / 2; }
+        if (j < NY - 1 && solid[n + NX]) { o = q + 4 * NX; ar += (p[o] - p[o + 2]) / 2; ai += (p[o + 1] - p[o + 3]) / 2; br += (-p[o + 2] + p[o]) / 2; bi += (-p[o + 3] + p[o + 1]) / 2; }
+        if (n === src) { ar += 0.5 * Math.cos(E * time); ai -= 0.5 * Math.sin(E * time); }
+        d[q] = ai - LOSS * p[q]; d[q + 1] = -ar - LOSS * p[q + 1]; d[q + 2] = bi - LOSS * p[q + 2]; d[q + 3] = -br - LOSS * p[q + 3];
+      }
+    }
+    function step() {
+      const L = 4 * N, c = [0, DT / 2, DT / 2, DT];
+      deriv(y, t, k[0]);
+      for (let s = 1; s < 4; s++) { for (let i = 0; i < L; i++) tmp[i] = y[i] + c[s] * k[s - 1][i]; deriv(tmp, t + c[s], k[s]); }
+      for (let i = 0; i < L; i++) y[i] += DT / 6 * (k[0][i] + 2 * k[1][i] + 2 * k[2][i] + k[3][i]);
+      t += DT;
+    }
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
+      cell = Math.min(W * 0.94 / NX, H * 0.9 / NY); ox = (W - cell * NX) / 2; oy = (H - cell * NY) / 2;
+    }
+    function draw() {
+      const css = getComputedStyle(document.documentElement), pos = css.getPropertyValue('--field-pos'), neg = css.getPropertyValue('--field-neg');
+      g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+      g.fillStyle = css.getPropertyValue('--lattice'); g.beginPath();
+      for (let n = 0; n < N; n++) if (solid[n]) { const x = ox + (n % NX + 0.5) * cell, z = oy + ((n / NX | 0) + 0.5) * cell; g.moveTo(x + cell * 0.2, z); g.arc(x, z, cell * 0.2, 0, 7); }
+      g.fill();
+      for (let n = 0; n < N; n++) {
+        if (!solid[n]) continue;
+        const q = 4 * n, amp = Math.sqrt(y[q] ** 2 + y[q + 1] ** 2 + y[q + 2] ** 2 + y[q + 3] ** 2);
+        if (amp < 0.03) continue;
+        const v = (y[q] + y[q + 2]) / amp, a = Math.min(1, amp * 1.5);
+        g.fillStyle = `rgb(${v > 0 ? pos : neg} / ${(a * (0.35 + 0.65 * Math.min(1, Math.abs(v) * 1.2))).toFixed(3)})`;
+        g.beginPath(); g.arc(ox + (n % NX + 0.5) * cell, oy + ((n / NX | 0) + 0.5) * cell, cell * (0.2 + 0.32 * Math.min(1, a * 1.3)), 0, 7); g.fill();
+      }
+    }
+    const run = loop(() => { for (let i = 0; i < 4; i++) step(); draw(); });
+    const refresh = () => { if (still) { for (let i = 0; i < 900; i++) step(); } draw(); };
+    const cut = (i, j, r) => { for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const x = i + a, z = j + b, n = z * NX + x; if (x < 0 || z < 0 || x >= NX || z >= NY || Math.hypot(x, z - 3) < 4) continue; solid[n] = 0; y.fill(0, 4 * n, 4 * n + 4); } };
+    let down = false, next = 0;
+    const at = e => { const b = cv.getBoundingClientRect(); cut(Math.floor((e.clientX - b.left - ox) / cell), Math.floor((e.clientY - b.top - oy) / cell), 1); if (still) draw(); };
+    cv.addEventListener('pointerdown', e => { down = true; cv.setPointerCapture(e.pointerId); at(e); });
+    cv.addEventListener('pointermove', e => { if (down) at(e); });
+    for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => { if (down && still) refresh(); down = false; });
+    const notches = [[23, 2, 3], [40, 1, 3], [13, 1, 2], [32, 3, 4]];
+    $('#notch').addEventListener('click', () => { cut(...notches[next++ % notches.length]); if (still) refresh(); });
+    $('#mend').addEventListener('click', () => { solid.fill(1); next = 0; if (still) refresh(); });
+    cut(23, 2, 3); next = 1;
+    let warm = false;                          // the first steps are computed when the panel first opens
+    new ResizeObserver(() => { if (!edge.hidden) { size(); draw(); } }).observe(cv);
+    watch(edge, () => { if (!warm) { warm = true; for (let i = 0; i < 260; i++) step(); } size(); if (still) refresh(); else { draw(); run.on(); } }, run.off);
+    window.edgeModel = { NX, NY, step, cut, amp: (i, j) => Math.hypot(...y.subarray(4 * (j * NX + i), 4 * (j * NX + i) + 4)) };
+  }
+
+  /* 2. Light trapping in a thin silicon cell with a perfect front coating and back
+     mirror. Flat: light crosses twice, A = 1 - exp(-2ad). Textured: directions are
+     random inside, so A = a / (a + 1/(4 n^2 d)) (Yablonovitch limit, Tiedje's form).
+     a (1/cm) and n of silicon at 300 K: Green, tabulated by PVEducation. Photon
+     numbers follow a 5778 K black body between 400 and 1100 nm. */
+  const sun = $('#p-solar');
+  if (sun) {
+    const cv = $('canvas', sun), g = cv.getContext('2d'), thick = $('#thick'), out = $('#caught'), tOut = $('#thick-out');
+    const SI = [[400, 9.52e4, 5.587], [450, 2.55e4, 4.676], [500, 1.11e4, 4.293], [550, 6.39e3, 4.077], [600, 4.14e3, 3.939], [650, 2.81e3, 3.844], [700, 1.9e3, 3.774], [750, 1.3e3, 3.723], [800, 850, 3.681], [850, 535, 3.65], [900, 306, 3.62], [950, 157, 3.592], [1000, 64, 3.57], [1050, 16.3, 3.554], [1100, 3.5, 3.541]];
+    const light = SI.map(([l]) => l ** -4 / (Math.exp(14387769 / (l * 5778)) - 1)), total = light.reduce((a, b) => a + b);
+    const absorb = (k, um, tex) => { const [, a, n] = SI[k], d = um * 1e-4; return tex ? a / (a + 1 / (4 * n * n * d)) : 1 - Math.exp(-2 * a * d); };
+    const share = (um, tex) => SI.reduce((s, _, k) => s + light[k] * absorb(k, um, tex), 0) / total;
+    const RGB = ['142 92 255', '84 120 255', '60 214 230', '120 235 90', '255 196 64', '255 104 60', '244 60 56', '214 48 56', '190 44 56', '172 42 56', '156 40 54', '142 38 52', '130 36 50', '120 34 48', '112 32 46'];
+    let um = 2, tex = false, W = 0, H, x1, y0, y1, ph = [], hits = [], shown = SI.map((_, k) => absorb(k, um, tex)), last = 0, due = 0;
+    const pick = () => { let r = Math.random() * total, k = 0; while (k < 14 && (r -= light[k]) > 0) k++; return k; };
+    const scatter = () => { const c = Math.sqrt(Math.random()), a = Math.random() * 2 * Math.PI; return [Math.sqrt(1 - c * c) * Math.cos(a), Math.max(c, 0.04)]; };
+    const spawn = x => ph.push({ k: pick(), x, y: -Math.random() * 40, dx: 0, dy: 1, left: Infinity, trail: [], fade: 1 });
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
+      x1 = W * 0.6; y0 = H * 0.3; y1 = H * 0.86; ph = []; hits = [];
+    }
+    // One photon moves s pixels. The cell is drawn y1 - y0 high whatever its thickness.
+    function move(p, s) {
+      while (s > 0 && !p.gone) {
+        const inside = p.left < Infinity, edge = p.dy > 0 ? (inside ? y1 : y0) : (inside ? y0 : -30);
+        // travel is measured in the plane of the picture; the free path is counted along the ray in depth
+        const toEdge = Math.abs((edge - p.y) / p.dy), go = Math.min(s, toEdge, p.left);
+        p.x += p.dx * go; p.y += p.dy * go; s -= go; if (inside) p.left -= go;
+        if (p.x < 4) { p.x = 8 - p.x; p.dx = Math.abs(p.dx); } if (p.x > x1 - 4) { p.x = 2 * (x1 - 4) - p.x; p.dx = -Math.abs(p.dx); }
+        p.trail.push([p.x, p.y]); if (p.trail.length > 9) p.trail.shift();
+        if (inside && p.left <= 1e-6) { p.gone = true; hits.push({ x: p.x, y: p.y, k: p.k, t: 1 }); }
+        else if (go === toEdge) {
+          if (!inside && p.dy > 0) { p.left = -Math.log(Math.random()) / (SI[p.k][1] * um * 1e-4) * (y1 - y0); if (tex) [p.dx, p.dy] = scatter(); }
+          else if (!inside) p.gone = true;
+          else if (p.dy > 0) p.dy = -p.dy;
+          else if (!tex || Math.random() < 1 / SI[p.k][2] ** 2) { p.left = Infinity; if (tex) { const [a, c] = scatter(); p.dx = a * 0.6; p.dy = -c; } }
+          else [p.dx, p.dy] = scatter();
+        }
+      }
+    }
+    function advance(dt) {
+      for (due += dt * 26; due > 1; due--) if (ph.length < 130) spawn(12 + Math.random() * (x1 - 24));
+      for (const p of ph) move(p, dt * 330);
+      ph = ph.filter(p => !p.gone); for (const h of hits) h.t -= dt * 2.2; hits = hits.filter(h => h.t > 0);
+      SI.forEach((_, k) => { shown[k] += (absorb(k, um, tex) - shown[k]) * Math.min(1, dt * 7); });
+    }
+    function draw() {
+      if (!W) return;
+      g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+      const cell = () => { g.beginPath(); g.moveTo(0, y1); g.lineTo(0, y0); if (tex) { const n = Math.round(x1 / 18), w = x1 / n; for (let i = 0; i < n; i++) { g.lineTo((i + 0.5) * w, y0 - 11); g.lineTo((i + 1) * w, y0); } } else g.lineTo(x1, y0); g.lineTo(x1, y1); g.closePath(); };
+      cell(); g.fillStyle = '#1b3b66'; g.fill(); g.strokeStyle = '#74def2'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#d5dde8'; g.fillRect(0, y1, x1, 6);
+      g.lineCap = 'round'; g.lineWidth = 2.5;
+      for (const p of ph) for (let i = 1; i < p.trail.length; i++) { g.strokeStyle = `rgb(${RGB[p.k]} / ${(i / p.trail.length).toFixed(2)})`; g.beginPath(); g.moveTo(...p.trail[i - 1]); g.lineTo(...p.trail[i]); g.stroke(); }
+      for (const h of hits) { g.fillStyle = `rgb(255 220 120 / ${h.t.toFixed(2)})`; g.beginPath(); g.arc(h.x, h.y, 2 + 5 * h.t, 0, 7); g.fill(); }
+      // Right: how much of each colour is absorbed
+      const gx = x1 + W * 0.06, gw = W - gx - W * 0.05, bw = gw / 15, top = H * 0.24;
+      g.font = '400 15px "Libertinus Sans", sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'left'; g.fillText('Absorbed', gx, top - 14);
+      SI.forEach((_, k) => { const x = gx + k * bw, h = y1 - top; g.fillStyle = 'rgb(255 255 255 / 0.1)'; g.fillRect(x, top, bw - 2, h); g.fillStyle = `rgb(${RGB[k]})`; g.fillRect(x, y1 - h * shown[k], bw - 2, h * shown[k]); });
+      g.fillStyle = '#cfdcec'; g.fillText('Blue', gx, y1 + 19); g.textAlign = 'right'; g.fillText('Infrared', gx + gw, y1 + 19);
+    }
+    const run = loop(t => { const dt = Math.min(0.05, (t - (last || t)) / 1000); last = t; advance(dt); draw(); });
+    const settle = () => { if (still) { ph = []; hits = []; for (let i = 0; i < 70; i++) advance(0.03); draw(); } };
+    const set = () => { um = 10 ** +thick.value; tOut.textContent = `${um < 10 ? um.toFixed(1) : Math.round(um)} \u00b5m`; thick.setAttribute('aria-valuetext', tOut.textContent.replace('\u00b5m', 'micrometres')); out.textContent = Math.round(100 * share(um, tex)) + '%'; settle(); };
+    thick.addEventListener('input', set);
+    sun.addEventListener('change', e => { if (e.target.name === 'face') { tex = e.target.value === 'textured'; set(); } });
+    cv.addEventListener('pointerdown', e => { const x = e.clientX - cv.getBoundingClientRect().left; if (x < x1) for (let i = 0; i < 16; i++) spawn(Math.max(8, Math.min(x1 - 8, x + (Math.random() - 0.5) * 50))); });
+    set(); new ResizeObserver(() => { if (!sun.hidden) { size(); set(); draw(); } }).observe(cv);
+    watch(sun, () => { size(); set(); draw(); if (!still) run.on(); }, () => { run.off(); last = 0; });
+    // For checking the drawn photons against the formula
+    window.solarModel = { absorb, share, trial: (k, d, t, n) => { const keep = [um, tex]; um = d; tex = t; let hit = 0; for (let i = 0; i < n; i++) { const p = { k, x: x1 / 2, y: y0 - 1, dx: 0, dy: 1, left: Infinity, trail: [] }, h = hits.length; move(p, 1e7); hit += hits.length - h; } [um, tex] = keep; hits = []; return hit / n; } };
+  }
+
+  /* 3. Phased array: isotropic elements half a wavelength apart, each delayed so
+     that the waves add up towards the chosen angle. */
+  const arr = $('#p-array');
+  if (arr) {
+    const cv = $('canvas', arr), g = cv.getContext('2d'), range = $('#aim'), out = $('#aim-out');
+    let w, h, S = 0, n = 8, angle = +range.value, shown = angle, phase = 0, tables, img, W, H;
+    const LAMBDA = 26;                          // CSS pixels
+    function size() {
+      W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return;
+      S = Math.min(0.6, 520 / W); w = Math.round(W * S); h = Math.round(H * S);
+      cv.width = w; cv.height = h; img = g.createImageData(w, h); build();
+    }
+    const elem = i => W / 2 + (i - (n - 1) / 2) * LAMBDA / 2;
+    function build() {
+      tables = Array.from({ length: n }, (_, i) => {
+        const re = new Float32Array(w * h), im = new Float32Array(w * h), x0 = elem(i), y0 = H - 26;
+        for (let r = 0, k = 0; r < h; r++) for (let c = 0; c < w; c++, k++) {
+          const d = Math.hypot((c + 0.5) / S - x0, (r + 0.5) / S - y0), a = 1 / Math.sqrt(Math.max(d, 6)), p = 2 * Math.PI * d / LAMBDA;
+          re[k] = a * Math.cos(p); im[k] = a * Math.sin(p);
+        }
+        return [re, im];
+      });
+    }
+    function draw() {
+      if (!S) return;
+      const px = new Uint32Array(img.data.buffer), L = w * h, sum = new Float32Array(L), s = Math.sin(shown * Math.PI / 180);
+      for (let i = 0; i < n; i++) {
+        const p = Math.PI * (i - (n - 1) / 2) * s - phase, c = Math.cos(p), q = Math.sin(p), [re, im] = tables[i];
+        for (let k = 0; k < L; k++) sum[k] += re[k] * c - im[k] * q;
+      }
+      const gain = 11 / n, top = (H - 26) * S;
+      for (let r = 0, k = 0; r < h; r++) for (let c = 0; c < w; c++, k++) {
+        const v = r > top ? 0 : sum[k] * gain, a = Math.min(1, Math.abs(v));
+        px[k] = (Math.round(a * 235) << 24 | (v > 0 ? 0xf2de74 : 0x5c60ec)) >>> 0;   // ABGR
+      }
+      g.putImageData(img, 0, 0);
+      const bar = $('.elements', arr);
+      if (bar.childElementCount !== n) bar.innerHTML = '<i></i>'.repeat(n);
+      bar.style.width = n * LAMBDA / 2 + 'px';
+    }
+    const label = () => { const d = Math.round(angle); out.textContent = d === 0 ? 'straight ahead' : `${Math.abs(d)}\u00b0 ${d < 0 ? 'left' : 'right'}`; range.setAttribute('aria-valuetext', out.textContent); };
+    const run = loop(() => { shown += (angle - shown) * 0.14; phase += 0.09; draw(); });
+    const aim = a => { angle = Math.max(-60, Math.min(60, a)); range.value = Math.round(angle); label(); if (still) { shown = angle; draw(); } };
+    range.addEventListener('input', () => aim(+range.value));
+    cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons) { const b = cv.getBoundingClientRect(); aim(Math.atan2(e.clientX - b.left - W / 2, Math.max(20, H - 26 - (e.clientY - b.top))) * 180 / Math.PI); } });
+    cv.addEventListener('pointerdown', e => { const b = cv.getBoundingClientRect(); aim(Math.atan2(e.clientX - b.left - W / 2, Math.max(20, H - 26 - (e.clientY - b.top))) * 180 / Math.PI); });
+    arr.addEventListener('change', e => { if (e.target.name === 'count') { n = +e.target.value; build(); draw(); } });
+    new ResizeObserver(() => { if (!arr.hidden) { size(); draw(); } }).observe(cv); label();
+    window.beam = { aim, W: () => W, H: () => H, S: () => S, LAMBDA, field: (a, r) => { let re = 0, im = 0; const s = Math.sin(angle * Math.PI / 180), X = W / 2 + r * Math.sin(a), Y = H - 26 - r * Math.cos(a); for (let i = 0; i < n; i++) { const d = Math.hypot(X - elem(i), Y - (H - 26)), p = 2 * Math.PI * d / LAMBDA + Math.PI * (i - (n - 1) / 2) * s; re += Math.cos(p); im += Math.sin(p); } return Math.hypot(re, im) / n; } };
+    watch(arr, () => { if (!S || W !== cv.clientWidth || H !== cv.clientHeight) size(); draw(); if (!still) run.on(); }, run.off);
+  }
+
+  /* 4. Full adder from the book: two half adders and an OR gate. */
+  const book = $('#p-books');
+  if (book) {
+    const b = [...book.querySelectorAll('[data-in]')], v = { a: 1, b: 1, c: 0 };
+    const draw = () => {
+      const x = v.a ^ v.b, s = x ^ v.c, p = v.a & v.b, q = x & v.c, o = p | q, net = { ...v, x, s, p, q, o };
+      for (const e of book.querySelectorAll('[data-net]')) e.classList.toggle('hot', !!net[e.dataset.net]);
+      for (const e of b) { e.setAttribute('aria-pressed', !!v[e.dataset.in]); $('b', e).textContent = v[e.dataset.in]; }
+      $('#sum').textContent = `${v.a} + ${v.b} + ${v.c} = ${o}${s} in binary`;
+    };
+    for (const e of b) e.addEventListener('click', () => { v[e.dataset.in] ^= 1; draw(); });
+    draw();
+  }
+
+  /* 5. The cover of the quantum computing book, drawn by qc-cover.js (the author's
+     cover film): one photon, two paths, and a chance sin^2(phase/2) of detector 1. */
+  const qc = $('#p-quantum');
+  if (qc && window.QCCover) {
+    const F = window.QCCover, box = $('.qc-cover', qc), range = $('#phase'), out = $('#phase-out'), say = $('#qc-say'), bars = [...qc.querySelectorAll('.det')];
+    let deg = 90, n = [0, 0], job = 0;
+    const paint = (t, hit, stream) => { box.innerHTML = F.frame(t, hit, deg, F.name(deg), stream); };
+    function tally(text) {
+      const p = [1 - F.p1(deg), F.p1(deg)], all = n[0] + n[1];
+      bars.forEach((b, i) => { $('i', b).style.width = all ? 100 * n[i] / all + '%' : 0; $('u', b).style.left = 100 * p[i] + '%'; $('b', b).textContent = n[i]; });
+      if (text) say.textContent = text;
+    }
+    const chance = () => `The mark shows the predicted chance: ${Math.round(100 * F.p1(deg))}% for detector 1.`;
+    function film(hit) {                       // one photon, from the wire to the click
+      const me = ++job; let t = 1.5, before = performance.now(), drawn = 0;
+      const end = () => { n[hit]++; tally(`Detector ${hit} clicked. ${chance()}`); };
+      if (still) { paint(F.END, hit); return end(); }
+      say.textContent = 'The photon takes both paths at once.';
+      let counted = false;
+      requestAnimationFrame(function tick(now) {
+        if (me !== job) return;
+        t = F.next(t, now - before); before = now;
+        if (now - drawn > 30 || t >= F.END) { drawn = now; paint(t, hit); }
+        if (!counted && t > 7.95) { counted = true; end(); }
+        if (t < F.END) requestAnimationFrame(tick);
+      });
+    }
+    const draw1 = () => +(Math.random() < F.p1(deg));
+    $('#one').addEventListener('click', () => film(draw1()));
+    $('#hundred').addEventListener('click', () => {
+      const me = ++job, all = Array.from({ length: 100 }, draw1); n = [0, 0]; tally('Sending 100 photons, one at a time.');
+      const done = () => { paint(6.1, 0); tally(`${n[1]} of 100 reached detector 1. ${chance()}`); };
+      if (still) { for (const k of all) n[k]++; return done(); }
+      F.many(all, { alive: () => me === job, arrive: (k, d) => { n[d] += k; tally(); }, paint: (t, s) => paint(t, 0, s), done });
+    });
+    range.addEventListener('input', () => { job++; deg = +range.value; n = [0, 0]; out.textContent = F.name(deg); range.setAttribute('aria-valuetext', `${deg} degrees`); paint(6.1, 0); tally(chance()); });
+    out.textContent = F.name(deg); paint(F.END, 1); tally(chance());
+    watch(qc, () => { if (!still) film(draw1()); }, () => { job++; paint(F.END, 1); });
+    window.qcDemo = { counts: () => n };
+  }
+
+  /* 6. MAVILERA: its animated logo, then the design editor of its front page. States,
+     words and timing are the author's (MAVILERA, Apache License 2.0): in each step a
+     wire grows to its port, or the part slides in, and then the edited drawing shows. */
+  const mav = $('#p-mavilera');
+  if (mav) {
+    const STEPS = [["Start","The path for jalr is missing: the target adder has no input.","2 errors",{}],["Step 1 of 5","Add a multiplexer in front of the adder.","5 errors · 1 warning",{"add":"M86,62L110,74V118L86,130Z"}],["Step 2 of 5","Wire the PC to input 0.","4 errors · 1 warning",{"wire":"M82,0V54H80V86H86"}],["Step 3 of 5","Wire the register value to input 1.","3 errors · 1 warning",{"wire":"M66,106H86"}],["Step 4 of 5","Wire the output to the adder.","2 errors",{"wire":"M110,96H132"}],["Step 5 of 5","Connect the select signal. The checks find no problems.","No problems",{"wire":"M98,144V124"}]];
+    const INTRO = 2700, STEP = 1900, NS = 'http://www.w3.org/2000/svg', box = $('.edit', mav), pics = [...box.children], bar = $('.step', mav);
+    const make = (n, a, to) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); to.append(e); return e; };
+    let t0 = 0, at = -1;
+    const show = (k, pic) => { pics.forEach((e, i) => e.classList.toggle('on', i === pic)); const [w, say, checks] = STEPS[k]; $('b', bar).textContent = w; $('span', bar).textContent = say; $('i', bar).textContent = STEPS[pic][2]; $('i', bar).classList.toggle('ok', pic === 5); };
+    const clear = () => $('svg', box)?.remove();
+    function frame(t) {
+      mav.classList.toggle('opening', t < 0);
+      const k = Math.max(0, Math.min(5, Math.floor(t / STEP))), d = STEPS[k][3], f = (t / STEP - k) / 0.62;
+      if (k !== at) { clear(); at = k; show(k, d.wire || d.add ? k - 1 : k); if (d.wire || d.add) { const s = make('svg', { viewBox: '-26 -138 548 306' }, box); make('path', { d: d.wire || d.add, class: d.add ? 'part' : 'wire' }, s); if (d.wire) make('circle', { r: 5 }, s); } }
+      const s = $('svg', box); if (!s) return;
+      if (f >= 1) { clear(); return show(k, k); }
+      const e = 1 - (1 - f) ** 2, path = s.firstChild;
+      if (d.wire) { const l = path.getTotalLength(), q = path.getPointAtLength(l * e); path.style.strokeDasharray = `${l * e} ${l}`; s.lastChild.setAttribute('cx', q.x); s.lastChild.setAttribute('cy', q.y); }
+      else path.setAttribute('transform', `translate(${(1 - e) * 330} ${(1 - e) * -20})`);
+    }
+    const run = loop(now => { t0 ||= now; const t = now - t0 - INTRO; frame(t); if (t > 6 * STEP) run.off(); });
+    const start = skip => { run.off(); at = -1; t0 = skip ? performance.now() - INTRO : 0; run.on(); };
+    show(5, 5);
+    $('.pic', mav).addEventListener('click', () => { if (!still) start(true); });
+    watch(mav, () => { if (!still) start(false); }, () => { run.off(); clear(); at = -1; show(5, 5); mav.classList.remove('opening'); });
+  }
+
+  /* 7. SIMILERA: the board of its front page. Patterns and timing from the author's
+     site/build of SIMILERA (Apache License 2.0). Bit i lights LD i; switches invert. */
+  const lab = $('#p-similera');
+  if (lab) {
+    const all = q => [...lab.querySelectorAll(q)], leds = [], say = $('#board-say'), digits = all('.digit'), buttons = all('.btnp');
+    for (const e of all('.led')) leds[+e.dataset.i] = e;
+    const MODES = {
+      C: ['BTNC: centre out', 110, 0x0180, n => 1 << 7 - n % 8 | 1 << 8 + n % 8], L: ['BTNL: run left', 80, 0x0007, n => { const v = 7 << n % 16; return v | v >> 16; }],
+      R: ['BTNR: run right', 80, 0xE000, n => { const v = 7 << 15 - n % 16; return v | v >> 16; }], U: ['BTNU: binary count', 140, 0x00A5, n => n],
+      D: ['BTND: fill and empty', 70, 0x00FF, n => { const k = n % 32; return k <= 16 ? (1 << k) - 1 : 0xFFFF ^ (1 << k - 16) - 1; }] };
+    let mode = 'C', sws = 0, step = 0, timer = 0, on = false;
+    const paint = () => { const v = (still ? MODES[mode][2] : MODES[mode][3](step)) ^ sws; leds.forEach((e, i) => e.classList.toggle('lit', !!(v >> i & 1))); };
+    const run = () => { clearInterval(timer); step = 0; paint(); if (on && !still) timer = setInterval(() => { step = step + 1 & 0xFFFF; paint(); }, MODES[mode][1]); };
+    const press = e => { mode = e.dataset.b; for (const x of buttons) x.setAttribute('aria-pressed', x === e); run(); };
+    const wire = (e, act) => { const go = () => { lab.classList.add('tried'); act(e); }; e.addEventListener('click', go); e.addEventListener('keydown', v => { if (v.key === 'Enter' || v.key === ' ') { v.preventDefault(); go(); } }); };
+    for (const e of buttons) wire(e, () => { press(e); say.textContent = MODES[mode][0]; });
+    for (const e of all('.sw')) wire(e, () => { const up = e.getAttribute('aria-checked') !== 'true'; e.setAttribute('aria-checked', up); sws ^= 1 << e.dataset.i; say.textContent = `${e.getAttribute('aria-label')} ${up ? 'on' : 'off'}`; paint(); });
+    press(buttons.find(e => e.dataset.b === 'C'));
+    watch(lab, () => {
+      on = true; run();
+      if (!still) for (const d of digits) { d.classList.add('wait'); setTimeout(() => d.classList.remove('wait'), 250 + 160 * d.dataset.i); }   // the name appears digit by digit
+    }, () => { on = false; clearInterval(timer); });
+  }
+
+  /* 8. The two books: drag or use the arrow keys to turn them. A click plays the cover
+     again. When a book comes into view it turns once from its page edges to its spine. */
+  for (const b of document.querySelectorAll('.book3d')) {
+    const REST = 30; let a = REST, drag = null, t0 = 0;
+    const set = x => { a = Math.max(-50, Math.min(60, x)); b.style.setProperty('--turn', a.toFixed(1) + 'deg'); b.setAttribute('aria-valuenow', Math.round(a)); b.setAttribute('aria-valuetext', a > 12 ? 'spine showing' : a < -12 ? 'page edges showing' : 'front cover'); };
+    const turn = loop(now => { t0 ||= now; const f = Math.min(1, (now - t0) / 1500), e = 1 - (1 - f) ** 3; set(-38 + (REST + 38) * e); if (f === 1) turn.off(); });
+    b.addEventListener('pointerdown', e => { turn.off(); drag = { x: e.clientX, a, moved: false }; b.setPointerCapture(e.pointerId); });
+    b.addEventListener('pointermove', e => { if (!drag) return; const d = e.clientX - drag.x; if (Math.abs(d) > 4) drag.moved = true; if (drag.moved) set(drag.a + d * 0.45); });
+    b.addEventListener('pointerup', () => { if (drag && !drag.moved) (b.querySelector('img.plays') || $('#one', b.closest('.panel')))?.click(); drag = null; });
+    b.addEventListener('pointercancel', () => { drag = null; });
+    b.addEventListener('keydown', e => { const d = { ArrowLeft: -10, ArrowRight: 10 }[e.key]; if (d) { e.preventDefault(); turn.off(); set(a + d); } });
+    set(REST);
+    watch(b.closest('.panel'), () => { if (!still) { t0 = 0; turn.on(); } }, () => { turn.off(); set(REST); });
+  }
+
+  /* 9. The hexaflake patch antenna. Level 0 is a hexagon; each level replaces every
+     hexagon with seven of a third the size: one in the middle, six at its corners.
+     So per level: 7 times the hexagons, 7/9 of the metal, 7/3 of the edge. */
+  const flake = $('#flake');
+  if (flake) {
+    const panel = flake.closest('.panel'), say = $('#flake-say'), S3 = Math.sqrt(3) / 2, dirs = [[1, 0], [0.5, S3], [-0.5, S3], [-1, 0], [-0.5, -S3], [0.5, -S3]];
+    const hexes = (n, x = 0, y = 0, r = 84) => n ? [[0, 0], ...dirs].flatMap(([a, b]) => hexes(n - 1, x + a * r * 2 / 3, y + b * r * 2 / 3, r / 3)) : [[x, y, r]];
+    const outline = n => hexes(n).map(([x, y, r]) => 'M' + dirs.map(([a, b]) => `${(x + a * r).toFixed(2)} ${(y + b * r).toFixed(2)}`).join('L') + 'Z').join('');
+    let level = -1, timers = [];
+    const set = n => {
+      if (n === level) return; level = n;
+      const old = [...flake.children], p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', outline(n)); flake.append(p);
+      if (still) old.forEach(o => o.remove()); else { p.animate([{ opacity: 0 }, { opacity: 1 }], 350); old.forEach(o => { o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.then(() => o.remove(), () => {}); }); }
+      $(`[name=level][value="${n}"]`, panel).checked = true;
+      say.textContent = n ? `${7 ** n} hexagons, ${Math.round(100 * (7 / 9) ** n)}% of the metal, ${((7 / 3) ** n).toFixed(1)} times the edge.` + (n === 2 ? ' Our paper simulates this one: bands near 0.52, 0.80 and 1.8 GHz.' : '') : 'One solid hexagon, the starting shape.';
+    };
+    const stop = () => { timers.forEach(clearTimeout); timers = []; };
+    panel.addEventListener('change', e => { if (e.target.name === 'level') { stop(); set(+e.target.value); } });
+    $('.patch svg', panel).addEventListener('click', () => { stop(); set((level + 1) % 4); });
+    set(2);
+    watch(panel, () => { stop(); if (!still) { set(0); timers = [setTimeout(set, 1300, 1), setTimeout(set, 2600, 2)]; } }, () => { stop(); set(2); });
+    window.hexaflake = hexes;
+  }
+}
