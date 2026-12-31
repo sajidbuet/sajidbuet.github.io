@@ -55,6 +55,7 @@ Below images have transparent background and are suitable to be used in powerpoi
 | ----------------------- | ---------------------------------- | --------------------------------------------------- |
 | **Website Logo**        | [SVG](sajidlab-logo-fixed.svg) | <img src="sajidlab-logo-fixed.svg" width="100" alt="Sajid Lab Logo, Vector SVG"> |
 | **Square Icon**         | [PNG](sajidlab_icon.png) | <img src="sajidlab_icon.png" width="100" alt="Sajid Lab Logo"> |
+| **Profile Photo**, square, for YouTube and other channels | [PNG 2048px](sajidlab-icon-2048.png), [SVG](sajidlab-icon.svg) | <a href="sajidlab-icon-2048.png"><img src="sajidlab-icon-preview.webp" width="120" height="120" loading="lazy" alt="SAJID Lab square icon: a large S with circuit traces, the letters A, J, I, D and the word Lab"></a> |
 | **JPG Logo**         | [JPG](sajidlab_logo.jpg) | <img src="sajidlab_logo.jpg" width="100" alt="Sajid Lab Logo"> |
 | **PNG Logo**         | [PNG](sajidlab_logo.png) | <img src="sajidlab_logo.png" width="100" alt="Sajid Lab Logo"> |
 | **PNG Logo Square**         | [PNG](sajidlab_logo-square.png) | <img src="sajidlab_logo-square.png" width="100" alt="Sajid Lab Logo"> |
