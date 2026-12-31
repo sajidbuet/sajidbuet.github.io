@@ -63,10 +63,10 @@ Below images have transparent background and are suitable to be used in powerpoi
 
 ### SajidLab Wallpapers
 
-Desktop backgrounds, 1672 × 941 pixels (16:9). Select a preview or the PNG link to open the full picture.
+Desktop backgrounds in 16:9. The PNG is 3840 × 2160 pixels (4K) and ready to use as a wallpaper; the SVG is vector artwork that stays sharp at any size. Select a preview to open the PNG.
 
 | Wallpaper | Files | Preview |
 | --- | --- | --- |
-| **Dark, circuit** | [PNG](sajidlab-wallpaper.png) | <a href="sajidlab-wallpaper.png"><img src="sajidlab-wallpaper-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and cyan on a dark blue circuit pattern"></a> |
-| **Dark, waves** | [PNG](sajidlab-wallpaper-2.png) | <a href="sajidlab-wallpaper-2.png"><img src="sajidlab-wallpaper-2-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and blue on dark blue with glowing waves"></a> |
-| **Light, waves** | [PNG](sajidlab-wallpaper-3.png) | <a href="sajidlab-wallpaper-3.png"><img src="sajidlab-wallpaper-3-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in navy and blue on white with light blue waves"></a> |
+| **Dark, circuit** | [SVG](sajidlab-wallpaper.svg), [PNG 4K](sajidlab-wallpaper.png) | <a href="sajidlab-wallpaper.png"><img src="sajidlab-wallpaper-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and cyan on a dark blue circuit pattern"></a> |
+| **Dark, waves** | [SVG](sajidlab-wallpaper-2.svg), [PNG 4K](sajidlab-wallpaper-2.png) | <a href="sajidlab-wallpaper-2.png"><img src="sajidlab-wallpaper-2-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in white and blue on dark blue with glowing waves"></a> |
+| **Light, waves** | [SVG](sajidlab-wallpaper-3.svg), [PNG 4K](sajidlab-wallpaper-3.png) | <a href="sajidlab-wallpaper-3.png"><img src="sajidlab-wallpaper-3-preview.webp" width="320" height="180" loading="lazy" alt="SAJID Lab logo in navy and blue on white with light blue waves"></a> |
